@@ -10,10 +10,12 @@ use App\Http\Controllers\Api\V1\PembayaranController;
 use App\Http\Controllers\Api\V1\SantriController;
 use App\Http\Controllers\Api\V1\TagihanController;
 use App\Http\Controllers\Api\V1\TunggakanController;
+use App\Http\Controllers\Api\V1\UangSakuController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UstadzController;
 use App\Http\Controllers\Api\V1\WaliController;
 use App\Http\Controllers\Api\V1\WaliKeuanganController;
+use App\Http\Controllers\Api\V1\WaliUangSakuController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
@@ -29,6 +31,20 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
         ->middleware('token:access');
 
     Route::middleware(['token:access', 'password.changed'])->group(function (): void {
+        Route::middleware('role:bendahara,admin,pimpinan')->group(function (): void {
+            Route::get('/uang-saku', [UangSakuController::class, 'index']);
+            Route::get('/uang-saku/saldo', [UangSakuController::class, 'saldo']);
+        });
+
+        Route::middleware('role:bendahara')->group(function (): void {
+            Route::post('/uang-saku', [UangSakuController::class, 'store'])
+                ->middleware('idempotent');
+            Route::patch('/uang-saku/{uang_saku}', [UangSakuController::class, 'update'])
+                ->whereNumber('uang_saku');
+            Route::post('/uang-saku/{uang_saku}/void', [UangSakuController::class, 'void'])
+                ->whereNumber('uang_saku');
+        });
+
         Route::middleware('role:bendahara,admin,pimpinan')->group(function (): void {
             Route::get('/jenis-tagihan', [JenisTagihanController::class, 'index']);
             Route::get('/jenis-tagihan/{jenis_tagihan}', [JenisTagihanController::class, 'show'])
@@ -110,6 +126,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
             Route::get('/wali/santri/{santri}/pembayaran', [WaliKeuanganController::class, 'pembayaran'])
                 ->whereNumber('santri');
             Route::get('/wali/santri/{santri}/tunggakan', [WaliKeuanganController::class, 'tunggakan'])
+                ->whereNumber('santri');
+            Route::get('/wali/santri/{santri}/uang-saku', [WaliUangSakuController::class, 'index'])
                 ->whereNumber('santri');
             Route::get('/wali/santri/{santri}/pembayaran/{pembayaran}/kuitansi', [WaliKeuanganController::class, 'kuitansi'])
                 ->whereNumber(['santri', 'pembayaran']);

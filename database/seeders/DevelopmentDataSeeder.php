@@ -5,10 +5,12 @@ namespace Database\Seeders;
 use App\Enums\JenisKelamin;
 use App\Enums\Role;
 use App\Enums\StatusSantri;
+use App\Enums\TipeUangSaku;
 use App\Models\Asrama;
 use App\Models\JenisTagihan;
 use App\Models\Kelas;
 use App\Models\Santri;
+use App\Models\UangSakuTransaksi;
 use App\Models\User;
 use App\Models\Ustadz;
 use App\Models\Wali;
@@ -116,6 +118,34 @@ class DevelopmentDataSeeder extends Seeder
                     'status' => StatusSantri::Aktif,
                 ],
             );
+        }
+
+        foreach (Santri::query()->orderBy('id')->limit(3)->get() as $santri) {
+            if ($santri->uangSakuTransaksis()->exists()) {
+                continue;
+            }
+
+            $saldo = 0;
+            foreach ([
+                [TipeUangSaku::Setor, 50000],
+                [TipeUangSaku::Tarik, 10000],
+                [TipeUangSaku::Setor, 20000],
+            ] as [$tipe, $jumlah]) {
+                $saldo = $tipe === TipeUangSaku::Setor
+                    ? $saldo + $jumlah
+                    : $saldo - $jumlah;
+
+                UangSakuTransaksi::query()->create([
+                    'santri_id' => $santri->id,
+                    'tipe' => $tipe,
+                    'jumlah' => $jumlah,
+                    'saldo_setelah' => $saldo,
+                    'tanggal' => now()->toDateString(),
+                    'keterangan' => 'Transaksi contoh data pengembangan',
+                    'dicatat_oleh' => null,
+                    'is_void' => false,
+                ]);
+            }
         }
     }
 }

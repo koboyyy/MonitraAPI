@@ -15,6 +15,7 @@ class SantriService
         private AuditService $auditService,
         private SantriAccessService $santriAccessService,
         private TagihanService $tagihanService,
+        private UangSakuService $uangSakuService,
     ) {}
 
     /**
@@ -134,6 +135,9 @@ class SantriService
      */
     public function summary(Santri $santri): array
     {
+        $keuangan = $this->tagihanService->ringkasanKeuangan((int) $santri->id);
+        $keuangan['saldo_uang_saku'] = $this->uangSakuService->hitungSaldo((int) $santri->id);
+
         return [
             'profil' => $santri,
             'ringkasan' => [
@@ -153,7 +157,7 @@ class SantriService
                     'berjalan' => 0,
                     'terlambat_kembali' => 0,
                 ],
-                'keuangan' => $this->tagihanService->ringkasanKeuangan((int) $santri->id),
+                'keuangan' => $keuangan,
             ],
         ];
     }
