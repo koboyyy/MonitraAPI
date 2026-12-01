@@ -1,0 +1,219 @@
+@baseUrl = http://localhost:8000/api/v1
+@accessToken = paste-access-token-here
+@refreshToken = paste-refresh-token-here
+@userId = 1
+
+### Login with username or email
+POST {{baseUrl}}/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "GantiPasswordAwal123"
+}
+
+# 200: {"data":{"access_token":"1|<access-token>","refresh_token":"2|<refresh-token>","expires_in":900,"user":{"id":1,"name":"Administrator","username":"admin","email":null,"phone":null,"role":"admin","is_active":true,"must_change_password":true,"last_login_at":"2026-12-01T10:00:00+07:00","created_at":"2026-12-01T09:00:00+07:00"}}}
+
+### Login error: wrong credentials
+POST {{baseUrl}}/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "salah"
+}
+
+# 401: {"error":{"code":"UNAUTHENTICATED","message":"Username atau password salah","details":[]}}
+
+### Rotate refresh token
+POST {{baseUrl}}/auth/refresh
+Authorization: Bearer {{refreshToken}}
+Accept: application/json
+
+# 200: {"data":{"access_token":"3|<new-access-token>","refresh_token":"4|<new-refresh-token>","expires_in":900,"user":{"id":1,"name":"Administrator","username":"admin","email":null,"phone":null,"role":"admin","is_active":true,"must_change_password":false,"last_login_at":"2026-12-01T10:00:00+07:00","created_at":"2026-12-01T09:00:00+07:00"}}}
+
+### Refresh error: revoked, expired, or wrong-ability token
+POST {{baseUrl}}/auth/refresh
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+# 401: {"error":{"code":"UNAUTHENTICATED","message":"Tidak terautentikasi.","details":[]}}
+
+### Logout current token pair
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+# 200: {"data":{"message":"Berhasil keluar."}}
+
+### Logout error: missing bearer token
+POST {{baseUrl}}/auth/logout
+Accept: application/json
+
+# 401: {"error":{"code":"UNAUTHENTICATED","message":"Tidak terautentikasi.","details":[]}}
+
+### Get current user
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+# 200: {"data":{"id":1,"name":"Administrator","username":"admin","email":null,"phone":null,"role":"admin","is_active":true,"must_change_password":false,"last_login_at":"2026-12-01T10:00:00+07:00","created_at":"2026-12-01T09:00:00+07:00"}}
+
+### Current user error: missing bearer token
+GET {{baseUrl}}/auth/me
+Accept: application/json
+
+# 401: {"error":{"code":"UNAUTHENTICATED","message":"Tidak terautentikasi.","details":[]}}
+
+### Change password
+PUT {{baseUrl}}/auth/password
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "current_password": "PasswordLama123",
+  "password": "PasswordBaru456",
+  "password_confirmation": "PasswordBaru456"
+}
+
+# 200: {"data":{"message":"Kata sandi berhasil diubah."}}
+
+### Change password error: weak password
+PUT {{baseUrl}}/auth/password
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "current_password": "PasswordLama123",
+  "password": "abcdefgh",
+  "password_confirmation": "abcdefgh"
+}
+
+# 422: {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"password","message":"kata sandi harus mengandung setidaknya satu angka."}]}}
+
+### List users (admin, pimpinan)
+GET {{baseUrl}}/users?q=ustadz&role=ustadz&is_active=true&page=1&per_page=20
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+# 200: {"data":[{"id":2,"name":"Ustadz Ahmad","username":"ustadz.ahmad","email":"ahmad@example.test","phone":"08123456789","role":"ustadz","is_active":true,"must_change_password":true,"last_login_at":null,"created_at":"2026-12-01T09:30:00+07:00"}],"meta":{"page":1,"per_page":20,"total":1}}
+
+### User list error: forbidden role
+GET {{baseUrl}}/users
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+# 403: {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Create user (admin)
+POST {{baseUrl}}/users
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Ustadz Ahmad",
+  "username": "ustadz.ahmad",
+  "email": "ahmad@example.test",
+  "phone": "08123456789",
+  "password": "PasswordAwal123",
+  "role": "ustadz"
+}
+
+# 201: {"data":{"id":2,"name":"Ustadz Ahmad","username":"ustadz.ahmad","email":"ahmad@example.test","phone":"08123456789","role":"ustadz","is_active":true,"must_change_password":true,"last_login_at":null,"created_at":"2026-12-01T09:30:00+07:00"}}
+
+### Create user error: duplicate username
+POST {{baseUrl}}/users
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Ustadz Baru",
+  "username": "ustadz.ahmad",
+  "password": "PasswordAwal123",
+  "role": "ustadz"
+}
+
+# 422: {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"username","message":"username sudah digunakan."}]}}
+
+### Get user details (admin, pimpinan)
+GET {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+# 200: {"data":{"id":2,"name":"Ustadz Ahmad","username":"ustadz.ahmad","email":"ahmad@example.test","phone":"08123456789","role":"ustadz","is_active":true,"must_change_password":true,"last_login_at":null,"created_at":"2026-12-01T09:30:00+07:00"}}
+
+### User details error: missing user
+GET {{baseUrl}}/users/999999
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+# 404: {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Update user (admin)
+PUT {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "Ustadz Ahmad Hidayat",
+  "phone": "08111111111"
+}
+
+# 200: {"data":{"id":2,"name":"Ustadz Ahmad Hidayat","username":"ustadz.ahmad","email":"ahmad@example.test","phone":"08111111111","role":"ustadz","is_active":true,"must_change_password":true,"last_login_at":null,"created_at":"2026-12-01T09:30:00+07:00"}}
+
+### Update user error: wali role is not editable
+PUT {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "role": "wali"
+}
+
+# 422: {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"role","message":"Pilihan peran tidak valid."}]}}
+
+### Reset user password (admin)
+POST {{baseUrl}}/users/{{userId}}/reset-password
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+# 200: {"data":{"id":2,"name":"Ustadz Ahmad","username":"ustadz.ahmad","email":"ahmad@example.test","phone":"08123456789","role":"ustadz","is_active":true,"must_change_password":true,"last_login_at":null,"created_at":"2026-12-01T09:30:00+07:00","temporary_password":"<password-returned-only-once>"}}
+
+### Reset password error: missing user
+POST {{baseUrl}}/users/999999/reset-password
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+# 404: {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Set user status (admin)
+PATCH {{baseUrl}}/users/{{userId}}/status
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "is_active": false
+}
+
+# 200: {"data":{"id":2,"name":"Ustadz Ahmad","username":"ustadz.ahmad","email":"ahmad@example.test","phone":"08123456789","role":"ustadz","is_active":false,"must_change_password":true,"last_login_at":null,"created_at":"2026-12-01T09:30:00+07:00"}}
+
+### Set status error: administrator cannot disable own account
+PATCH {{baseUrl}}/users/1/status
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+Content-Type: application/json
+
+{
+  "is_active": false
+}
+
+# 409: {"error":{"code":"CONFLICT","message":"Admin tidak dapat menonaktifkan akunnya sendiri.","details":[]}}

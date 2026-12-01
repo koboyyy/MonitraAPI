@@ -1,0 +1,56 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\JenisKelamin;
+use App\Enums\StatusSantri;
+use Database\Factories\SantriFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+#[Fillable([
+    'nis',
+    'nama',
+    'jenis_kelamin',
+    'tempat_lahir',
+    'tgl_lahir',
+    'alamat',
+    'kelas_id',
+    'asrama_id',
+    'wali_id',
+    'tgl_masuk',
+    'status',
+    'foto_path',
+])]
+class Santri extends Model
+{
+    /** @use HasFactory<SantriFactory> */
+    use HasFactory;
+
+    protected function casts(): array
+    {
+        return [
+            'jenis_kelamin' => JenisKelamin::class,
+            'tgl_lahir' => 'date',
+            'tgl_masuk' => 'date',
+            'status' => StatusSantri::class,
+        ];
+    }
+
+    public function kelas(): BelongsTo
+    {
+        return $this->belongsTo(Kelas::class);
+    }
+
+    public function asrama(): BelongsTo
+    {
+        return $this->belongsTo(Asrama::class);
+    }
+
+    public function wali(): BelongsTo
+    {
+        return $this->belongsTo(Wali::class);
+    }
+}

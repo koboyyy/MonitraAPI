@@ -1,0 +1,105 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\JenisKelamin;
+use App\Enums\Role;
+use App\Enums\StatusSantri;
+use App\Models\Asrama;
+use App\Models\Kelas;
+use App\Models\Santri;
+use App\Models\User;
+use App\Models\Ustadz;
+use App\Models\Wali;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
+
+class DevelopmentDataSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $kelas = [
+            Kelas::query()->firstOrCreate(['nama' => 'Kelas 1'], ['tingkat' => '1']),
+            Kelas::query()->firstOrCreate(['nama' => 'Kelas 2'], ['tingkat' => '2']),
+        ];
+        $ustadzs = [];
+
+        foreach (range(1, 3) as $number) {
+            $phone = sprintf('08120000000%d', $number);
+            $user = User::query()->firstOrCreate(
+                ['username' => $phone],
+                [
+                    'name' => "Ustadz Dev {$number}",
+                    'phone' => $phone,
+                    'password' => Str::random(32),
+                    'role' => Role::Ustadz,
+                    'is_active' => true,
+                    'must_change_password' => true,
+                ],
+            );
+            $ustadzs[] = Ustadz::query()->firstOrCreate(
+                ['user_id' => $user->id],
+                ['nama' => "Ustadz Dev {$number}", 'no_hp' => $phone, 'jabatan' => 'Musyrif'],
+            );
+        }
+
+        $asramas = [
+            Asrama::query()->firstOrCreate(
+                ['nama' => 'Asrama A'],
+                ['kapasitas' => 30, 'musyrif_id' => $ustadzs[0]->id],
+            ),
+            Asrama::query()->firstOrCreate(
+                ['nama' => 'Asrama B'],
+                ['kapasitas' => 20, 'musyrif_id' => $ustadzs[1]->id],
+            ),
+        ];
+        $ustadzs[0]->kelas()->syncWithoutDetaching([$kelas[0]->id]);
+        $ustadzs[1]->kelas()->syncWithoutDetaching([$kelas[1]->id]);
+        $ustadzs[2]->kelas()->syncWithoutDetaching([$kelas[0]->id, $kelas[1]->id]);
+
+        $walis = [];
+
+        foreach (range(1, 5) as $number) {
+            $phone = sprintf('08130000000%d', $number);
+            $user = User::query()->firstOrCreate(
+                ['username' => $phone],
+                [
+                    'name' => "Wali Dev {$number}",
+                    'phone' => $phone,
+                    'password' => Str::random(32),
+                    'role' => Role::Wali,
+                    'is_active' => true,
+                    'must_change_password' => true,
+                ],
+            );
+            $walis[] = Wali::query()->firstOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'nama' => "Wali Dev {$number}",
+                    'no_hp' => $phone,
+                    'alamat' => 'Bengkalis',
+                    'pekerjaan' => 'Wiraswasta',
+                ],
+            );
+        }
+
+        foreach (range(1, 8) as $number) {
+            $waliIndex = [0, 0, 1, 1, 2, 3, 4, 4][$number - 1];
+            Santri::query()->firstOrCreate(
+                ['nis' => sprintf('DEV-2026-%03d', $number)],
+                [
+                    'nama' => "Santri Dev {$number}",
+                    'jenis_kelamin' => $number % 2 === 0 ? JenisKelamin::Perempuan : JenisKelamin::LakiLaki,
+                    'tempat_lahir' => 'Bengkalis',
+                    'tgl_lahir' => '2010-01-01',
+                    'alamat' => 'Bengkalis',
+                    'kelas_id' => $kelas[($number - 1) % 2]->id,
+                    'asrama_id' => $asramas[($number - 1) % 2]->id,
+                    'wali_id' => $walis[$waliIndex]->id,
+                    'tgl_masuk' => '2025-07-01',
+                    'status' => StatusSantri::Aktif,
+                ],
+            );
+        }
+    }
+}

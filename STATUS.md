@@ -1,0 +1,29 @@
+# STATUS
+
+**Fase: API saja.** Frontend web & mobile `[DITUNDA]`. Status `[x]` = semua AC API lulus.
+
+Legenda: `[ ]` belum · `[~]` berjalan · `[x]` selesai (semua AC lulus)
+
+| Iterasi | FR | Fitur | Prioritas | Status |
+|---|---|---|---|---|
+| 1 | FR-01 | Autentikasi, pengguna & hak akses | Must | [x] API saja; AC-01.6 [DITUNDA] |
+| 1 | FR-02 | Data induk (santri, wali, ustadz, kelas, asrama) | Must | [x] API saja; AC-02.1–AC-02.7 lulus, impor selesai |
+| 2 | FR-03 | Aktivitas harian | Must | [ ] |
+| 2 | FR-04 | Kehadiran & keterlambatan | Must | [ ] |
+| 2 | FR-05 | Perizinan keluar/pulang | Must | [ ] |
+| 2 | FR-06 | Pelanggaran, poin & pembinaan | Must | [ ] |
+| 3 | FR-07 | Tagihan & pembayaran | Must | [ ] |
+| 3 | FR-08 | Uang saku | Must | [ ] |
+| 4 | FR-09 | Notifikasi wali | Must | [~] inti selesai; AC-09.2, AC-09.3, dan AC-09.6 logout/token [DITUNDA] |
+| 4 | FR-10 | Dashboard (web & mobile) | Must | [ ] |
+| 4 | FR-11 | Laporan & rekapitulasi | Must | [ ] |
+| 5 | FR-12 | Audit log, keamanan & backup | Must | [ ] |
+| 5 | — | Uji API end-to-end (skenario UAT via API client) | Must | [ ] |
+| 6+ | — | Frontend web, aplikasi mobile, UAT & pelatihan di pondok | [DITUNDA] | — |
+
+## Catatan sesi terakhir
+FR-01 selesai untuk API saja: Sanctum access/refresh, lockout, manajemen pengguna, middleware role/perubahan kata sandi, dan audit log. 35 tes lulus di SQLite. AC-01.6 tetap [DITUNDA]. D-17 mencatat bahwa tidak ada endpoint FR-01 yang semestinya menolak role admin; tes admin karena itu menguji izin yang diberikan, sementara tes deny dijalankan untuk role yang tidak berhak.
+
+FR-02 selesai untuk API saja. AC-02.1–AC-02.7 termasuk impor XLSX lulus; seluruh suite lulus (71 tes, 396 assertion) di SQLite, dan Pint lulus. `SantriAccessService::santriScope(User)` dapat dipakai FR-03–FR-08 untuk query santri sesuai cakupan role; `waliOwnsSantri(User, int)` memeriksa kepemilikan santri oleh wali login dan harus digunakan agar akses ke anak wali lain menghasilkan 404. Default impor/kredensial dan kontrak ringkasan dicatat pada D-19–D-23. Commit belum dapat dibuat karena workspace tidak memiliki metadata `.git`.
+
+FR-09 tahap inti API selesai: tabel, model, enum, `NotifyService`, provider noop yang dapat ditukar, layanan daftar/baca notifikasi dan token perangkat, endpoint khusus wali, dokumentasi API, dan tes inti dibuat. AC-09.2 (retry push gagal maks. 3 kali dengan backoff) dan AC-09.6 logout/penghapusan token serta pencegahan push ke perangkat yang logout menunggu FCM bersama FR-12; AC-09.3 dan command `tagihan:notifikasi-jatuh-tempo` menunggu FR-07; pemanggilan `notify()` dipasang saat FR-04–FR-08 dikerjakan. `santri.wali_id` tetap wajib seperti FR-02; kondisi relasi wali hilang ditangani defensif dan dicatat pada D-24. Tes akhir `php artisan test --compact` lulus (85 tes, 469 assertion) di SQLite, dan Pint lulus untuk seluruh file PHP yang berubah. Workspace tidak memiliki metadata `.git`, jadi commit tidak dapat dibuat.

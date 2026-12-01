@@ -1,0 +1,97 @@
+<?php
+
+use App\Http\Controllers\Api\V1\AsramaController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DeviceTokenController;
+use App\Http\Controllers\Api\V1\KelasController;
+use App\Http\Controllers\Api\V1\NotifikasiController;
+use App\Http\Controllers\Api\V1\SantriController;
+use App\Http\Controllers\Api\V1\UserController;
+use App\Http\Controllers\Api\V1\UstadzController;
+use App\Http\Controllers\Api\V1\WaliController;
+use Illuminate\Support\Facades\Route;
+
+Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+
+Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
+    Route::post('/auth/refresh', [AuthController::class, 'refresh'])
+        ->middleware(['token:refresh', 'password.changed']);
+    Route::post('/auth/logout', [AuthController::class, 'logout'])
+        ->middleware('token:access');
+    Route::get('/auth/me', [AuthController::class, 'me'])
+        ->middleware(['token:access', 'password.changed']);
+    Route::put('/auth/password', [AuthController::class, 'changePassword'])
+        ->middleware('token:access');
+
+    Route::middleware(['token:access', 'password.changed'])->group(function (): void {
+        Route::get('/users', [UserController::class, 'index'])->middleware('role:admin,pimpinan');
+        Route::get('/users/{user}', [UserController::class, 'show'])
+            ->whereNumber('user')
+            ->middleware('role:admin,pimpinan');
+
+        Route::middleware('role:admin')->group(function (): void {
+            Route::post('/users', [UserController::class, 'store']);
+            Route::put('/users/{user}', [UserController::class, 'update'])->whereNumber('user');
+            Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])
+                ->whereNumber('user');
+            Route::patch('/users/{user}/status', [UserController::class, 'setStatus'])
+                ->whereNumber('user');
+        });
+
+        Route::middleware('role:admin,pimpinan,kepala_pengasuhan,bendahara,ustadz')->group(function (): void {
+            Route::get('/santri/import/template', [SantriController::class, 'template'])
+                ->middleware('role:admin');
+            Route::post('/santri/import', [SantriController::class, 'import'])
+                ->middleware('role:admin');
+            Route::get('/santri', [SantriController::class, 'index']);
+            Route::get('/santri/{santri}/ringkasan', [SantriController::class, 'summary'])->whereNumber('santri');
+            Route::get('/santri/{santri}', [SantriController::class, 'show'])->whereNumber('santri');
+
+            Route::get('/wali', [WaliController::class, 'index']);
+            Route::get('/wali/{wali}', [WaliController::class, 'show'])->whereNumber('wali');
+            Route::get('/ustadz', [UstadzController::class, 'index']);
+            Route::get('/ustadz/{ustadz}', [UstadzController::class, 'show'])->whereNumber('ustadz');
+            Route::get('/kelas', [KelasController::class, 'index']);
+            Route::get('/kelas/{kelas}', [KelasController::class, 'show'])->whereNumber('kelas');
+            Route::get('/asrama', [AsramaController::class, 'index']);
+            Route::get('/asrama/{asrama}', [AsramaController::class, 'show'])->whereNumber('asrama');
+        });
+
+        Route::middleware('role:wali')->group(function (): void {
+            Route::get('/notifikasi', [NotifikasiController::class, 'index']);
+            Route::get('/notifikasi/unread-count', [NotifikasiController::class, 'unreadCount']);
+            Route::patch('/notifikasi/{notifikasi}/read', [NotifikasiController::class, 'markRead'])
+                ->whereNumber('notifikasi');
+            Route::post('/notifikasi/read-all', [NotifikasiController::class, 'markAllRead']);
+            Route::post('/device-token', [DeviceTokenController::class, 'store']);
+            Route::delete('/device-token', [DeviceTokenController::class, 'destroy']);
+
+            Route::get('/wali/santri', [WaliController::class, 'santri']);
+            Route::get('/wali/santri/{santri}/ringkasan', [WaliController::class, 'santriSummary'])
+                ->whereNumber('santri');
+            Route::get('/wali/santri/{santri}', [WaliController::class, 'santriShow'])->whereNumber('santri');
+        });
+
+        Route::middleware('role:admin')->group(function (): void {
+            Route::post('/santri', [SantriController::class, 'store']);
+            Route::put('/santri/{santri}', [SantriController::class, 'update'])->whereNumber('santri');
+            Route::delete('/santri/{santri}', [SantriController::class, 'destroy'])->whereNumber('santri');
+
+            Route::post('/wali', [WaliController::class, 'store']);
+            Route::put('/wali/{wali}', [WaliController::class, 'update'])->whereNumber('wali');
+            Route::delete('/wali/{wali}', [WaliController::class, 'destroy'])->whereNumber('wali');
+
+            Route::post('/ustadz', [UstadzController::class, 'store']);
+            Route::put('/ustadz/{ustadz}', [UstadzController::class, 'update'])->whereNumber('ustadz');
+            Route::delete('/ustadz/{ustadz}', [UstadzController::class, 'destroy'])->whereNumber('ustadz');
+
+            Route::post('/kelas', [KelasController::class, 'store']);
+            Route::put('/kelas/{kelas}', [KelasController::class, 'update'])->whereNumber('kelas');
+            Route::delete('/kelas/{kelas}', [KelasController::class, 'destroy'])->whereNumber('kelas');
+
+            Route::post('/asrama', [AsramaController::class, 'store']);
+            Route::put('/asrama/{asrama}', [AsramaController::class, 'update'])->whereNumber('asrama');
+            Route::delete('/asrama/{asrama}', [AsramaController::class, 'destroy'])->whereNumber('asrama');
+        });
+    });
+});

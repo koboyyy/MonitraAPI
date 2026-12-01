@@ -1,0 +1,351 @@
+@host = http://localhost
+@adminToken = {{admin_access_token}}
+@staffToken = {{staff_access_token}}
+@waliToken = {{wali_access_token}}
+@santriId = 1
+@waliId = 1
+@ustadzId = 1
+@kelasId = 1
+@asramaId = 1
+
+### Santri — list, filter, search, pagination, and sort
+GET {{host}}/api/v1/santri?q=ahmad&kelas_id=1&asrama_id=1&status=aktif&page=1&per_page=20&sort=-nama
+Authorization: Bearer {{staffToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"nis":"20260001","nama":"Ahmad","jenis_kelamin":"L","kelas":{"id":1,"nama":"Kelas A"},"asrama":{"id":1,"nama":"Asrama A"},"wali":{"id":1,"nama":"Wali Ahmad"},"status":"aktif"}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 422 — filter tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"status","message":"The selected status is invalid."}]}}
+
+### Santri — detail
+GET {{host}}/api/v1/santri/{{santriId}}
+Authorization: Bearer {{staffToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"nis":"20260001","nama":"Ahmad","jenis_kelamin":"L","tempat_lahir":"Bengkalis","tgl_lahir":"2010-01-01","alamat":"Bengkalis","kelas_id":1,"kelas":{"id":1,"nama":"Kelas A","tingkat":"1"},"asrama_id":1,"asrama":{"id":1,"nama":"Asrama A"},"wali_id":1,"wali":{"id":1,"nama":"Wali Ahmad","no_hp":"081234567890"},"tgl_masuk":"2025-07-01","status":"aktif","foto_path":null}}
+# Error 404 — santri tidak ada atau di luar cakupan ustadz
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Santri — create
+POST {{host}}/api/v1/santri
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"nis":"20260002","nama":"Siti","jenis_kelamin":"P","tempat_lahir":"Bengkalis","tgl_lahir":"2010-02-01","alamat":"Bengkalis","kelas_id":1,"asrama_id":1,"wali_id":1,"tgl_masuk":"2025-07-01"}
+
+# 201
+# {"data":{"id":2,"nis":"20260002","nama":"Siti","jenis_kelamin":"P","kelas_id":1,"asrama_id":1,"wali_id":1,"tgl_masuk":"2025-07-01","status":"aktif"}}
+# Error 422 — NIS duplikat atau field wajib tidak ada
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"nis","message":"NIS sudah digunakan."}]}}
+
+### Santri — update
+PUT {{host}}/api/v1/santri/{{santriId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"kelas_id":2,"status":"lulus"}
+
+# 200
+# {"data":{"id":1,"nis":"20260001","nama":"Ahmad","kelas_id":2,"status":"lulus"}}
+# Error 422 — foreign key atau status tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"kelas_id","message":"Kelas yang dipilih tidak valid."}]}}
+
+### Santri — archive (DELETE changes status to keluar; it does not hard-delete)
+DELETE {{host}}/api/v1/santri/{{santriId}}
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"nis":"20260001","nama":"Ahmad","status":"keluar"}}
+# Error 404 — santri tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Santri — ringkasan
+GET {{host}}/api/v1/santri/{{santriId}}/ringkasan
+Authorization: Bearer {{staffToken}}
+Accept: application/json
+
+# 200; bentuk blok stabil untuk FR-03 s/d FR-08, agregat awal 0/null
+# {"data":{"profil":{"id":1,"nis":"20260001","nama":"Ahmad","jenis_kelamin":"L","kelas_id":1,"asrama_id":1,"wali_id":1,"tgl_masuk":"2025-07-01","status":"aktif"},"ringkasan":{"kehadiran":{"hadir":0,"terlambat":0,"izin":0,"sakit":0,"alpa":0,"persentase":null},"pelanggaran":{"jumlah":0,"total_poin":0},"perizinan":{"berjalan":0,"terlambat_kembali":0},"keuangan":{"jumlah_tagihan":0,"total_tagihan":0,"total_terbayar":0,"sisa_tagihan":0}}}}
+# Error 404 — santri tidak ada atau di luar cakupan ustadz
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Santri — download XLSX import template
+GET {{host}}/api/v1/santri/import/template
+Authorization: Bearer {{adminToken}}
+
+# 200 — application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+# Error 403 — selain admin
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Santri — import preview (no rows are persisted)
+POST {{host}}/api/v1/santri/import?preview=1
+Authorization: Bearer {{adminToken}}
+Content-Type: multipart/form-data
+
+file=@./santri.xlsx
+
+# 200
+# {"data":{"valid_count":97,"valid":[{"row":2,"nis":"20260001","nama":"Ahmad"}],"failed":[{"row":5,"reason":"NIS sudah terdaftar atau duplikat dalam berkas."}]}}
+# Error 422 — berkas di atas 2 MB, format salah, atau lebih dari 1.000 baris
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"file","message":"Berkas tidak boleh lebih besar dari 2 MB."}]}}
+
+### Santri — import validated rows (one transaction per row)
+POST {{host}}/api/v1/santri/import
+Authorization: Bearer {{adminToken}}
+Content-Type: multipart/form-data
+
+file=@./santri.xlsx
+
+# 200
+# {"data":{"imported":97,"failed":[{"row":5,"reason":"NIS sudah terdaftar atau duplikat dalam berkas."}],"walis_created":[{"row":2,"wali_id":8,"username":"081234567890","password_awal":"<ditampilkan-sekali>"}]}}
+# Error 422 — berkas tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"file","message":"Berkas wajib diisi."}]}}
+
+### Wali — list
+GET {{host}}/api/v1/wali?page=1&per_page=20
+Authorization: Bearer {{staffToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"user_id":10,"nama":"Wali Ahmad","no_hp":"081234567890","alamat":"Bengkalis","pekerjaan":"Petani","santri_count":2}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 403 — wali tidak boleh membaca data induk
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Wali — detail
+GET {{host}}/api/v1/wali/{{waliId}}
+Authorization: Bearer {{staffToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"user_id":10,"nama":"Wali Ahmad","no_hp":"081234567890","alamat":"Bengkalis","pekerjaan":"Petani","santri_count":2}}
+# Error 404 — wali tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Wali — create (password_awal is returned once and never stored in plaintext or audit)
+POST {{host}}/api/v1/wali
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"nama":"Wali Baru","no_hp":"081234567890","alamat":"Bengkalis","pekerjaan":"Petani"}
+
+# 201
+# {"data":{"id":2,"user_id":11,"nama":"Wali Baru","no_hp":"081234567890","alamat":"Bengkalis","pekerjaan":"Petani","password_awal":"<ditampilkan-sekali>"}}
+# Error 409 — username no_hp dan fallback NIS tidak tersedia
+# {"error":{"code":"CONFLICT","message":"Nomor HP dan NIS tidak dapat digunakan sebagai username wali.","details":[]}}
+
+### Wali — update
+PUT {{host}}/api/v1/wali/{{waliId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"nama":"Wali Ahmad Diubah","pekerjaan":"Guru"}
+
+# 200
+# {"data":{"id":1,"user_id":10,"nama":"Wali Ahmad Diubah","no_hp":"081234567890","pekerjaan":"Guru"}}
+# Error 422 — format no_hp tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"no_hp","message":"Nomor HP harus berformat 08 atau +62."}]}}
+
+### Wali — delete (only when no santri is linked)
+DELETE {{host}}/api/v1/wali/{{waliId}}
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 200
+# {"data":{"message":"Data berhasil dihapus."}}
+# Error 409 — wali masih mempunyai anak
+# {"error":{"code":"CONFLICT","message":"Wali tidak dapat dihapus karena masih memiliki santri.","details":[]}}
+
+### Wali — list my children
+GET {{host}}/api/v1/wali/santri?page=1&per_page=20
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200 — hanya santri milik akun wali ini
+# {"data":[{"id":1,"nis":"20260001","nama":"Ahmad","status":"aktif"}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 403 — bukan akun wali
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Wali — own child detail
+GET {{host}}/api/v1/wali/santri/{{santriId}}
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"nis":"20260001","nama":"Ahmad","status":"aktif"}}
+# Error 404 — santri milik wali lain atau tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Wali — own child summary
+GET {{host}}/api/v1/wali/santri/{{santriId}}/ringkasan
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200 — bentuk ringkasan sama dengan endpoint staf
+# {"data":{"profil":{"id":1,"nis":"20260001","nama":"Ahmad"},"ringkasan":{"kehadiran":{"hadir":0,"terlambat":0,"izin":0,"sakit":0,"alpa":0,"persentase":null},"pelanggaran":{"jumlah":0,"total_poin":0},"perizinan":{"berjalan":0,"terlambat_kembali":0},"keuangan":{"jumlah_tagihan":0,"total_tagihan":0,"total_terbayar":0,"sisa_tagihan":0}}}}
+# Error 404 — santri milik wali lain atau tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Ustadz — list
+GET {{host}}/api/v1/ustadz?page=1&per_page=20
+Authorization: Bearer {{staffToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"user_id":4,"nama":"Ustadz A","no_hp":"081234567890","jabatan":"Musyrif","kelas":[{"id":1,"nama":"Kelas A"}],"asrama":[{"id":1,"nama":"Asrama A"}]}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 422 — paginasi tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"per_page","message":"Jumlah per halaman maksimal 100."}]}}
+
+### Ustadz — detail
+GET {{host}}/api/v1/ustadz/{{ustadzId}}
+Authorization: Bearer {{staffToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"user_id":4,"nama":"Ustadz A","no_hp":"081234567890","jabatan":"Musyrif","kelas":[{"id":1,"nama":"Kelas A"}],"asrama":[{"id":1,"nama":"Asrama A"}]}}
+# Error 404 — ustadz tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Ustadz — create account, class coaching and dormitory assignment
+POST {{host}}/api/v1/ustadz
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"nama":"Ustadz Baru","no_hp":"081234567891","jabatan":"Musyrif","kelas_ids":[1],"asrama_ids":[1]}
+
+# 201
+# {"data":{"id":2,"user_id":12,"nama":"Ustadz Baru","no_hp":"081234567891","jabatan":"Musyrif","kelas":[{"id":1,"nama":"Kelas A"}],"asrama":[{"id":1,"nama":"Asrama A"}],"password_awal":"<ditampilkan-sekali>"}}
+# Error 422 — kelas/asrama tidak valid atau nomor HP salah format
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"kelas_ids.0","message":"Kelas yang dipilih tidak valid."}]}}
+
+### Ustadz — update
+PUT {{host}}/api/v1/ustadz/{{ustadzId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"jabatan":"Pembina","kelas_ids":[2],"asrama_ids":[]}
+
+# 200
+# {"data":{"id":1,"user_id":4,"nama":"Ustadz A","jabatan":"Pembina","kelas":[{"id":2,"nama":"Kelas B"}],"asrama":[]}}
+# Error 409 — nomor HP telah digunakan sebagai username akun lain
+# {"error":{"code":"CONFLICT","message":"Nomor HP sudah digunakan sebagai username akun lain.","details":[]}}
+
+### Ustadz — delete (only when no assignments remain)
+DELETE {{host}}/api/v1/ustadz/{{ustadzId}}
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 200
+# {"data":{"message":"Data berhasil dihapus."}}
+# Error 409 — kelas binaan atau asrama musyrif masih ditugaskan
+# {"error":{"code":"CONFLICT","message":"Ustadz tidak dapat dihapus selama masih memiliki penugasan.","details":[]}}
+
+### Kelas — list
+GET {{host}}/api/v1/kelas?page=1&per_page=20
+Authorization: Bearer {{staffToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"nama":"Kelas A","tingkat":"1"}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 422 — paginasi tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"per_page","message":"Jumlah per halaman maksimal 100."}]}}
+
+### Kelas — detail
+GET {{host}}/api/v1/kelas/{{kelasId}}
+Authorization: Bearer {{staffToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"nama":"Kelas A","tingkat":"1"}}
+# Error 404 — kelas tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Kelas — create
+POST {{host}}/api/v1/kelas
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"nama":"Kelas C","tingkat":"3"}
+
+# 201
+# {"data":{"id":3,"nama":"Kelas C","tingkat":"3"}}
+# Error 422 — nama kelas duplikat
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"nama","message":"Nama kelas sudah digunakan."}]}}
+
+### Kelas — update
+PUT {{host}}/api/v1/kelas/{{kelasId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"tingkat":"2"}
+
+# 200
+# {"data":{"id":1,"nama":"Kelas A","tingkat":"2"}}
+# Error 422 — nama atau tingkat tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"tingkat","message":"Tingkat wajib diisi."}]}}
+
+### Kelas — delete (only when no santri or coaching relation remains)
+DELETE {{host}}/api/v1/kelas/{{kelasId}}
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 200
+# {"data":{"message":"Data berhasil dihapus."}}
+# Error 409 — kelas masih memiliki santri atau ustadz binaan
+# {"error":{"code":"CONFLICT","message":"Kelas tidak dapat dihapus selama masih memiliki santri atau ustadz binaan.","details":[]}}
+
+### Asrama — list
+GET {{host}}/api/v1/asrama?page=1&per_page=20
+Authorization: Bearer {{staffToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"nama":"Asrama A","kapasitas":30,"musyrif_id":1,"musyrif":{"id":1,"nama":"Ustadz A"}}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 422 — paginasi tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"page","message":"Halaman minimal 1."}]}}
+
+### Asrama — detail
+GET {{host}}/api/v1/asrama/{{asramaId}}
+Authorization: Bearer {{staffToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"nama":"Asrama A","kapasitas":30,"musyrif_id":1,"musyrif":{"id":1,"nama":"Ustadz A"}}}
+# Error 404 — asrama tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Asrama — create
+POST {{host}}/api/v1/asrama
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"nama":"Asrama C","kapasitas":25,"musyrif_id":1}
+
+# 201
+# {"data":{"id":3,"nama":"Asrama C","kapasitas":25,"musyrif_id":1,"musyrif":{"id":1,"nama":"Ustadz A"}}}
+# Error 422 — kapasitas harus positif atau musyrif tidak ditemukan
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"kapasitas","message":"Kapasitas minimal 1."}]}}
+
+### Asrama — update
+PUT {{host}}/api/v1/asrama/{{asramaId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"kapasitas":35,"musyrif_id":null}
+
+# 200
+# {"data":{"id":1,"nama":"Asrama A","kapasitas":35,"musyrif_id":null,"musyrif":null}}
+# Error 422 — nama asrama duplikat
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"nama","message":"Nama asrama sudah digunakan."}]}}
+
+### Asrama — delete (only when no santri or musyrif relation remains)
+DELETE {{host}}/api/v1/asrama/{{asramaId}}
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 200
+# {"data":{"message":"Data berhasil dihapus."}}
+# Error 409 — asrama masih memiliki santri atau musyrif
+# {"error":{"code":"CONFLICT","message":"Asrama tidak dapat dihapus selama masih memiliki santri atau musyrif.","details":[]}}

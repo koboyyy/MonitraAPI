@@ -1,0 +1,30 @@
+# 05 — Open Questions & Keputusan Default
+
+Agen memakai kolom **Default** sampai pertanyaan dijawab.
+
+| ID | Pertanyaan | Default | Status |
+|---|---|---|---|
+| D-01 | Stack backend | Laravel + SQLite (sementara) | **Diputuskan** |
+| D-15 | Teknologi frontend web & mobile? | `[DITUNDA]` — diputuskan di fase berikutnya | Ditunda |
+| D-02 | `kepala_pengasuhan` role terpisah dari `admin`? | Ya, terpisah | Terbuka |
+| D-03 | Kanal notifikasi selain push (WA/SMS)? | Hanya FCM push + in-app (tanpa integrasi eksternal) | Terbuka |
+| D-04 | Satu akun wali untuk >1 anak? | Ya | Default |
+| D-05 | Periode akumulasi poin? | Tahun ajaran berjalan (1 Jul–30 Jun) | Terbuka |
+| D-06 | Nominal SPP seragam/per kelas? | `jenis_tagihan.nominal_default`, bisa di-override per tagihan | Default |
+| D-07 | Pembayaran cicilan? | Diizinkan (status `sebagian`) | Default |
+| D-08 | Siapa menyetujui perizinan? | `kepala_pengasuhan` atau `pimpinan`; izin pulang ≥ 3 hari wajib `pimpinan` | Terbuka |
+| D-09 | Field detail tahfidz? | surah, ayat_awal, ayat_akhir, nilai (0–100) | Terbuka |
+| D-10 | Format kuitansi/laporan resmi? | Template generik + nama pondok dari pengaturan | Terbuka |
+| D-11 | Impor data awal CSV/Excel? | Ya (Should, FR-02) | Default |
+| D-12 | Hosting & domain? | VPS tunggal + web server + HTTPS (SQLite file harus di disk persisten dan di-backup) | Terbuka |
+| D-13 | Ambang poin & tindak lanjut? | Dikonfigurasi admin; tanpa nilai bawaan | Terbuka |
+| D-14 | Batas tarik uang saku? | Dicatat bendahara; tanpa batas | Terbuka |
+| D-16 | Kapan & bagaimana pindah SQLite → MySQL? | Setelah fase API stabil / sebelum produksi multi-pengguna; migrasi portabel, jalankan test suite di MySQL, impor data via dump | Terbuka |
+| D-17 | AC-01.5 meminta tes penolakan untuk semua role, termasuk `admin`, pada endpoint FR-01. Endpoint FR-01 mana yang harus menolak admin? | Admin diizinkan pada semua endpoint FR-01 yang menjadi haknya; tes penolakan dijalankan untuk role yang memang tidak berhak, sementara hak admin diuji sebagai allow. | Default diterapkan; perlu konfirmasi |
+| D-18 | Cakupan logout Sanctum | Logout mencabut access token yang dipakai dan refresh token pasangannya; sesi/token pada perangkat lain tetap berlaku. | Default diterapkan |
+| D-19 | Username dan kata sandi awal akun data induk | Wali memakai no_hp; jika bentrok saat impor, pakai NIS santri pada baris tersebut. POST wali manual yang bentrok tanpa NIS menghasilkan 409. Ustadz memakai no_hp dan bentrok menghasilkan 409. Kedua jenis akun diberi kata sandi acak, `must_change_password=true`, dan kata sandi awal ditampilkan sekali pada respons pembuatan. | Default diterapkan |
+| D-20 | Pencocokan kelas/asrama dan format tanggal impor | Nama kelas dan asrama harus cocok persis dengan data induk yang sudah ada (tidak dibuat otomatis). Tanggal teks memakai `YYYY-MM-DD`; tanggal serial XLSX diterima. Baris pertama adalah header dan nomor baris laporan mengikuti nomor baris spreadsheet. | Default diterapkan |
+| D-21 | Penghapusan kelas/asrama dengan relasi nonaktif | Penghapusan ditolak selama masih ada santri (termasuk lulus/keluar), binaan kelas, atau penugasan musyrif asrama; hapus relasi terlebih dahulu agar referensi historis tetap aman. | Default diterapkan |
+| D-22 | Kredensial wali dari impor massal | Respons impor memuat kredensial awal satu kali hanya untuk wali baru yang berhasil dibuat; wali yang ditautkan tidak mengembalikan kredensial. Kredensial tidak disimpan plaintext maupun dicatat ke audit. | Default diterapkan |
+| D-23 | Bentuk respons ringkasan santri sebelum fitur terkait | `profil` berisi resource santri; `ringkasan` berisi blok `kehadiran`, `pelanggaran`, `perizinan`, dan `keuangan`. Nilai agregat awal 0, persentase kehadiran null; FR terkait mengisi nilai tanpa mengubah bentuk kontrak. | Default diterapkan |
+| D-24 | Apakah santri boleh tersimpan tanpa wali untuk kebutuhan notifikasi? | `santri.wali_id` wajib sesuai skema FR-02; pertahankan kewajiban ini. NotifyService tetap mencatat warning dan mengabaikan data bila relasi wali tidak dapat ditemukan. | Default diterapkan; bila aturan bisnis berubah, ubah FR-02 dan skemanya terlebih dahulu |
