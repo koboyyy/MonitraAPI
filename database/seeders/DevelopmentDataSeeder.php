@@ -3,10 +3,13 @@
 namespace Database\Seeders;
 
 use App\Enums\JenisKelamin;
+use App\Enums\KategoriKegiatan;
 use App\Enums\Role;
 use App\Enums\StatusSantri;
 use App\Enums\TipeUangSaku;
+use App\Models\Aktivitas;
 use App\Models\Asrama;
+use App\Models\JenisKegiatan;
 use App\Models\JenisTagihan;
 use App\Models\Kelas;
 use App\Models\Santri;
@@ -144,6 +147,78 @@ class DevelopmentDataSeeder extends Seeder
                     'keterangan' => 'Transaksi contoh data pengembangan',
                     'dicatat_oleh' => null,
                     'is_void' => false,
+                ]);
+            }
+        }
+
+        $jenisKegiatan = [];
+
+        foreach ([
+            [
+                'nama' => 'Shalat Subuh Berjamaah',
+                'kategori' => KategoriKegiatan::Ibadah,
+                'hari' => [0, 1, 2, 3, 4, 5, 6],
+                'jam_mulai' => '04:30:00',
+                'jam_selesai' => '05:00:00',
+                'wajib' => true,
+            ],
+            [
+                'nama' => 'Tahfidz Pagi',
+                'kategori' => KategoriKegiatan::Tahfidz,
+                'hari' => [1, 2, 3, 4, 5],
+                'jam_mulai' => '05:30:00',
+                'jam_selesai' => '06:30:00',
+                'wajib' => true,
+            ],
+            [
+                'nama' => 'Belajar Malam',
+                'kategori' => KategoriKegiatan::Belajar,
+                'hari' => [0, 1, 2, 3, 4, 5, 6],
+                'jam_mulai' => '19:30:00',
+                'jam_selesai' => '21:00:00',
+                'wajib' => true,
+            ],
+            [
+                'nama' => 'Piket Asrama',
+                'kategori' => KategoriKegiatan::Piket,
+                'hari' => [1, 2, 3, 4, 5, 6],
+                'jam_mulai' => '16:00:00',
+                'jam_selesai' => '16:30:00',
+                'wajib' => true,
+            ],
+            [
+                'nama' => 'Pramuka',
+                'kategori' => KategoriKegiatan::Ekskul,
+                'hari' => [6],
+                'jam_mulai' => '15:00:00',
+                'jam_selesai' => '17:00:00',
+                'wajib' => false,
+            ],
+        ] as $attributes) {
+            $jenisKegiatan[] = JenisKegiatan::query()->firstOrCreate(
+                ['nama' => $attributes['nama']],
+                [...$attributes, 'is_active' => true],
+            );
+        }
+
+        foreach (Santri::query()->orderBy('id')->limit(3)->get() as $santri) {
+            if ($santri->aktivitas()->exists()) {
+                continue;
+            }
+
+            foreach ([0, 1, 2] as $index) {
+                $kind = $jenisKegiatan[$index];
+                $detail = $kind->kategori === KategoriKegiatan::Tahfidz
+                    ? ['surah' => 2, 'ayat_awal' => 1, 'ayat_akhir' => 5, 'nilai' => 90]
+                    : null;
+
+                Aktivitas::query()->create([
+                    'santri_id' => $santri->id,
+                    'jenis_kegiatan_id' => $kind->id,
+                    'tanggal' => now()->subDays(2 - $index)->toDateString(),
+                    'ringkasan' => "Catatan contoh {$kind->nama}.",
+                    'detail' => $detail,
+                    'dicatat_oleh' => $ustadzs[0]->user_id,
                 ]);
             }
         }

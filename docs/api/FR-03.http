@@ -1,0 +1,139 @@
+@host = http://localhost
+@adminToken = {{admin_access_token}}
+@ustadzToken = {{ustadz_access_token}}
+@waliToken = {{wali_access_token}}
+@santriId = 1
+@jenisKegiatanId = 2
+@aktivitasId = 1
+
+### Daftar jenis kegiatan (staf pengurus; dapat difilter)
+GET {{host}}/api/v1/jenis-kegiatan?aktif=1&kategori=tahfidz&page=1&per_page=20
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":2,"nama":"Tahfidz Pagi","kategori":"tahfidz","hari":[1,3,5],"jam_mulai":"05:00","jam_selesai":"06:00","wajib":true,"is_active":true}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 422 — kategori atau pagination tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"kategori","message":"Kategori kegiatan tidak valid."}]}}
+
+### Detail jenis kegiatan
+GET {{host}}/api/v1/jenis-kegiatan/{{jenisKegiatanId}}
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":2,"nama":"Tahfidz Pagi","kategori":"tahfidz","hari":[1,3,5],"jam_mulai":"05:00","jam_selesai":"06:00","wajib":true,"is_active":true}}
+# Error 404 — jenis kegiatan tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Buat jenis kegiatan (admin)
+POST {{host}}/api/v1/jenis-kegiatan
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"nama":"Pramuka","kategori":"ekskul","hari":[6],"jam_mulai":"15:00","jam_selesai":"17:00","wajib":false,"is_active":true}
+
+# 201
+# {"data":{"id":6,"nama":"Pramuka","kategori":"ekskul","hari":[6],"jam_mulai":"15:00","jam_selesai":"17:00","wajib":false,"is_active":true}}
+# Error 422 — hari harus unik pada rentang 0–6 dan jam selesai harus setelah jam mulai
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"hari.0","message":"Hari tidak boleh duplikat."}]}}
+
+### Ubah jenis kegiatan (admin)
+PUT {{host}}/api/v1/jenis-kegiatan/{{jenisKegiatanId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"nama":"Tahfidz Pagi Intensif","jam_mulai":"05:15","jam_selesai":"06:15"}
+
+# 200
+# {"data":{"id":2,"nama":"Tahfidz Pagi Intensif","kategori":"tahfidz","hari":[1,3,5],"jam_mulai":"05:15","jam_selesai":"06:15","wajib":true,"is_active":true}}
+# Error 422 — jadwal tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"jam_selesai","message":"Jam selesai harus setelah jam mulai."}]}}
+
+### Hapus jenis kegiatan (admin); yang sudah dipakai dinonaktifkan, yang belum dipakai dihapus
+DELETE {{host}}/api/v1/jenis-kegiatan/{{jenisKegiatanId}}
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 200 bila sudah dipakai
+# {"data":{"id":2,"nama":"Tahfidz Pagi Intensif","kategori":"tahfidz","hari":[1,3,5],"jam_mulai":"05:15","jam_selesai":"06:15","wajib":true,"is_active":false}}
+# 204 bila belum pernah dipakai
+# Error 404 — jenis kegiatan tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Daftar aktivitas (admin, pimpinan, kepala_pengasuhan, ustadz; hasil ustadz dibatasi santri binaan)
+GET {{host}}/api/v1/aktivitas?santri_id={{santriId}}&kelas_id=1&jenis_kegiatan_id={{jenisKegiatanId}}&kategori=tahfidz&dari=2026-11-01&sampai=2026-11-30&page=1&per_page=20
+Authorization: Bearer {{ustadzToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"santri_id":1,"jenis_kegiatan_id":2,"tanggal":"2026-11-30","ringkasan":"Setoran lancar","detail":{"surah":2,"ayat_awal":1,"ayat_akhir":5,"nilai":90},"dicatat_oleh":4,"santri":{"id":1,"nis":"20260001","nama":"Ahmad"},"jenis_kegiatan":{"id":2,"nama":"Tahfidz Pagi","kategori":"tahfidz","is_active":true},"pencatat":{"id":4,"name":"Ustadz"}}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 422 — filter tanggal atau pagination tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"sampai","message":"Tanggal sampai harus sama atau setelah tanggal dari."}]}}
+
+### Detail aktivitas (cakupan ustadz yang tidak cocok menghasilkan 404)
+GET {{host}}/api/v1/aktivitas/{{aktivitasId}}
+Authorization: Bearer {{ustadzToken}}
+Accept: application/json
+
+# 200 — bentuk resource sama dengan item daftar aktivitas
+# Error 404 — aktivitas tidak ditemukan atau santri di luar cakupan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Catat satu aktivitas (ustadz pada santri binaan; admin dapat menjadi operator)
+POST {{host}}/api/v1/aktivitas
+Authorization: Bearer {{ustadzToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"santri_id":{{santriId}},"jenis_kegiatan_id":{{jenisKegiatanId}},"tanggal":"2026-11-30","ringkasan":"Setoran lancar","detail":{"surah":2,"ayat_awal":1,"ayat_akhir":5,"nilai":90}}
+
+# 201 — mengembalikan data aktivitas dengan santri, jenis_kegiatan, dan pencatat
+# Error 403 — santri berada di luar cakupan ustadz
+# {"error":{"code":"FORBIDDEN","message":"Santri berada di luar cakupan pencatat.","details":[]}}
+
+### Koreksi aktivitas (pencatat/kepala_pengasuhan sampai 7 hari; admin kapan saja)
+PUT {{host}}/api/v1/aktivitas/{{aktivitasId}}
+Authorization: Bearer {{ustadzToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"ringkasan":"Setoran lancar dan tajwid membaik","detail":{"surah":2,"ayat_awal":1,"ayat_akhir":7,"nilai":95}}
+
+# 200 — resource aktivitas terkini
+# Error 403 — bukan pencatat/kepala pengasuhan dalam 7 hari atau bukan admin
+# {"error":{"code":"FORBIDDEN","message":"Aktivitas hanya dapat dikoreksi dalam 7 hari oleh pencatat atau kepala pengasuhan.","details":[]}}
+
+### Hapus aktivitas (admin saja; hard delete dengan audit sebelum data dihapus)
+DELETE {{host}}/api/v1/aktivitas/{{aktivitasId}}
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 204
+# Error 403 — role bukan admin
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Catat aktivitas massal secara atomik (maksimal 100 items)
+POST {{host}}/api/v1/aktivitas/bulk
+Authorization: Bearer {{ustadzToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"jenis_kegiatan_id":{{jenisKegiatanId}},"tanggal":"2026-11-30","items":[{"santri_id":1,"ringkasan":"Setoran lancar","detail":{"surah":2,"ayat_awal":1,"ayat_akhir":5,"nilai":90}},{"santri_id":2,"ringkasan":"Setoran perlu diulang","detail":{"surah":2,"ayat_awal":1,"ayat_akhir":3}}]}
+
+# 201
+# {"data":{"dibuat":2,"aktivitas":[{"id":1,"santri_id":1,"jenis_kegiatan_id":2,"tanggal":"2026-11-30","ringkasan":"Setoran lancar","detail":{"surah":2,"ayat_awal":1,"ayat_akhir":5,"nilai":90}},{"id":2,"santri_id":2,"jenis_kegiatan_id":2,"tanggal":"2026-11-30","ringkasan":"Setoran perlu diulang","detail":{"surah":2,"ayat_awal":1,"ayat_akhir":3}}]}}
+# Error 422 — seluruh batch dibatalkan bila ada item invalid/di luar cakupan; details memakai indeks items
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"items.1.santri_id","message":"Santri berada di luar cakupan ustadz."}]}}
+
+### Linimasa aktivitas anak sendiri (wali)
+GET {{host}}/api/v1/wali/santri/{{santriId}}/aktivitas?kategori=tahfidz&dari=2026-11-01&sampai=2026-11-30&page=1&per_page=20
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200 — item terbaru lebih dahulu; bentuk resource sama dengan daftar aktivitas
+# {"data":[{"id":1,"santri_id":1,"jenis_kegiatan_id":2,"tanggal":"2026-11-30","ringkasan":"Setoran lancar","detail":{"surah":2,"ayat_awal":1,"ayat_akhir":5,"nilai":90}}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 404 — santri bukan anak wali yang sedang login
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}

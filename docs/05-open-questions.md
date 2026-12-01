@@ -13,7 +13,7 @@ Agen memakai kolom **Default** sampai pertanyaan dijawab.
 | D-06 | Nominal SPP seragam/per kelas? | `jenis_tagihan.nominal_default`, bisa di-override per tagihan | Default |
 | D-07 | Pembayaran cicilan? | Diizinkan (status `sebagian`) | Default |
 | D-08 | Siapa menyetujui perizinan? | `kepala_pengasuhan` atau `pimpinan`; izin pulang ≥ 3 hari wajib `pimpinan` | Terbuka |
-| D-09 | Field detail tahfidz? | surah, ayat_awal, ayat_akhir, nilai (0–100) | Terbuka |
+| D-09 | Field detail tahfidz dan batas jumlah ayat tiap surah? | surah (1–114), ayat_awal, ayat_akhir, nilai (0–100); ayat_awal minimal 1 dan tidak melebihi ayat_akhir. Batas ayat tiap surah tidak divalidasi sampai data surah tersedia. | Field diterapkan; validasi batas ayat ditunda |
 | D-10 | Format kuitansi/laporan resmi? | Template generik + nama pondok dari pengaturan | Terbuka |
 | D-11 | Impor data awal CSV/Excel? | Ya (Should, FR-02) | Default |
 | D-12 | Hosting & domain? | VPS tunggal + web server + HTTPS (SQLite file harus di disk persisten dan di-backup) | Terbuka |
@@ -30,3 +30,5 @@ Agen memakai kolom **Default** sampai pertanyaan dijawab.
 | D-24 | Apakah santri boleh tersimpan tanpa wali untuk kebutuhan notifikasi? | `santri.wali_id` wajib sesuai skema FR-02; pertahankan kewajiban ini. NotifyService tetap mencatat warning dan mengabaikan data bila relasi wali tidak dapat ditemukan. | Default diterapkan; bila aturan bisnis berubah, ubah FR-02 dan skemanya terlebih dahulu |
 | D-25 | Transaksi uang saku untuk santri berstatus lulus/keluar | Tolak transaksi kecuali penarikan yang mengosongkan saldo saat ini; setelah saldo nol tidak ada transaksi lanjutan untuk santri nonaktif. | Default diterapkan |
 | D-26 | `ref_id` notifikasi untuk pembatalan uang saku | Notifikasi pembatalan memakai ID baris `audit_log` mutasi void sebagai `ref_id` agar berbeda dari notifikasi setor/tarik untuk transaksi yang sama; judulnya `Pembatalan transaksi uang saku`. | Default diterapkan; perlu konfirmasi |
+| D-27 | Konflik matriks hak akses aktivitas FR-03 | Matriks lama mencantumkan admin hanya `R`, sedangkan requirement 03.6/AC-03.5 memberi admin hak koreksi kapan saja; FR-03 juga mengizinkan admin sebagai operator. Ikuti FR-03: admin `CRUD`, pimpinan `R`, kepala_pengasuhan `RU` dalam 7 hari, ustadz `CRU` pada santri binaan dengan koreksi oleh pencatat dalam 7 hari, wali `R own`. | Default diterapkan; matriks `docs/01` dikoreksi |
+| D-28 | Field apa yang dapat dikoreksi pada aktivitas? | Untuk mempertahankan identitas dan tanggal historis, hanya `ringkasan` dan `detail` yang dapat diubah; santri, jenis kegiatan, dan tanggal tidak dapat dipindah setelah dicatat. Detail non-tahfidz ditolak. | Default konservatif diterapkan |

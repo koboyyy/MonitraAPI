@@ -37,7 +37,7 @@ erDiagram
 
 **jenis_kegiatan**: nama, kategori (ibadah|belajar|tahfidz|piket|ekskul|lainnya), hari (set 0-6), jam_mulai, jam_selesai, wajib (bool), is_active
 **kehadiran**: santri_id, jenis_kegiatan_id, tanggal, status (hadir|terlambat|izin|sakit|alpa), menit_terlambat (default 0), catatan, dicatat_oleh — unique(santri_id, jenis_kegiatan_id, tanggal)
-**aktivitas**: santri_id, jenis_kegiatan_id, tanggal, ringkasan, detail (JSON; tahfidz: surah, ayat_awal, ayat_akhir, nilai), dicatat_oleh
+**aktivitas**: santri_id, jenis_kegiatan_id, tanggal, ringkasan, detail (JSON; tahfidz: surah, ayat_awal, ayat_akhir, nilai), dicatat_oleh — indeks `(santri_id, tanggal)` dan `(jenis_kegiatan_id, tanggal)`; tidak unik agar catatan berulang pada hari/kegiatan sama diizinkan
 
 **perizinan**: santri_id, jenis (keluar|pulang), alasan, tgl_mulai, tgl_rencana_kembali, tgl_kembali_aktual (null), status (diajukan|disetujui|ditolak|sedang_izin|kembali|terlambat_kembali|dibatalkan), diajukan_oleh, disetujui_oleh (null), catatan_keputusan
 

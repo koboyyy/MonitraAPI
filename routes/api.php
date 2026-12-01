@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AktivitasController;
 use App\Http\Controllers\Api\V1\AsramaController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DeviceTokenController;
+use App\Http\Controllers\Api\V1\JenisKegiatanController;
 use App\Http\Controllers\Api\V1\JenisTagihanController;
 use App\Http\Controllers\Api\V1\KelasController;
 use App\Http\Controllers\Api\V1\NotifikasiController;
@@ -31,6 +33,40 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
         ->middleware('token:access');
 
     Route::middleware(['token:access', 'password.changed'])->group(function (): void {
+        Route::middleware('role:admin,pimpinan,kepala_pengasuhan,bendahara,ustadz')->group(function (): void {
+            Route::get('/jenis-kegiatan', [JenisKegiatanController::class, 'index']);
+            Route::get('/jenis-kegiatan/{jenis_kegiatan}', [JenisKegiatanController::class, 'show'])
+                ->whereNumber('jenis_kegiatan');
+        });
+
+        Route::middleware('role:admin')->group(function (): void {
+            Route::post('/jenis-kegiatan', [JenisKegiatanController::class, 'store']);
+            Route::put('/jenis-kegiatan/{jenis_kegiatan}', [JenisKegiatanController::class, 'update'])
+                ->whereNumber('jenis_kegiatan');
+            Route::delete('/jenis-kegiatan/{jenis_kegiatan}', [JenisKegiatanController::class, 'destroy'])
+                ->whereNumber('jenis_kegiatan');
+        });
+
+        Route::middleware('role:admin,pimpinan,kepala_pengasuhan,ustadz')->group(function (): void {
+            Route::get('/aktivitas', [AktivitasController::class, 'index']);
+            Route::get('/aktivitas/{aktivitas}', [AktivitasController::class, 'show'])
+                ->whereNumber('aktivitas');
+        });
+
+        Route::middleware('role:admin,ustadz')->group(function (): void {
+            Route::post('/aktivitas', [AktivitasController::class, 'store']);
+            Route::post('/aktivitas/bulk', [AktivitasController::class, 'bulk']);
+        });
+
+        Route::middleware('role:admin,kepala_pengasuhan,ustadz')->group(function (): void {
+            Route::put('/aktivitas/{aktivitas}', [AktivitasController::class, 'update'])
+                ->whereNumber('aktivitas');
+        });
+
+        Route::delete('/aktivitas/{aktivitas}', [AktivitasController::class, 'destroy'])
+            ->whereNumber('aktivitas')
+            ->middleware('role:admin');
+
         Route::middleware('role:bendahara,admin,pimpinan')->group(function (): void {
             Route::get('/uang-saku', [UangSakuController::class, 'index']);
             Route::get('/uang-saku/saldo', [UangSakuController::class, 'saldo']);
@@ -128,6 +164,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
             Route::get('/wali/santri/{santri}/tunggakan', [WaliKeuanganController::class, 'tunggakan'])
                 ->whereNumber('santri');
             Route::get('/wali/santri/{santri}/uang-saku', [WaliUangSakuController::class, 'index'])
+                ->whereNumber('santri');
+            Route::get('/wali/santri/{santri}/aktivitas', [AktivitasController::class, 'waliIndex'])
                 ->whereNumber('santri');
             Route::get('/wali/santri/{santri}/pembayaran/{pembayaran}/kuitansi', [WaliKeuanganController::class, 'kuitansi'])
                 ->whereNumber(['santri', 'pembayaran']);

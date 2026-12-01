@@ -18,7 +18,7 @@ C=buat, R=lihat, U=ubah, D=hapus/void, A=setujui, `own`=hanya milik sendiri/anak
 | Pengguna | CRUD | R | — | — | — | — |
 | Data induk (santri/wali/ustadz/kelas/asrama) | CRUD | R | R | R | R | — |
 | Master kegiatan, jenis pelanggaran, jenis tagihan | CRUD | R | CRUD (pelanggaran) | CRUD (tagihan) | R | — |
-| Aktivitas harian | R | R | R | — | CRU | R own |
+| Aktivitas harian | CRUD | R | RU* | — | CRU* | R own |
 | Kehadiran | R | R | CRU | — | CRU | R own |
 | Perizinan | CRU | R, A | CRU, A | — | R | R own |
 | Pelanggaran & pembinaan | R | R | CRUD | — | CR | R own |
@@ -33,3 +33,7 @@ C=buat, R=lihat, U=ubah, D=hapus/void, A=setujui, `own`=hanya milik sendiri/anak
 Catatan: `ustadz` dibatasi pada santri dalam kelas/asrama binaannya (`ustadz_kelas` / `asrama.musyrif_id`).
 Pada fase API, semua role memakai endpoint `/api/v1` yang sama dengan token Sanctum; pembatasan murni oleh role.
 Aturan: kombinasi yang tidak tertulis = **ditolak (403)**.
+
+`*` Pada aktivitas harian, ustadz hanya mencatat untuk santri dalam cakupannya dan mengoreksi aktivitas yang
+dicatatnya sampai 7 hari setelah tanggal kegiatan. `kepala_pengasuhan` dapat mengoreksi dalam batas 7 hari;
+admin dapat membuat, mengoreksi kapan saja, dan menghapus. Pimpinan hanya membaca.

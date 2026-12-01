@@ -60,6 +60,11 @@ class Santri extends Model
         return $this->hasMany(Tagihan::class);
     }
 
+    public function aktivitas(): HasMany
+    {
+        return $this->hasMany(Aktivitas::class);
+    }
+
     public function uangSakuTransaksis(): HasMany
     {
         return $this->hasMany(UangSakuTransaksi::class, 'santri_id');
