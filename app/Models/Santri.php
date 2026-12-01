@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'nis',
@@ -52,5 +53,10 @@ class Santri extends Model
     public function wali(): BelongsTo
     {
         return $this->belongsTo(Wali::class);
+    }
+
+    public function tagihans(): HasMany
+    {
+        return $this->hasMany(Tagihan::class);
     }
 }

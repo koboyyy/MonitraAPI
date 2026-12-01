@@ -1,0 +1,254 @@
+@host = http://localhost
+@bendaharaToken = {{bendahara_access_token}}
+@adminToken = {{admin_access_token}}
+@pimpinanToken = {{pimpinan_access_token}}
+@waliToken = {{wali_access_token}}
+@idempotencyKey = 550e8400-e29b-41d4-a716-446655440000
+@jenisTagihanId = 1
+@santriId = 1
+@tagihanId = 1
+@pembayaranId = 1
+
+### Daftar jenis tagihan
+GET {{host}}/api/v1/jenis-tagihan?page=1&per_page=20
+Authorization: Bearer {{bendaharaToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"nama":"SPP","nominal_default":150000,"periodik":true,"is_active":true,"created_at":"2026-12-01T10:00:00+07:00","updated_at":"2026-12-01T10:00:00+07:00"}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 422 — parameter pagination tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang diberikan tidak valid.","details":[{"field":"per_page","message":"The per page field must be at most 100."}]}}
+
+### Detail jenis tagihan
+GET {{host}}/api/v1/jenis-tagihan/{{jenisTagihanId}}
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"nama":"SPP","nominal_default":150000,"periodik":true,"is_active":true,"created_at":"2026-12-01T10:00:00+07:00","updated_at":"2026-12-01T10:00:00+07:00"}}
+# Error 404 — jenis tagihan tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Buat jenis tagihan (bendahara)
+POST {{host}}/api/v1/jenis-tagihan
+Authorization: Bearer {{bendaharaToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"nama":"Kegiatan","nominal_default":50000,"periodik":false,"is_active":true}
+
+# 201
+# {"data":{"id":2,"nama":"Kegiatan","nominal_default":50000,"periodik":false,"is_active":true}}
+# Error 422 — nama harus unik
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang diberikan tidak valid.","details":[{"field":"nama","message":"The nama has already been taken."}]}}
+
+### Ubah jenis tagihan (bendahara)
+PUT {{host}}/api/v1/jenis-tagihan/{{jenisTagihanId}}
+Authorization: Bearer {{bendaharaToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"nominal_default":160000}
+
+# 200
+# {"data":{"id":1,"nama":"SPP","nominal_default":160000,"periodik":true,"is_active":true}}
+# Error 403 — role bukan bendahara
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Daftar tagihan dengan filter
+GET {{host}}/api/v1/tagihan?santri_id={{santriId}}&kelas_id=1&periode=2026-12&status=sebagian&jenis_tagihan_id={{jenisTagihanId}}&page=1&per_page=20
+Authorization: Bearer {{bendaharaToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"santri_id":1,"santri":{"id":1,"nis":"20260001","nama":"Ahmad","kelas":"Kelas 1"},"jenis_tagihan_id":1,"jenis_tagihan":{"id":1,"nama":"SPP","periodik":true},"periode":"2026-12","nominal":150000,"total_terbayar":50000,"sisa":100000,"jatuh_tempo":"2026-12-10","status":"sebagian","keterangan":null,"pembayaran":[]}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 422 — format periode tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang diberikan tidak valid.","details":[{"field":"periode","message":"The periode field must be in the format YYYY-MM."}]}}
+
+### Detail tagihan dan riwayat pembayaran
+GET {{host}}/api/v1/tagihan/{{tagihanId}}
+Authorization: Bearer {{bendaharaToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"santri_id":1,"jenis_tagihan_id":1,"periode":"2026-12","nominal":150000,"total_terbayar":50000,"sisa":100000,"jatuh_tempo":"2026-12-10","status":"sebagian","pembayaran":[{"id":1,"no_kuitansi":"KW/202612/0001","jumlah":50000,"metode":"tunai","is_void":false}]}}
+# Error 404 — tagihan tidak ditemukan atau di luar cakupan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Buat tagihan satuan (nominal override wajib berketerangan)
+POST {{host}}/api/v1/tagihan
+Authorization: Bearer {{bendaharaToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"santri_id":{{santriId}},"jenis_tagihan_id":{{jenisTagihanId}},"periode":"2026-12","nominal":140000,"jatuh_tempo":"2026-12-10","keterangan":"Keringanan disetujui"}
+
+# 201
+# {"data":{"id":2,"santri_id":1,"jenis_tagihan_id":1,"periode":"2026-12","nominal":140000,"total_terbayar":0,"sisa":140000,"jatuh_tempo":"2026-12-10","status":"belum","keterangan":"Keringanan disetujui"}}
+# Error 422 — keterangan override wajib
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang diberikan tidak valid.","details":[{"field":"keterangan","message":"Keterangan wajib diisi saat nominal tagihan diubah."}]}}
+
+### Ubah tagihan (override nominal wajib berketerangan)
+PUT {{host}}/api/v1/tagihan/{{tagihanId}}
+Authorization: Bearer {{bendaharaToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"nominal":145000,"keterangan":"Keringanan diperbarui"}
+
+# 200
+# {"data":{"id":1,"nominal":145000,"status":"sebagian","keterangan":"Keringanan diperbarui"}}
+# Error 409 — tagihan sudah dibatalkan
+# {"error":{"code":"CONFLICT","message":"Tagihan yang dibatalkan tidak dapat diubah.","details":[]}}
+
+### Buat tagihan massal untuk satu kelas atau semua santri aktif
+POST {{host}}/api/v1/tagihan/massal
+Authorization: Bearer {{bendaharaToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"kelas_id":1,"jenis_tagihan_id":{{jenisTagihanId}},"periode":"2026-12","jatuh_tempo":"2026-12-10"}
+
+# 201
+# {"data":{"dibuat":199,"dilewati":1,"alasan_dilewati":[{"santri_id":2,"alasan":"duplikat_periodik"}]}}
+# Untuk semua kelas, hilangkan kelas_id. Proses dilakukan dalam batch 50 santri per transaksi.
+# Error 422 — periode wajib untuk jenis periodik
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang diberikan tidak valid.","details":[{"field":"periode","message":"Periode wajib diisi untuk jenis tagihan periodik."}]}}
+
+### Batalkan tagihan tanpa pembayaran non-void
+POST {{host}}/api/v1/tagihan/{{tagihanId}}/batal
+Authorization: Bearer {{bendaharaToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"alasan":"Tagihan tidak jadi ditagihkan"}
+
+# 200
+# {"data":{"id":1,"status":"dibatalkan","keterangan":"Keringanan disetujui\nPembatalan: Tagihan tidak jadi ditagihkan"}}
+# Error 409 — ada pembayaran non-void
+# {"error":{"code":"CONFLICT","message":"Tagihan dengan pembayaran aktif tidak dapat dibatalkan.","details":[]}}
+
+### Catat pembayaran cicilan (selalu kirim Idempotency-Key)
+POST {{host}}/api/v1/tagihan/{{tagihanId}}/pembayaran
+Authorization: Bearer {{bendaharaToken}}
+Idempotency-Key: {{idempotencyKey}}
+Content-Type: application/json
+Accept: application/json
+
+{"tgl_bayar":"2026-12-01","jumlah":50000,"metode":"transfer"}
+
+# 201
+# {"data":{"id":1,"tagihan_id":1,"no_kuitansi":"KW/202612/0001","tgl_bayar":"2026-12-01","jumlah":50000,"metode":"transfer","is_void":false,"void_reason":null}}
+# Error 422 — jumlah melebihi sisa atau tidak positif
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang diberikan tidak valid.","details":[{"field":"jumlah","message":"Jumlah pembayaran melebihi sisa tagihan."}]}}
+# Header Idempotency-Key opsional; tanpa header request tetap diproses. Klien sebaiknya selalu mengirim UUID unik per operasi.
+# Kunci sama + pengguna + URL endpoint yang sama mengembalikan status dan body respons semula.
+# Untuk bukti opsional gunakan multipart/form-data: jpg/png/pdf, maksimum 2048 KB; berkas disimpan privat pada disk local.
+
+### Detail pembayaran
+GET {{host}}/api/v1/pembayaran/{{pembayaranId}}
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"tagihan_id":1,"no_kuitansi":"KW/202612/0001","tgl_bayar":"2026-12-01","jumlah":50000,"metode":"transfer","is_void":false,"void_reason":null,"void_by":null,"void_at":null}}
+# Error 404 — pembayaran tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Void pembayaran (bendahara; baris dan kuitansi tetap)
+POST {{host}}/api/v1/pembayaran/{{pembayaranId}}/void
+Authorization: Bearer {{bendaharaToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"alasan":"Salah pencatatan"}
+
+# 200
+# {"data":{"id":1,"no_kuitansi":"KW/202612/0001","is_void":true,"void_reason":"Salah pencatatan","void_by":4,"void_at":"2026-12-01T10:30:00+07:00"}}
+# Error 409 — pembayaran sudah di-void
+# {"error":{"code":"CONFLICT","message":"Pembayaran sudah di-void.","details":[]}}
+
+### Unduh kuitansi PDF (staff berwenang)
+GET {{host}}/api/v1/pembayaran/{{pembayaranId}}/kuitansi
+Authorization: Bearer {{adminToken}}
+Accept: application/pdf
+
+# 200 application/pdf; berisi nama pondok dari config app.pondok_name, nomor kuitansi, nama/NIS santri,
+# jenis/periode tagihan, jumlah, tanggal, metode, petugas; kuitansi void ditandai VOID.
+# Error 404 — pembayaran tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Unduh bukti pembayaran (file privat, staff berwenang)
+GET {{host}}/api/v1/pembayaran/{{pembayaranId}}/bukti
+Authorization: Bearer {{bendaharaToken}}
+
+# 200 — stream berkas bukti privat
+# Error 404 — pembayaran tidak ada atau tanpa bukti
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Daftar tunggakan dan total sisa semua hasil yang cocok
+GET {{host}}/api/v1/tunggakan?kelas_id=1&periode=2026-12&jenis_tagihan_id={{jenisTagihanId}}&page=1&per_page=20
+Authorization: Bearer {{pimpinanToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"santri_id":1,"santri":{"id":1,"nis":"20260001","nama":"Ahmad","kelas":"Kelas 1"},"jenis_tagihan":"SPP","periode":"2026-12","nominal":150000,"total_terbayar":50000,"sisa":100000,"jatuh_tempo":"2026-12-10","status":"sebagian"}],"meta":{"page":1,"per_page":20,"total":1,"total_sisa":100000}}
+# Error 422 — filter tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang diberikan tidak valid.","details":[{"field":"kelas_id","message":"The selected kelas id is invalid."}]}}
+
+### Tagihan anak sendiri (wali)
+GET {{host}}/api/v1/wali/santri/{{santriId}}/tagihan?page=1&per_page=20
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"santri_id":1,"jenis_tagihan_id":1,"periode":"2026-12","nominal":150000,"total_terbayar":50000,"sisa":100000,"status":"sebagian","pembayaran":[]}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 404 — santri bukan anak wali
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Riwayat pembayaran anak sendiri (wali)
+GET {{host}}/api/v1/wali/santri/{{santriId}}/pembayaran?page=1&per_page=20
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"tagihan_id":1,"no_kuitansi":"KW/202612/0001","tgl_bayar":"2026-12-01","jumlah":50000,"metode":"transfer","is_void":false}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 404 — santri bukan anak wali
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Tunggakan anak sendiri (wali)
+GET {{host}}/api/v1/wali/santri/{{santriId}}/tunggakan?page=1&per_page=20
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"santri_id":1,"jenis_tagihan":"SPP","periode":"2026-12","nominal":150000,"total_terbayar":50000,"sisa":100000,"status":"sebagian"}],"meta":{"page":1,"per_page":20,"total":1,"total_sisa":100000}}
+# Error 404 — santri bukan anak wali
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Kuitansi pembayaran anak sendiri (wali)
+GET {{host}}/api/v1/wali/santri/{{santriId}}/pembayaran/{{pembayaranId}}/kuitansi
+Authorization: Bearer {{waliToken}}
+Accept: application/pdf
+
+# 200 application/pdf
+# Error 404 — pembayaran bukan milik anak wali
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Bukti pembayaran anak sendiri (wali)
+GET {{host}}/api/v1/wali/santri/{{santriId}}/pembayaran/{{pembayaranId}}/bukti
+Authorization: Bearer {{waliToken}}
+
+# 200 — stream berkas privat milik pembayaran anak
+# Error 404 — pembayaran bukan milik anak atau bukti tidak tersedia
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Ringkasan keuangan santri (integrasi FR-02)
+GET {{host}}/api/v1/santri/{{santriId}}/ringkasan
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 200 — data.ringkasan.keuangan berisi jumlah_tagihan, total_tagihan, total_terbayar,
+# sisa_tagihan, dan total_tunggakan (semua integer rupiah).
+# Error 404 — santri tidak ditemukan atau di luar cakupan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}

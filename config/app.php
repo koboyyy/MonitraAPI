@@ -14,6 +14,7 @@ return [
     */
 
     'name' => env('APP_NAME', 'Laravel'),
+    'pondok_name' => env('PONDOK_NAME', 'Pondok Pesantren'),
 
     /*
     |--------------------------------------------------------------------------

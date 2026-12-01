@@ -6,6 +6,7 @@ use App\Enums\JenisKelamin;
 use App\Enums\Role;
 use App\Enums\StatusSantri;
 use App\Models\Asrama;
+use App\Models\JenisTagihan;
 use App\Models\Kelas;
 use App\Models\Santri;
 use App\Models\User;
@@ -18,6 +19,21 @@ class DevelopmentDataSeeder extends Seeder
 {
     public function run(): void
     {
+        foreach ([
+            ['nama' => 'SPP', 'nominal_default' => 150000, 'periodik' => true],
+            ['nama' => 'Daftar Ulang', 'nominal_default' => 500000, 'periodik' => false],
+            ['nama' => 'Seragam', 'nominal_default' => 250000, 'periodik' => false],
+        ] as $jenisTagihan) {
+            JenisTagihan::query()->firstOrCreate(
+                ['nama' => $jenisTagihan['nama']],
+                [
+                    'nominal_default' => $jenisTagihan['nominal_default'],
+                    'periodik' => $jenisTagihan['periodik'],
+                    'is_active' => true,
+                ],
+            );
+        }
+
         $kelas = [
             Kelas::query()->firstOrCreate(['nama' => 'Kelas 1'], ['tingkat' => '1']),
             Kelas::query()->firstOrCreate(['nama' => 'Kelas 2'], ['tingkat' => '2']),

@@ -14,6 +14,7 @@ class SantriService
     public function __construct(
         private AuditService $auditService,
         private SantriAccessService $santriAccessService,
+        private TagihanService $tagihanService,
     ) {}
 
     /**
@@ -152,12 +153,7 @@ class SantriService
                     'berjalan' => 0,
                     'terlambat_kembali' => 0,
                 ],
-                'keuangan' => [
-                    'jumlah_tagihan' => 0,
-                    'total_tagihan' => 0,
-                    'total_terbayar' => 0,
-                    'sisa_tagihan' => 0,
-                ],
+                'keuangan' => $this->tagihanService->ringkasanKeuangan((int) $santri->id),
             ],
         ];
     }
