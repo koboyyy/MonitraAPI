@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\JenisTagihanController;
 use App\Http\Controllers\Api\V1\KelasController;
 use App\Http\Controllers\Api\V1\NotifikasiController;
 use App\Http\Controllers\Api\V1\PembayaranController;
+use App\Http\Controllers\Api\V1\PerizinanController;
 use App\Http\Controllers\Api\V1\SantriController;
 use App\Http\Controllers\Api\V1\TagihanController;
 use App\Http\Controllers\Api\V1\TunggakanController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UstadzController;
 use App\Http\Controllers\Api\V1\WaliController;
 use App\Http\Controllers\Api\V1\WaliKeuanganController;
+use App\Http\Controllers\Api\V1\WaliPerizinanController;
 use App\Http\Controllers\Api\V1\WaliUangSakuController;
 use Illuminate\Support\Facades\Route;
 
@@ -51,6 +53,32 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
             Route::get('/aktivitas', [AktivitasController::class, 'index']);
             Route::get('/aktivitas/{aktivitas}', [AktivitasController::class, 'show'])
                 ->whereNumber('aktivitas');
+        });
+
+        Route::middleware('role:admin,pimpinan,kepala_pengasuhan,ustadz')->group(function (): void {
+            Route::get('/perizinan', [PerizinanController::class, 'index']);
+            Route::get('/perizinan/aktif', [PerizinanController::class, 'active']);
+            Route::get('/perizinan/{perizinan}', [PerizinanController::class, 'show'])
+                ->whereNumber('perizinan');
+        });
+
+        Route::middleware('role:admin,kepala_pengasuhan')->group(function (): void {
+            Route::post('/perizinan', [PerizinanController::class, 'store']);
+            Route::put('/perizinan/{perizinan}', [PerizinanController::class, 'update'])
+                ->whereNumber('perizinan');
+            Route::post('/perizinan/{perizinan}/berangkat', [PerizinanController::class, 'depart'])
+                ->whereNumber('perizinan');
+            Route::post('/perizinan/{perizinan}/kembali', [PerizinanController::class, 'kembali'])
+                ->whereNumber('perizinan');
+            Route::post('/perizinan/{perizinan}/batal', [PerizinanController::class, 'cancel'])
+                ->whereNumber('perizinan');
+        });
+
+        Route::middleware('role:kepala_pengasuhan,pimpinan')->group(function (): void {
+            Route::post('/perizinan/{perizinan}/setujui', [PerizinanController::class, 'approve'])
+                ->whereNumber('perizinan');
+            Route::post('/perizinan/{perizinan}/tolak', [PerizinanController::class, 'reject'])
+                ->whereNumber('perizinan');
         });
 
         Route::middleware('role:admin,ustadz')->group(function (): void {
@@ -166,6 +194,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
             Route::get('/wali/santri/{santri}/uang-saku', [WaliUangSakuController::class, 'index'])
                 ->whereNumber('santri');
             Route::get('/wali/santri/{santri}/aktivitas', [AktivitasController::class, 'waliIndex'])
+                ->whereNumber('santri');
+            Route::get('/wali/santri/{santri}/perizinan', [WaliPerizinanController::class, 'index'])
                 ->whereNumber('santri');
             Route::get('/wali/santri/{santri}/pembayaran/{pembayaran}/kuitansi', [WaliKeuanganController::class, 'kuitansi'])
                 ->whereNumber(['santri', 'pembayaran']);

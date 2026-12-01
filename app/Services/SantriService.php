@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Enums\StatusPerizinan;
 use App\Enums\StatusSantri;
+use App\Models\Perizinan;
 use App\Models\Santri;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -154,8 +156,21 @@ class SantriService
                     'total_poin' => 0,
                 ],
                 'perizinan' => [
-                    'berjalan' => 0,
-                    'terlambat_kembali' => 0,
+                    'berjalan' => Perizinan::query()
+                        ->where('santri_id', $santri->id)
+                        ->whereIn('status', [StatusPerizinan::Disetujui, StatusPerizinan::SedangIzin])
+                        ->count(),
+                    'terlambat_kembali' => Perizinan::query()
+                        ->where('santri_id', $santri->id)
+                        ->where('status', StatusPerizinan::TerlambatKembali)
+                        ->count(),
+                    'terbaru' => [
+                        'status' => Perizinan::query()
+                            ->where('santri_id', $santri->id)
+                            ->orderByDesc('created_at')
+                            ->orderByDesc('id')
+                            ->value('status'),
+                    ],
                 ],
                 'keuangan' => $keuangan,
             ],

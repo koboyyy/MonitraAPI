@@ -39,7 +39,7 @@ erDiagram
 **kehadiran**: santri_id, jenis_kegiatan_id, tanggal, status (hadir|terlambat|izin|sakit|alpa), menit_terlambat (default 0), catatan, dicatat_oleh — unique(santri_id, jenis_kegiatan_id, tanggal)
 **aktivitas**: santri_id, jenis_kegiatan_id, tanggal, ringkasan, detail (JSON; tahfidz: surah, ayat_awal, ayat_akhir, nilai), dicatat_oleh — indeks `(santri_id, tanggal)` dan `(jenis_kegiatan_id, tanggal)`; tidak unik agar catatan berulang pada hari/kegiatan sama diizinkan
 
-**perizinan**: santri_id, jenis (keluar|pulang), alasan, tgl_mulai, tgl_rencana_kembali, tgl_kembali_aktual (null), status (diajukan|disetujui|ditolak|sedang_izin|kembali|terlambat_kembali|dibatalkan), diajukan_oleh, disetujui_oleh (null), catatan_keputusan
+**perizinan**: santri_id, jenis (keluar|pulang), alasan, tgl_mulai, tgl_rencana_kembali, tgl_berangkat_aktual (null), tgl_kembali_aktual (null), status (diajukan|disetujui|ditolak|sedang_izin|kembali|terlambat_kembali|dibatalkan), diajukan_oleh, disetujui_oleh (null), catatan_keputusan (null)
 
 **jenis_pelanggaran**: nama, kategori (ringan|sedang|berat), poin, is_active
 **pelanggaran**: santri_id, jenis_pelanggaran_id, tanggal, deskripsi, poin (salinan saat dicatat), dicatat_oleh
@@ -64,3 +64,4 @@ erDiagram
 - Saldo uang saku = `saldo_setelah` transaksi non-void terakhir; tidak boleh < 0.
 - Nomor kuitansi: dibuat dalam transaksi (ambil nomor terakhir bulan itu + 1), `unique(no_kuitansi)`, retry bila bentrok.
 - Indeks wajib: `santri(wali_id)`, `kehadiran(santri_id, tanggal)`, `tagihan(santri_id, status)`, `notifikasi(user_id, is_read)`, unique `notifikasi(user_id, tipe, ref_type, ref_id)`, unique `device_token(token)`.
+- Indeks perizinan: `(santri_id, status)`, `(status)`, `(tgl_mulai, tgl_rencana_kembali)`.

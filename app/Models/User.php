@@ -63,4 +63,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(DeviceToken::class);
     }
+
+    public function perizinanDiajukan(): HasMany
+    {
+        return $this->hasMany(Perizinan::class, 'diajukan_oleh');
+    }
+
+    public function perizinanDisetujui(): HasMany
+    {
+        return $this->hasMany(Perizinan::class, 'disetujui_oleh');
+    }
 }

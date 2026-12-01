@@ -11,6 +11,7 @@ enum TipeNotifikasi: string
     case PerizinanBerangkat = 'perizinan_berangkat';
     case PerizinanKembali = 'perizinan_kembali';
     case PerizinanTerlambatKembali = 'perizinan_terlambat_kembali';
+    case PerizinanDibatalkan = 'perizinan_dibatalkan';
     case PelanggaranBaru = 'pelanggaran_baru';
     case PembinaanBaru = 'pembinaan_baru';
     case TagihanBaru = 'tagihan_baru';

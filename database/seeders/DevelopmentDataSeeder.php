@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\JenisKelamin;
 use App\Enums\KategoriKegiatan;
 use App\Enums\Role;
+use App\Enums\StatusPerizinan;
 use App\Enums\StatusSantri;
 use App\Enums\TipeUangSaku;
 use App\Models\Aktivitas;
@@ -12,6 +13,7 @@ use App\Models\Asrama;
 use App\Models\JenisKegiatan;
 use App\Models\JenisTagihan;
 use App\Models\Kelas;
+use App\Models\Perizinan;
 use App\Models\Santri;
 use App\Models\UangSakuTransaksi;
 use App\Models\User;
@@ -221,6 +223,57 @@ class DevelopmentDataSeeder extends Seeder
                     'dicatat_oleh' => $ustadzs[0]->user_id,
                 ]);
             }
+        }
+
+        $recorder = User::query()->orderBy('id')->firstOrFail();
+        $examplePermits = [
+            [StatusPerizinan::Diajukan, 1, 2, null, null],
+            [StatusPerizinan::Disetujui, 2, 3, null, null],
+            [StatusPerizinan::Ditolak, -4, -3, null, null],
+            [StatusPerizinan::SedangIzin, 0, 1, 0, null],
+            [StatusPerizinan::Kembali, -3, -2, -3, -2],
+            [StatusPerizinan::TerlambatKembali, -5, -4, -5, -3],
+            [StatusPerizinan::Dibatalkan, -7, -6, null, null],
+        ];
+
+        foreach ($examplePermits as $index => [$status, $startOffset, $returnOffset, $departureOffset, $actualOffset]) {
+            $santri = Santri::query()->orderBy('id')->skip($index)->first();
+
+            if ($santri === null) {
+                break;
+            }
+
+            $start = now()->addDays($startOffset)->toDateString();
+            $plannedReturn = now()->addDays($returnOffset)->toDateString();
+
+            Perizinan::query()->firstOrCreate(
+                [
+                    'santri_id' => $santri->id,
+                    'alasan' => 'Data contoh perizinan pengembangan.',
+                ],
+                [
+                    'jenis' => $index % 2 === 0 ? 'keluar' : 'pulang',
+                    'tgl_mulai' => $start,
+                    'tgl_rencana_kembali' => $plannedReturn,
+                    'tgl_berangkat_aktual' => $departureOffset === null
+                        ? null
+                        : now()->addDays($departureOffset)->startOfDay(),
+                    'tgl_kembali_aktual' => $actualOffset === null
+                        ? null
+                        : now()->addDays($actualOffset)->startOfDay(),
+                    'status' => $status,
+                    'diajukan_oleh' => $recorder->id,
+                    'disetujui_oleh' => in_array($status, [
+                        StatusPerizinan::Disetujui,
+                        StatusPerizinan::SedangIzin,
+                        StatusPerizinan::Kembali,
+                        StatusPerizinan::TerlambatKembali,
+                    ], true) ? $recorder->id : null,
+                    'catatan_keputusan' => $status === StatusPerizinan::Ditolak
+                        ? 'Data contoh keputusan penolakan.'
+                        : null,
+                ],
+            );
         }
     }
 }
