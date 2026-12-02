@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\JenisKelamin;
 use App\Enums\KategoriKegiatan;
 use App\Enums\Role;
+use App\Enums\StatusKehadiran;
 use App\Enums\StatusPerizinan;
 use App\Enums\StatusSantri;
 use App\Enums\TipeUangSaku;
@@ -12,6 +13,7 @@ use App\Models\Aktivitas;
 use App\Models\Asrama;
 use App\Models\JenisKegiatan;
 use App\Models\JenisTagihan;
+use App\Models\Kehadiran;
 use App\Models\Kelas;
 use App\Models\Perizinan;
 use App\Models\Santri;
@@ -222,6 +224,30 @@ class DevelopmentDataSeeder extends Seeder
                     'detail' => $detail,
                     'dicatat_oleh' => $ustadzs[0]->user_id,
                 ]);
+            }
+        }
+
+        foreach (Santri::query()->orderBy('id')->limit(3)->get() as $santri) {
+            foreach (range(0, 6) as $daysAgo) {
+                $status = match ($daysAgo) {
+                    2 => StatusKehadiran::Terlambat,
+                    5 => StatusKehadiran::Alpa,
+                    default => StatusKehadiran::Hadir,
+                };
+
+                Kehadiran::query()->firstOrCreate(
+                    [
+                        'santri_id' => $santri->id,
+                        'jenis_kegiatan_id' => $jenisKegiatan[0]->id,
+                        'tanggal' => now()->subDays($daysAgo)->startOfDay(),
+                    ],
+                    [
+                        'status' => $status,
+                        'menit_terlambat' => $status === StatusKehadiran::Terlambat ? 7 : 0,
+                        'catatan' => 'Data contoh kehadiran pengembangan.',
+                        'dicatat_oleh' => $ustadzs[0]->user_id,
+                    ],
+                );
             }
         }
 

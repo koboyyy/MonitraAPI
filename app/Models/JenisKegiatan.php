@@ -39,4 +39,9 @@ class JenisKegiatan extends Model
     {
         return $this->hasMany(Aktivitas::class, 'jenis_kegiatan_id');
     }
+
+    public function kehadiran(): HasMany
+    {
+        return $this->hasMany(Kehadiran::class, 'jenis_kegiatan_id');
+    }
 }

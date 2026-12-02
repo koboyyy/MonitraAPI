@@ -73,4 +73,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Perizinan::class, 'disetujui_oleh');
     }
+
+    public function kehadiranDicatat(): HasMany
+    {
+        return $this->hasMany(Kehadiran::class, 'dicatat_oleh');
+    }
 }

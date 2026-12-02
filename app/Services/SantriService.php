@@ -18,6 +18,7 @@ class SantriService
         private SantriAccessService $santriAccessService,
         private TagihanService $tagihanService,
         private UangSakuService $uangSakuService,
+        private KehadiranService $kehadiranService,
     ) {}
 
     /**
@@ -139,18 +140,13 @@ class SantriService
     {
         $keuangan = $this->tagihanService->ringkasanKeuangan((int) $santri->id);
         $keuangan['saldo_uang_saku'] = $this->uangSakuService->hitungSaldo((int) $santri->id);
+        $kehadiran = $this->kehadiranService->ringkasanSantri($santri);
+        $kehadiran['persentase'] = $kehadiran['persen_hadir'];
 
         return [
             'profil' => $santri,
             'ringkasan' => [
-                'kehadiran' => [
-                    'hadir' => 0,
-                    'terlambat' => 0,
-                    'izin' => 0,
-                    'sakit' => 0,
-                    'alpa' => 0,
-                    'persentase' => null,
-                ],
+                'kehadiran' => $kehadiran,
                 'pelanggaran' => [
                     'jumlah' => 0,
                     'total_poin' => 0,

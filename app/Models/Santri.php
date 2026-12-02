@@ -65,6 +65,11 @@ class Santri extends Model
         return $this->hasMany(Aktivitas::class);
     }
 
+    public function kehadiran(): HasMany
+    {
+        return $this->hasMany(Kehadiran::class);
+    }
+
     public function perizinan(): HasMany
     {
         return $this->hasMany(Perizinan::class);

@@ -1,0 +1,112 @@
+@host = http://localhost
+@ustadzToken = {{ustadz_access_token}}
+@kepalaToken = {{kepala_access_token}}
+@adminToken = {{admin_access_token}}
+@pimpinanToken = {{pimpinan_access_token}}
+@waliToken = {{wali_access_token}}
+@jenisKegiatanId = 1
+@santriId = 1
+@kehadiranId = 1
+
+### Form kehadiran — santri dengan izin aktif otomatis berstatus izin
+GET {{host}}/api/v1/kehadiran/form?jenis_kegiatan_id={{jenisKegiatanId}}&tanggal=2026-12-02&kelas_id=1
+Authorization: Bearer {{ustadzToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":null,"santri_id":1,"nis":"20260001","nama":"Ahmad","kelas_id":1,"asrama_id":1,"status":"izin","menit_terlambat":0,"catatan":null,"otomatis_izin":true}]}
+# Error 422 — tanggal di masa depan atau kegiatan tidak aktif
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"tanggal","message":"Tanggal kehadiran tidak boleh di masa depan."}]}}
+
+### Simpan massal — seluruh item dalam satu transaksi
+POST {{host}}/api/v1/kehadiran/bulk
+Authorization: Bearer {{ustadzToken}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "jenis_kegiatan_id": {{jenisKegiatanId}},
+  "tanggal": "2026-12-02",
+  "items": [
+    {"santri_id": 1, "status": "hadir", "menit_terlambat": 0, "catatan": null},
+    {"santri_id": 2, "status": "terlambat", "menit_terlambat": 8, "catatan": "Tiba setelah kegiatan dimulai"}
+  ]
+}
+
+# 201
+# {"data":{"disimpan":2,"kehadiran":[{"id":1,"santri_id":1,"jenis_kegiatan_id":1,"tanggal":"2026-12-02","status":"hadir","menit_terlambat":0,"catatan":null,"dicatat_oleh":4,"santri":{"id":1,"nis":"20260001","nama":"Ahmad"},"jenis_kegiatan":{"id":1,"nama":"Shalat Subuh Berjamaah","wajib":true},"pencatat":{"id":4,"name":"Ustadz"}},{"id":2,"santri_id":2,"jenis_kegiatan_id":1,"tanggal":"2026-12-02","status":"terlambat","menit_terlambat":8,"catatan":"Tiba setelah kegiatan dimulai","dicatat_oleh":4,"santri":{"id":2,"nis":"20260002","nama":"Fatimah"},"jenis_kegiatan":{"id":1,"nama":"Shalat Subuh Berjamaah","wajib":true},"pencatat":{"id":4,"name":"Ustadz"}}]}}
+# Error 422 — satu item di luar cakupan atau tidak valid; tidak ada item yang disimpan
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"items.0.santri_id","message":"Santri berada di luar cakupan ustadz."},{"field":"items.1.status","message":"Pilihan items.1.status tidak valid."}]}}
+
+### Simpan satu kehadiran; kunci santri/kegiatan/tanggal diulang berarti koreksi
+POST {{host}}/api/v1/kehadiran
+Authorization: Bearer {{ustadzToken}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "santri_id": {{santriId}},
+  "jenis_kegiatan_id": {{jenisKegiatanId}},
+  "tanggal": "2026-12-02",
+  "status": "alpa",
+  "menit_terlambat": 0,
+  "catatan": "Tidak hadir tanpa keterangan"
+}
+
+# 201 untuk catatan baru; 200 untuk koreksi catatan yang sudah ada
+# {"data":{"id":1,"santri_id":1,"jenis_kegiatan_id":1,"tanggal":"2026-12-02","status":"alpa","menit_terlambat":0,"catatan":"Tidak hadir tanpa keterangan","dicatat_oleh":4,"santri":{"id":1,"nis":"20260001","nama":"Ahmad"},"jenis_kegiatan":{"id":1,"nama":"Shalat Subuh Berjamaah","wajib":true},"pencatat":{"id":4,"name":"Ustadz"}}}
+# Error 422 — terlambat wajib memiliki menit terlambat lebih dari 0
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"menit_terlambat","message":"Menit terlambat wajib lebih dari 0 untuk status terlambat."}]}}
+
+### Koreksi kehadiran — tidak ada endpoint hapus
+PUT {{host}}/api/v1/kehadiran/{{kehadiranId}}
+Authorization: Bearer {{kepalaToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"status":"hadir","catatan":"Koreksi setelah konfirmasi"}
+
+# 200
+# {"data":{"id":1,"santri_id":1,"jenis_kegiatan_id":1,"tanggal":"2026-12-02","status":"hadir","menit_terlambat":0,"catatan":"Koreksi setelah konfirmasi","dicatat_oleh":5,"santri":{"id":1,"nis":"20260001","nama":"Ahmad"},"jenis_kegiatan":{"id":1,"nama":"Shalat Subuh Berjamaah","wajib":true},"pencatat":{"id":5,"name":"Kepala Pengasuhan"}}}
+# Error 404 — catatan tidak ditemukan atau di luar cakupan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Daftar kehadiran
+GET {{host}}/api/v1/kehadiran?santri_id={{santriId}}&jenis_kegiatan_id={{jenisKegiatanId}}&status=hadir&dari=2026-12-01&sampai=2026-12-31&page=1&per_page=20
+Authorization: Bearer {{pimpinanToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"santri_id":1,"jenis_kegiatan_id":1,"tanggal":"2026-12-02","status":"hadir","menit_terlambat":0,"catatan":null,"dicatat_oleh":4,"santri":{"id":1,"nis":"20260001","nama":"Ahmad"},"jenis_kegiatan":{"id":1,"nama":"Shalat Subuh Berjamaah","wajib":true},"pencatat":{"id":4,"name":"Ustadz"}}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 422 — rentang tanggal terbalik
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"sampai","message":"Tanggal sampai harus sama atau setelah tanggal dari."}]}}
+
+### Detail kehadiran
+GET {{host}}/api/v1/kehadiran/{{kehadiranId}}
+Authorization: Bearer {{pimpinanToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"santri_id":1,"jenis_kegiatan_id":1,"tanggal":"2026-12-02","status":"hadir","menit_terlambat":0,"catatan":null,"dicatat_oleh":4,"santri":{"id":1,"nis":"20260001","nama":"Ahmad"},"jenis_kegiatan":{"id":1,"nama":"Shalat Subuh Berjamaah","wajib":true},"pencatat":{"id":4,"name":"Ustadz"}}}
+# Error 404 — catatan tidak ditemukan atau santri di luar binaan ustadz
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Rekap per santri, kelas, atau asrama
+GET {{host}}/api/v1/kehadiran/rekap?kelas_id=1&dari=2026-12-01&sampai=2026-12-31&jenis_kegiatan_id={{jenisKegiatanId}}
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"santri_id":1,"nis":"20260001","nama":"Ahmad","kelas_id":1,"asrama_id":1,"hadir":18,"terlambat":2,"izin":1,"sakit":0,"alpa":1,"total_sesi_dicatat":22,"total_menit_terlambat":16,"persen_hadir":90.9}]}
+# Error 422 — rentang tanggal terbalik
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"sampai","message":"Tanggal sampai harus sama atau setelah tanggal dari."}]}}
+
+### Rekap bulanan dan daftar harian wali (anak sendiri)
+GET {{host}}/api/v1/wali/santri/{{santriId}}/kehadiran?bulan=2026-12
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200
+# {"data":{"ringkasan":{"hadir":18,"terlambat":2,"izin":1,"sakit":0,"alpa":1,"total_sesi_dicatat":22,"total_menit_terlambat":16,"persen_hadir":90.9},"harian":[{"tanggal":"2026-12-01","jenis_kegiatan_id":1,"kegiatan":"Shalat Subuh Berjamaah","status":"hadir","menit_terlambat":0,"catatan":null}]}}
+# Error 404 — santri bukan anak wali login
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}

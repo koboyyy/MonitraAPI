@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DeviceTokenController;
 use App\Http\Controllers\Api\V1\JenisKegiatanController;
 use App\Http\Controllers\Api\V1\JenisTagihanController;
+use App\Http\Controllers\Api\V1\KehadiranController;
 use App\Http\Controllers\Api\V1\KelasController;
 use App\Http\Controllers\Api\V1\NotifikasiController;
 use App\Http\Controllers\Api\V1\PembayaranController;
@@ -50,6 +51,13 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
         });
 
         Route::middleware('role:admin,pimpinan,kepala_pengasuhan,ustadz')->group(function (): void {
+            Route::get('/kehadiran', [KehadiranController::class, 'index']);
+            Route::get('/kehadiran/rekap', [KehadiranController::class, 'rekap']);
+            Route::get('/kehadiran/form', [KehadiranController::class, 'form'])
+                ->middleware('role:admin,kepala_pengasuhan,ustadz');
+            Route::get('/kehadiran/{kehadiran}', [KehadiranController::class, 'show'])
+                ->whereNumber('kehadiran');
+
             Route::get('/aktivitas', [AktivitasController::class, 'index']);
             Route::get('/aktivitas/{aktivitas}', [AktivitasController::class, 'show'])
                 ->whereNumber('aktivitas');
@@ -84,6 +92,13 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
         Route::middleware('role:admin,ustadz')->group(function (): void {
             Route::post('/aktivitas', [AktivitasController::class, 'store']);
             Route::post('/aktivitas/bulk', [AktivitasController::class, 'bulk']);
+        });
+
+        Route::middleware('role:ustadz,kepala_pengasuhan')->group(function (): void {
+            Route::post('/kehadiran', [KehadiranController::class, 'store']);
+            Route::post('/kehadiran/bulk', [KehadiranController::class, 'bulk']);
+            Route::put('/kehadiran/{kehadiran}', [KehadiranController::class, 'update'])
+                ->whereNumber('kehadiran');
         });
 
         Route::middleware('role:admin,kepala_pengasuhan,ustadz')->group(function (): void {
@@ -194,6 +209,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
             Route::get('/wali/santri/{santri}/uang-saku', [WaliUangSakuController::class, 'index'])
                 ->whereNumber('santri');
             Route::get('/wali/santri/{santri}/aktivitas', [AktivitasController::class, 'waliIndex'])
+                ->whereNumber('santri');
+            Route::get('/wali/santri/{santri}/kehadiran', [KehadiranController::class, 'waliIndex'])
                 ->whereNumber('santri');
             Route::get('/wali/santri/{santri}/perizinan', [WaliPerizinanController::class, 'index'])
                 ->whereNumber('santri');
