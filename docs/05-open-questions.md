@@ -9,7 +9,7 @@ Agen memakai kolom **Default** sampai pertanyaan dijawab.
 | D-02 | `kepala_pengasuhan` role terpisah dari `admin`? | Ya, terpisah | Terbuka |
 | D-03 | Kanal notifikasi selain push (WA/SMS)? | Hanya FCM push + in-app (tanpa integrasi eksternal) | Terbuka |
 | D-04 | Satu akun wali untuk >1 anak? | Ya | Default |
-| D-05 | Periode akumulasi poin? | Tahun ajaran berjalan (1 Jul–30 Jun) | Terbuka |
+| D-05 | Periode akumulasi poin? | Tahun ajaran berjalan (1 Jul–30 Jun; tahun ajaran N = 1 Jul N s/d 30 Jun N+1 lewat `config/pesantren.php`, tanpa reset terpisah) | Default diterapkan |
 | D-06 | Nominal SPP seragam/per kelas? | `jenis_tagihan.nominal_default`, bisa di-override per tagihan | Default |
 | D-07 | Pembayaran cicilan? | Diizinkan (status `sebagian`) | Default |
 | D-08 | Siapa menyetujui perizinan? | `kepala_pengasuhan` atau `pimpinan`; durasi ≥ 3 hari wajib `pimpinan` untuk semua jenis perizinan | Default |
@@ -17,7 +17,7 @@ Agen memakai kolom **Default** sampai pertanyaan dijawab.
 | D-10 | Format kuitansi/laporan resmi? | Template generik + nama pondok dari pengaturan | Terbuka |
 | D-11 | Impor data awal CSV/Excel? | Ya (Should, FR-02) | Default |
 | D-12 | Hosting & domain? | VPS tunggal + web server + HTTPS (SQLite file harus di disk persisten dan di-backup) | Terbuka |
-| D-13 | Ambang poin & tindak lanjut? | Dikonfigurasi admin; tanpa nilai bawaan | Terbuka |
+| D-13 | Ambang poin & tindak lanjut? | Dikonfigurasi admin; tanpa nilai bawaan di produksi (tanpa ambang terkonfigurasi tidak ada santri yang ditandai) | Default diterapkan |
 | D-14 | Batas tarik uang saku? | Dicatat bendahara; tanpa batas | Terbuka |
 | D-16 | Kapan & bagaimana pindah SQLite → MySQL? | Setelah fase API stabil / sebelum produksi multi-pengguna; migrasi portabel, jalankan test suite di MySQL, impor data via dump | Terbuka |
 | D-17 | AC-01.5 meminta tes penolakan untuk semua role, termasuk `admin`, pada endpoint FR-01. Endpoint FR-01 mana yang harus menolak admin? | Admin diizinkan pada semua endpoint FR-01 yang menjadi haknya; tes penolakan dijalankan untuk role yang memang tidak berhak, sementara hak admin diuji sebagai allow. | Default diterapkan; perlu konfirmasi |
@@ -32,5 +32,8 @@ Agen memakai kolom **Default** sampai pertanyaan dijawab.
 | D-26 | `ref_id` notifikasi untuk pembatalan uang saku | Notifikasi pembatalan memakai ID baris `audit_log` mutasi void sebagai `ref_id` agar berbeda dari notifikasi setor/tarik untuk transaksi yang sama; judulnya `Pembatalan transaksi uang saku`. | Default diterapkan; perlu konfirmasi |
 | D-27 | Konflik matriks hak akses aktivitas FR-03 | Matriks lama mencantumkan admin hanya `R`, sedangkan requirement 03.6/AC-03.5 memberi admin hak koreksi kapan saja; FR-03 juga mengizinkan admin sebagai operator. Ikuti FR-03: admin `CRUD`, pimpinan `R`, kepala_pengasuhan `RU` dalam 7 hari, ustadz `CRU` pada santri binaan dengan koreksi oleh pencatat dalam 7 hari, wali `R own`. | Default diterapkan; matriks `docs/01` dikoreksi |
 | D-28 | Field apa yang dapat dikoreksi pada aktivitas? | Untuk mempertahankan identitas dan tanggal historis, hanya `ringkasan` dan `detail` yang dapat diubah; santri, jenis kegiatan, dan tanggal tidak dapat dipindah setelah dicatat. Detail non-tahfidz ditolak. | Default konservatif diterapkan |
+| D-29 | Konflik matriks hak akses `ambang_poin` antara `docs/01` dan FR-06 (06.4) | Matriks `docs/01` sebelumnya belum mencantumkan baris `Ambang poin`. Ikuti FR-06: hanya `admin` yang menulis `ambang_poin`; `admin`, `pimpinan`, dan `kepala_pengasuhan` membaca; `bendahara`, `ustadz`, dan `wali` ditolak (403). | Default diterapkan; matriks `docs/01` dilengkapi |
+| D-30 | Aturan `perlu_pembinaan` dan privasi pembinaan untuk wali | Default konservatif: `perluPembinaan` bernilai `true` jika ada ambang tercapai DAN tidak ada pembinaan (status apa pun) bertanggal `>=` tanggal pelanggaran terakhir pada tahun ajaran berjalan. Demi privasi konseling, respons pembinaan untuk wali tidak memuat `catatan` maupun data `petugas`, dan notifikasi `pembinaan_baru` tidak menyertakan `catatan`. | Default konservatif diterapkan |
+| D-31 | Perubahan `jenis_pelanggaran_id` saat `PUT /pelanggaran/{id}` | Jika `jenis_pelanggaran_id` diganti (wajib ke jenis yang aktif), `poin` disalin ulang dari master jenis baru; jika tidak diganti, `poin` historis tetap dipertahankan. | Default diterapkan |
 
 Catatan D-08/FR-05: durasi adalah selisih tanggal `tgl_rencana_kembali - tgl_mulai` tanpa menghitung hari inklusif; pencatatan berangkat boleh dilakukan kapan saja setelah izin disetujui.

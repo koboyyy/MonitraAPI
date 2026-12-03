@@ -1,15 +1,20 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AktivitasController;
+use App\Http\Controllers\Api\V1\AmbangPoinController;
 use App\Http\Controllers\Api\V1\AsramaController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DeviceTokenController;
+use App\Http\Controllers\Api\V1\DisiplinController;
 use App\Http\Controllers\Api\V1\JenisKegiatanController;
+use App\Http\Controllers\Api\V1\JenisPelanggaranController;
 use App\Http\Controllers\Api\V1\JenisTagihanController;
 use App\Http\Controllers\Api\V1\KehadiranController;
 use App\Http\Controllers\Api\V1\KelasController;
 use App\Http\Controllers\Api\V1\NotifikasiController;
+use App\Http\Controllers\Api\V1\PelanggaranController;
 use App\Http\Controllers\Api\V1\PembayaranController;
+use App\Http\Controllers\Api\V1\PembinaanController;
 use App\Http\Controllers\Api\V1\PerizinanController;
 use App\Http\Controllers\Api\V1\SantriController;
 use App\Http\Controllers\Api\V1\TagihanController;
@@ -18,6 +23,7 @@ use App\Http\Controllers\Api\V1\UangSakuController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\UstadzController;
 use App\Http\Controllers\Api\V1\WaliController;
+use App\Http\Controllers\Api\V1\WaliDisiplinController;
 use App\Http\Controllers\Api\V1\WaliKeuanganController;
 use App\Http\Controllers\Api\V1\WaliPerizinanController;
 use App\Http\Controllers\Api\V1\WaliUangSakuController;
@@ -87,6 +93,63 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
                 ->whereNumber('perizinan');
             Route::post('/perizinan/{perizinan}/tolak', [PerizinanController::class, 'reject'])
                 ->whereNumber('perizinan');
+        });
+
+        Route::middleware('role:admin,pimpinan,kepala_pengasuhan,ustadz')->group(function (): void {
+            Route::get('/jenis-pelanggaran', [JenisPelanggaranController::class, 'index']);
+            Route::get('/jenis-pelanggaran/{jenis_pelanggaran}', [JenisPelanggaranController::class, 'show'])
+                ->whereNumber('jenis_pelanggaran');
+
+            Route::get('/pelanggaran', [PelanggaranController::class, 'index']);
+            Route::get('/pelanggaran/{pelanggaran}', [PelanggaranController::class, 'show'])
+                ->whereNumber('pelanggaran');
+
+            Route::get('/pembinaan', [PembinaanController::class, 'index']);
+            Route::get('/pembinaan/{pembinaan}', [PembinaanController::class, 'show'])
+                ->whereNumber('pembinaan');
+
+            Route::get('/santri/{santri}/poin', [DisiplinController::class, 'santriPoin'])
+                ->whereNumber('santri');
+            Route::get('/santri/{santri}/riwayat-disiplin', [DisiplinController::class, 'riwayatDisiplin'])
+                ->whereNumber('santri');
+            Route::get('/disiplin/perlu-pembinaan', [DisiplinController::class, 'perluPembinaan']);
+        });
+
+        Route::middleware('role:ustadz,kepala_pengasuhan')->group(function (): void {
+            Route::post('/pelanggaran', [PelanggaranController::class, 'store']);
+            Route::post('/pembinaan', [PembinaanController::class, 'store']);
+        });
+
+        Route::middleware('role:kepala_pengasuhan')->group(function (): void {
+            Route::post('/jenis-pelanggaran', [JenisPelanggaranController::class, 'store']);
+            Route::put('/jenis-pelanggaran/{jenis_pelanggaran}', [JenisPelanggaranController::class, 'update'])
+                ->whereNumber('jenis_pelanggaran');
+            Route::delete('/jenis-pelanggaran/{jenis_pelanggaran}', [JenisPelanggaranController::class, 'destroy'])
+                ->whereNumber('jenis_pelanggaran');
+
+            Route::put('/pelanggaran/{pelanggaran}', [PelanggaranController::class, 'update'])
+                ->whereNumber('pelanggaran');
+            Route::delete('/pelanggaran/{pelanggaran}', [PelanggaranController::class, 'destroy'])
+                ->whereNumber('pelanggaran');
+
+            Route::put('/pembinaan/{pembinaan}', [PembinaanController::class, 'update'])
+                ->whereNumber('pembinaan');
+            Route::delete('/pembinaan/{pembinaan}', [PembinaanController::class, 'destroy'])
+                ->whereNumber('pembinaan');
+        });
+
+        Route::middleware('role:admin,pimpinan,kepala_pengasuhan')->group(function (): void {
+            Route::get('/ambang-poin', [AmbangPoinController::class, 'index']);
+            Route::get('/ambang-poin/{ambang_poin}', [AmbangPoinController::class, 'show'])
+                ->whereNumber('ambang_poin');
+        });
+
+        Route::middleware('role:admin')->group(function (): void {
+            Route::post('/ambang-poin', [AmbangPoinController::class, 'store']);
+            Route::put('/ambang-poin/{ambang_poin}', [AmbangPoinController::class, 'update'])
+                ->whereNumber('ambang_poin');
+            Route::delete('/ambang-poin/{ambang_poin}', [AmbangPoinController::class, 'destroy'])
+                ->whereNumber('ambang_poin');
         });
 
         Route::middleware('role:admin,ustadz')->group(function (): void {
@@ -213,6 +276,12 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
             Route::get('/wali/santri/{santri}/kehadiran', [KehadiranController::class, 'waliIndex'])
                 ->whereNumber('santri');
             Route::get('/wali/santri/{santri}/perizinan', [WaliPerizinanController::class, 'index'])
+                ->whereNumber('santri');
+            Route::get('/wali/santri/{santri}/pelanggaran', [WaliDisiplinController::class, 'pelanggaran'])
+                ->whereNumber('santri');
+            Route::get('/wali/santri/{santri}/pembinaan', [WaliDisiplinController::class, 'pembinaan'])
+                ->whereNumber('santri');
+            Route::get('/wali/santri/{santri}/poin', [WaliDisiplinController::class, 'poin'])
                 ->whereNumber('santri');
             Route::get('/wali/santri/{santri}/pembayaran/{pembayaran}/kuitansi', [WaliKeuanganController::class, 'kuitansi'])
                 ->whereNumber(['santri', 'pembayaran']);

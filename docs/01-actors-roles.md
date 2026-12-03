@@ -22,6 +22,7 @@ C=buat, R=lihat, U=ubah, D=hapus/void, A=setujui, `own`=hanya milik sendiri/anak
 | Kehadiran | R | R | CRU | — | CRU | R own |
 | Perizinan | CRU | R, A | CRU, A | — | R | R own |
 | Pelanggaran & pembinaan | R | R | CRUD | — | CR | R own |
+| Ambang poin | CRUD | R | R | — | — | — |
 | Tagihan | R | R | — | CRU | — | R own |
 | Pembayaran | R | R | — | C, D(void) | — | R own |
 | Uang saku | R | R | — | CRU, D(void) | — | R own |

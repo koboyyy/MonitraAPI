@@ -3,18 +3,25 @@
 namespace Database\Seeders;
 
 use App\Enums\JenisKelamin;
+use App\Enums\JenisPembinaan;
 use App\Enums\KategoriKegiatan;
+use App\Enums\KategoriPelanggaran;
 use App\Enums\Role;
 use App\Enums\StatusKehadiran;
+use App\Enums\StatusPembinaan;
 use App\Enums\StatusPerizinan;
 use App\Enums\StatusSantri;
 use App\Enums\TipeUangSaku;
 use App\Models\Aktivitas;
+use App\Models\AmbangPoin;
 use App\Models\Asrama;
 use App\Models\JenisKegiatan;
+use App\Models\JenisPelanggaran;
 use App\Models\JenisTagihan;
 use App\Models\Kehadiran;
 use App\Models\Kelas;
+use App\Models\Pelanggaran;
+use App\Models\Pembinaan;
 use App\Models\Perizinan;
 use App\Models\Santri;
 use App\Models\UangSakuTransaksi;
@@ -300,6 +307,76 @@ class DevelopmentDataSeeder extends Seeder
                         : null,
                 ],
             );
+        }
+
+        $jenisPelanggarans = [];
+        foreach ([
+            ['nama' => 'Terlambat Shalat Berjamaah', 'kategori' => KategoriPelanggaran::Ringan, 'poin' => 5],
+            ['nama' => 'Tidak Mengikuti Piket Asrama', 'kategori' => KategoriPelanggaran::Ringan, 'poin' => 5],
+            ['nama' => 'Tidak Membawa Perlengkapan Belajar', 'kategori' => KategoriPelanggaran::Ringan, 'poin' => 10],
+            ['nama' => 'Keluar Komplek Tanpa Izin', 'kategori' => KategoriPelanggaran::Sedang, 'poin' => 25],
+            ['nama' => 'Berkelahi dengan Sesama Santri', 'kategori' => KategoriPelanggaran::Berat, 'poin' => 40],
+            ['nama' => 'Membawa Barang Terlarang', 'kategori' => KategoriPelanggaran::Berat, 'poin' => 50],
+        ] as $jenisAttributes) {
+            $jenisPelanggarans[] = JenisPelanggaran::query()->firstOrCreate(
+                ['nama' => $jenisAttributes['nama']],
+                [
+                    'kategori' => $jenisAttributes['kategori'],
+                    'poin' => $jenisAttributes['poin'],
+                    'is_active' => true,
+                ],
+            );
+        }
+
+        foreach ([
+            ['poin_min' => 25, 'tindakan_disarankan' => 'Teguran lisan dan pembinaan musyrif', 'urutan' => 1],
+            ['poin_min' => 50, 'tindakan_disarankan' => 'Peringatan tertulis dan konseling kepala pengasuhan', 'urutan' => 2],
+            ['poin_min' => 75, 'tindakan_disarankan' => 'Panggilan wali santri dan surat perjanjian', 'urutan' => 3],
+        ] as $ambangAttributes) {
+            AmbangPoin::query()->firstOrCreate(
+                ['poin_min' => $ambangAttributes['poin_min']],
+                [
+                    'tindakan_disarankan' => $ambangAttributes['tindakan_disarankan'],
+                    'urutan' => $ambangAttributes['urutan'],
+                ],
+            );
+        }
+
+        foreach (Santri::query()->orderBy('id')->limit(3)->get() as $index => $santri) {
+            if (! $santri->pelanggarans()->exists()) {
+                $firstJenis = $jenisPelanggarans[$index % 3];
+                $secondJenis = $jenisPelanggarans[3];
+
+                $firstViolation = Pelanggaran::query()->create([
+                    'santri_id' => $santri->id,
+                    'jenis_pelanggaran_id' => $firstJenis->id,
+                    'tanggal' => now('Asia/Jakarta')->subDays(3)->toDateString(),
+                    'deskripsi' => "Contoh catatan {$firstJenis->nama}.",
+                    'poin' => $firstJenis->poin,
+                    'dicatat_oleh' => $ustadzs[0]->user_id,
+                ]);
+
+                Pelanggaran::query()->create([
+                    'santri_id' => $santri->id,
+                    'jenis_pelanggaran_id' => $secondJenis->id,
+                    'tanggal' => now('Asia/Jakarta')->subDays(1)->toDateString(),
+                    'deskripsi' => "Contoh catatan {$secondJenis->nama}.",
+                    'poin' => $secondJenis->poin,
+                    'dicatat_oleh' => $ustadzs[0]->user_id,
+                ]);
+
+                if ($index < 2 && ! $santri->pembinaans()->exists()) {
+                    Pembinaan::query()->create([
+                        'santri_id' => $santri->id,
+                        'pelanggaran_id' => $firstViolation->id,
+                        'jenis' => $index === 0 ? JenisPembinaan::Teguran : JenisPembinaan::Konseling,
+                        'tanggal' => now('Asia/Jakarta')->toDateString(),
+                        'catatan' => 'Catatan pembinaan contoh pengembangan.',
+                        'petugas_id' => $recorder->id,
+                        'status' => $index === 0 ? StatusPembinaan::Selesai : StatusPembinaan::Direncanakan,
+                    ]);
+                }
+            }
         }
     }
 }

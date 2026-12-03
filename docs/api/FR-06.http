@@ -1,0 +1,285 @@
+@host = http://localhost
+@adminToken = {{admin_access_token}}
+@headToken = {{kepala_pengasuhan_access_token}}
+@ustadzToken = {{ustadz_access_token}}
+@waliToken = {{wali_access_token}}
+@santriId = 1
+@jenisPelanggaranId = 1
+@pelanggaranId = 1
+@pembinaanId = 1
+@ambangPoinId = 1
+
+### Daftar master jenis pelanggaran
+GET {{host}}/api/v1/jenis-pelanggaran?aktif=1&kategori=ringan&page=1&per_page=20
+Authorization: Bearer {{ustadzToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"nama":"Terlambat Shalat Berjamaah","kategori":"ringan","poin":5,"is_active":true,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:00:00+07:00"}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 403 — bendahara atau wali tidak dapat mengakses
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Detail jenis pelanggaran
+GET {{host}}/api/v1/jenis-pelanggaran/{{jenisPelanggaranId}}
+Authorization: Bearer {{headToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"nama":"Terlambat Shalat Berjamaah","kategori":"ringan","poin":5,"is_active":true,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:00:00+07:00"}}
+# Error 404 — jenis pelanggaran tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Tambah jenis pelanggaran (khusus kepala_pengasuhan)
+POST {{host}}/api/v1/jenis-pelanggaran
+Authorization: Bearer {{headToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"nama":"Keluar Komplek Tanpa Izin","kategori":"sedang","poin":25,"is_active":true}
+
+# 201
+# {"data":{"id":2,"nama":"Keluar Komplek Tanpa Izin","kategori":"sedang","poin":25,"is_active":true,"created_at":"2026-09-01T08:05:00+07:00","updated_at":"2026-09-01T08:05:00+07:00"}}
+# Error 422 — poin kurang dari 1 atau kategori tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"poin","message":"poin minimal harus bernilai 1."}]}}
+
+### Ubah jenis pelanggaran (khusus kepala_pengasuhan; poin pelanggaran lama tidak berubah)
+PUT {{host}}/api/v1/jenis-pelanggaran/{{jenisPelanggaranId}}
+Authorization: Bearer {{headToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"poin":10,"is_active":true}
+
+# 200
+# {"data":{"id":1,"nama":"Terlambat Shalat Berjamaah","kategori":"ringan","poin":10,"is_active":true,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:10:00+07:00"}}
+# Error 403 — role selain kepala_pengasuhan
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Hapus atau nonaktifkan jenis pelanggaran (nonaktif bila sudah dipakai pelanggaran)
+DELETE {{host}}/api/v1/jenis-pelanggaran/{{jenisPelanggaranId}}
+Authorization: Bearer {{headToken}}
+Accept: application/json
+
+# 200 (jika sudah pernah dipakai) atau 204 (jika belum dipakai)
+# {"data":{"id":1,"nama":"Terlambat Shalat Berjamaah","kategori":"ringan","poin":10,"is_active":false,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:12:00+07:00"}}
+# Error 403 — role selain kepala_pengasuhan
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Daftar pelanggaran (ustadz dibatasi santriScope)
+GET {{host}}/api/v1/pelanggaran?santri_id={{santriId}}&kelas_id=1&kategori=ringan&dari=2026-07-01&sampai=2026-09-30&page=1&per_page=20
+Authorization: Bearer {{headToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"santri_id":1,"jenis_pelanggaran_id":1,"tanggal":"2026-09-10","deskripsi":"Terlambat shalat berjamaah.","poin":5,"dicatat_oleh":2,"santri":{"id":1,"nis":"DEV-2026-001","nama":"Santri Dev 1","kelas":{"id":1,"nama":"Kelas 1"}},"jenis_pelanggaran":{"id":1,"nama":"Terlambat Shalat Berjamaah","kategori":"ringan","poin":5},"pencatat":{"id":2,"name":"Ustadz Dev 1"},"created_at":"2026-09-10T09:00:00+07:00","updated_at":"2026-09-10T09:00:00+07:00"}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 422 — rentang tanggal tidak valid
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"sampai","message":"The sampai field must be a date after or equal to dari."}]}}
+
+### Detail pelanggaran (404 jika di luar santriScope ustadz)
+GET {{host}}/api/v1/pelanggaran/{{pelanggaranId}}
+Authorization: Bearer {{ustadzToken}}
+Accept: application/json
+
+# 200 — struktur satu item daftar pelanggaran
+# Error 404 — pelanggaran tidak ada atau di luar cakupan santri binaan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Catat pelanggaran (ustadz dalam santriScope atau kepala_pengasuhan; menyalin poin master)
+POST {{host}}/api/v1/pelanggaran
+Authorization: Bearer {{ustadzToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"santri_id":{{santriId}},"jenis_pelanggaran_id":{{jenisPelanggaranId}},"tanggal":"2026-09-10","deskripsi":"Terlambat masuk masjid 15 menit."}
+
+# 201
+# {"data":{"id":1,"santri_id":1,"jenis_pelanggaran_id":1,"tanggal":"2026-09-10","deskripsi":"Terlambat masuk masjid 15 menit.","poin":5,"dicatat_oleh":2,"santri":{"id":1,"nis":"DEV-2026-001","nama":"Santri Dev 1","kelas":{"id":1,"nama":"Kelas 1"}},"jenis_pelanggaran":{"id":1,"nama":"Terlambat Shalat Berjamaah","kategori":"ringan","poin":5},"pencatat":{"id":2,"name":"Ustadz Dev 1"},"created_at":"2026-09-10T09:00:00+07:00","updated_at":"2026-09-10T09:00:00+07:00"}}
+# Error 422 — jenis pelanggaran nonaktif, santri tidak aktif, atau tanggal di masa depan
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"tanggal","message":"Tanggal pelanggaran tidak boleh di masa depan."}]}}
+
+### Ubah pelanggaran (khusus kepala_pengasuhan; ganti jenis menyalin ulang poin)
+PUT {{host}}/api/v1/pelanggaran/{{pelanggaranId}}
+Authorization: Bearer {{headToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"deskripsi":"Keterangan diperbarui."}
+
+# 200 — struktur item pelanggaran terbaru
+# Error 403 — ustadz atau role lain mencoba mengubah pelanggaran
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Hapus pelanggaran (khusus kepala_pengasuhan; 409 jika sudah ada pembinaan)
+DELETE {{host}}/api/v1/pelanggaran/{{pelanggaranId}}
+Authorization: Bearer {{headToken}}
+Accept: application/json
+
+# 204 No Content
+# Error 409 — pelanggaran sudah terhubung ke pembinaan
+# {"error":{"code":"CONFLICT","message":"Pelanggaran tidak dapat dihapus karena sudah memiliki pembinaan.","details":[]}}
+
+### Daftar pembinaan (ustadz dibatasi santriScope)
+GET {{host}}/api/v1/pembinaan?santri_id={{santriId}}&status=direncanakan&page=1&per_page=20
+Authorization: Bearer {{headToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"santri_id":1,"pelanggaran_id":1,"jenis":"konseling","tanggal":"2026-09-10","catatan":"Pembinaan awal di ruang musyrif.","petugas_id":3,"status":"direncanakan","santri":{"id":1,"nis":"DEV-2026-001","nama":"Santri Dev 1","kelas":{"id":1,"nama":"Kelas 1"}},"pelanggaran":{"id":1,"tanggal":"2026-09-10","poin":5,"jenis_pelanggaran":{"id":1,"nama":"Terlambat Shalat Berjamaah","kategori":"ringan"}},"petugas":{"id":3,"name":"Kepala Pengasuhan"},"created_at":"2026-09-10T10:00:00+07:00","updated_at":"2026-09-10T10:00:00+07:00"}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 403 — bendahara atau wali
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Detail pembinaan
+GET {{host}}/api/v1/pembinaan/{{pembinaanId}}
+Authorization: Bearer {{headToken}}
+Accept: application/json
+
+# 200 — struktur satu item daftar pembinaan
+# Error 404 — pembinaan tidak ditemukan atau di luar cakupan santri
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Catat pembinaan (ustadz dalam santriScope atau kepala_pengasuhan)
+POST {{host}}/api/v1/pembinaan
+Authorization: Bearer {{headToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"santri_id":{{santriId}},"pelanggaran_id":{{pelanggaranId}},"jenis":"konseling","tanggal":"2026-09-10","catatan":"Konseling individual.","status":"direncanakan"}
+
+# 201 — data pembinaan baru
+# Error 422 — pelanggaran_id bukan milik santri tersebut
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"pelanggaran_id","message":"Pelanggaran tidak dimiliki oleh santri yang dipilih."}]}}
+
+### Ubah / selesaikan pembinaan (khusus kepala_pengasuhan; transisi satu arah ke selesai)
+PUT {{host}}/api/v1/pembinaan/{{pembinaanId}}
+Authorization: Bearer {{headToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"status":"selesai","catatan":"Santri memahami komitmen perbaikan."}
+
+# 200 — data pembinaan terbaru
+# Error 409 — mencoba mengembalikan status selesai menjadi direncanakan
+# {"error":{"code":"CONFLICT","message":"Pembinaan selesai tidak dapat dikembalikan menjadi direncanakan.","details":[]}}
+
+### Hapus pembinaan (khusus kepala_pengasuhan)
+DELETE {{host}}/api/v1/pembinaan/{{pembinaanId}}
+Authorization: Bearer {{headToken}}
+Accept: application/json
+
+# 204 No Content
+# Error 403 — role selain kepala_pengasuhan
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Daftar ambang poin (admin, pimpinan, kepala_pengasuhan)
+GET {{host}}/api/v1/ambang-poin?page=1&per_page=20
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"poin_min":25,"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","urutan":1,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:00:00+07:00"}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 403 — ustadz, bendahara, atau wali
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Detail ambang poin
+GET {{host}}/api/v1/ambang-poin/{{ambangPoinId}}
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"poin_min":25,"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","urutan":1,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:00:00+07:00"}}
+# Error 404 — ambang poin tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Tambah ambang poin (khusus admin; urutan otomatis mengikuti poin_min naik)
+POST {{host}}/api/v1/ambang-poin
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"poin_min":50,"tindakan_disarankan":"Peringatan tertulis dan konseling kepala pengasuhan"}
+
+# 201
+# {"data":{"id":2,"poin_min":50,"tindakan_disarankan":"Peringatan tertulis dan konseling kepala pengasuhan","urutan":2,"created_at":"2026-09-01T08:05:00+07:00","updated_at":"2026-09-01T08:05:00+07:00"}}
+# Error 409 — poin_min duplikat
+# {"error":{"code":"CONFLICT","message":"Poin minimum ambang sudah digunakan.","details":[]}}
+
+### Ubah ambang poin (khusus admin)
+PUT {{host}}/api/v1/ambang-poin/{{ambangPoinId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+Accept: application/json
+
+{"poin_min":30}
+
+# 200 — data ambang poin dengan urutan diperbarui
+# Error 403 — kepala_pengasuhan atau role non-admin
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Hapus ambang poin (khusus admin)
+DELETE {{host}}/api/v1/ambang-poin/{{ambangPoinId}}
+Authorization: Bearer {{adminToken}}
+Accept: application/json
+
+# 204 No Content
+# Error 403 — role selain admin
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Ringkasan poin santri per tahun ajaran
+GET {{host}}/api/v1/santri/{{santriId}}/poin?tahun_ajaran=2026
+Authorization: Bearer {{headToken}}
+Accept: application/json
+
+# 200
+# {"data":{"santri_id":1,"tahun_ajaran":2026,"periode":{"mulai":"2026-07-01","selesai":"2027-06-30"},"total_poin":30,"jumlah_pelanggaran":2,"ambang_tercapai":{"id":1,"poin_min":25,"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","urutan":1,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:00:00+07:00"},"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","perlu_pembinaan":true}}
+# Error 404 — santri tidak ada atau di luar santriScope ustadz
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Riwayat disiplin gabungan santri (urut tanggal desc)
+GET {{host}}/api/v1/santri/{{santriId}}/riwayat-disiplin
+Authorization: Bearer {{headToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"jenis_entri":"pembinaan","tanggal":"2026-09-12","data":{"id":1,"santri_id":1,"pelanggaran_id":1,"jenis":"konseling","tanggal":"2026-09-12","catatan":"Konseling awal.","petugas_id":3,"status":"direncanakan","pelanggaran":{"id":1,"tanggal":"2026-09-10","poin":25,"jenis_pelanggaran":{"id":4,"nama":"Keluar Komplek Tanpa Izin","kategori":"sedang"}},"petugas":{"id":3,"name":"Kepala Pengasuhan"},"created_at":"2026-09-12T09:00:00+07:00","updated_at":"2026-09-12T09:00:00+07:00"}},{"jenis_entri":"pelanggaran","tanggal":"2026-09-10","data":{"id":1,"santri_id":1,"jenis_pelanggaran_id":4,"tanggal":"2026-09-10","deskripsi":"Keluar tanpa izin.","poin":25,"dicatat_oleh":2,"jenis_pelanggaran":{"id":4,"nama":"Keluar Komplek Tanpa Izin","kategori":"sedang","poin":25},"pencatat":{"id":2,"name":"Ustadz Dev 1"},"created_at":"2026-09-10T09:00:00+07:00","updated_at":"2026-09-10T09:00:00+07:00"}}]}
+# Error 403 — bendahara atau wali
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Daftar santri perlu pembinaan (berdasarkan ambang tertinggi yang tercapai)
+GET {{host}}/api/v1/disiplin/perlu-pembinaan?kelas_id=1&asrama_id=1
+Authorization: Bearer {{headToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"santri":{"id":1,"nis":"DEV-2026-001","nama":"Santri Dev 1","kelas":{"id":1,"nama":"Kelas 1"},"asrama":{"id":1,"nama":"Asrama A"}},"total_poin":30,"ambang_tercapai":{"id":1,"poin_min":25,"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","urutan":1,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:00:00+07:00"},"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","pelanggaran_terakhir":{"id":2,"tanggal":"2026-09-10","poin":25,"jenis_pelanggaran":{"id":4,"nama":"Keluar Komplek Tanpa Izin","kategori":"sedang"}}}]}
+# Error 403 — bendahara atau wali
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Wali: daftar pelanggaran anak (tanpa dicatat_oleh/pencatat)
+GET {{host}}/api/v1/wali/santri/{{santriId}}/pelanggaran?page=1&per_page=20
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"santri_id":1,"jenis_pelanggaran_id":1,"tanggal":"2026-09-10","deskripsi":"Terlambat masuk masjid.","poin":5,"jenis_pelanggaran":{"id":1,"nama":"Terlambat Shalat Berjamaah","kategori":"ringan","poin":5},"created_at":"2026-09-10T09:00:00+07:00","updated_at":"2026-09-10T09:00:00+07:00"}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 404 — santri milik wali lain
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Wali: daftar pembinaan anak (privasi: tanpa catatan dan petugas)
+GET {{host}}/api/v1/wali/santri/{{santriId}}/pembinaan?page=1&per_page=20
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200
+# {"data":[{"id":1,"santri_id":1,"pelanggaran_id":1,"jenis":"konseling","tanggal":"2026-09-10","status":"direncanakan","pelanggaran":{"id":1,"tanggal":"2026-09-10","poin":5,"jenis_pelanggaran":{"id":1,"nama":"Terlambat Shalat Berjamaah","kategori":"ringan"}},"created_at":"2026-09-10T10:00:00+07:00","updated_at":"2026-09-10T10:00:00+07:00"}],"meta":{"page":1,"per_page":20,"total":1}}
+# Error 404 — santri milik wali lain
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Wali: total poin dan ambang santri
+GET {{host}}/api/v1/wali/santri/{{santriId}}/poin
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200
+# {"data":{"santri_id":1,"tahun_ajaran":2026,"periode":{"mulai":"2026-07-01","selesai":"2027-06-30"},"total_poin":30,"jumlah_pelanggaran":2,"ambang_tercapai":{"id":1,"poin_min":25,"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","urutan":1,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:00:00+07:00"},"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","perlu_pembinaan":true}}
+# Error 404 — santri milik wali lain
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
