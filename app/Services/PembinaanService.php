@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
@@ -61,6 +62,44 @@ class PembinaanService
             ->with($this->relations())
             ->whereIn('santri_id', $this->santriAccessService->santriScope($actor)->select('santris.id'))
             ->findOrFail($id);
+    }
+
+    /**
+     * @return array<int, array{jumlah_pembinaan: int, status_terakhir_pembinaan: ?string}>
+     */
+    public function rekapPerSantriPeriode(
+        Carbon $dari,
+        Carbon $sampai,
+        User $user,
+        ?int $kelasId = null,
+        ?int $santriId = null,
+    ): array {
+        $rows = Pembinaan::query()
+            ->whereIn('santri_id', $this->santriAccessService->santriScope($user)->select('santris.id'))
+            ->when($santriId !== null, fn (Builder $query) => $query->where('santri_id', $santriId))
+            ->when($kelasId !== null, fn (Builder $query) => $query->whereIn(
+                'santri_id',
+                Santri::query()->where('kelas_id', $kelasId)->select('id'),
+            ))
+            ->whereDate('tanggal', '>=', $dari->toDateString())
+            ->whereDate('tanggal', '<=', $sampai->toDateString())
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->get(['id', 'santri_id', 'status']);
+
+        $result = [];
+        foreach ($rows as $row) {
+            $id = (int) $row->santri_id;
+            if (! isset($result[$id])) {
+                $result[$id] = [
+                    'jumlah_pembinaan' => 0,
+                    'status_terakhir_pembinaan' => $row->status->value,
+                ];
+            }
+            $result[$id]['jumlah_pembinaan']++;
+        }
+
+        return $result;
     }
 
     /**

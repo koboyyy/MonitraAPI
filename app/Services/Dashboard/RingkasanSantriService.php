@@ -5,6 +5,7 @@ namespace App\Services\Dashboard;
 use App\Http\Resources\NotifikasiResource;
 use App\Models\Santri;
 use App\Models\User;
+use App\Services\AktivitasService;
 use App\Services\KehadiranService;
 use App\Services\NotifikasiService;
 use App\Services\PerizinanService;
@@ -13,12 +14,14 @@ use App\Services\SantriAccessService;
 use App\Services\TagihanService;
 use App\Services\UangSakuService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Carbon;
 
 class RingkasanSantriService
 {
     public function __construct(
         private SantriAccessService $santriAccessService,
         private KehadiranService $kehadiranService,
+        private AktivitasService $aktivitasService,
         private PoinService $poinService,
         private PerizinanService $perizinanService,
         private TagihanService $tagihanService,
@@ -98,6 +101,78 @@ class RingkasanSantriService
         return [
             'profil' => $santri,
             'ringkasan' => $ringkasan,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function bangunPeriodeUntukPengurus(int $santriId, Carbon $dari, Carbon $sampai, User $user): array
+    {
+        if (! $this->santriAccessService->santriScope($user)->whereKey($santriId)->exists()) {
+            throw (new ModelNotFoundException)->setModel(Santri::class, [$santriId]);
+        }
+
+        return $this->bangunPeriode($santriId, $dari, $sampai);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function bangunPeriodeUntukWali(int $santriId, Carbon $dari, Carbon $sampai, User $waliUser): array
+    {
+        if (! $this->santriAccessService->waliOwnsSantri($waliUser, $santriId)) {
+            throw (new ModelNotFoundException)->setModel(Santri::class, [$santriId]);
+        }
+
+        return $this->bangunPeriode($santriId, $dari, $sampai);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function bangunPeriode(int $santriId, Carbon $dari, Carbon $sampai): array
+    {
+        $santri = Santri::query()
+            ->with(['kelas:id,nama,tingkat', 'asrama:id,nama', 'wali:id,nama,no_hp'])
+            ->findOrFail($santriId);
+
+        $kehadiran = $this->kehadiranService->ringkasanSantriPeriode($santri, $dari, $sampai);
+        $aktivitas = $this->aktivitasService->ringkasanSantriPeriode($santriId, $dari, $sampai);
+        $perizinan = $this->perizinanService->rekapSantriPeriode($santriId, $dari, $sampai);
+        $disiplin = $this->poinService->ringkasanSantriPeriode($santriId, $dari, $sampai);
+
+        $keuangan = $this->tagihanService->ringkasanKeuangan($santriId);
+        $keuangan['saldo_uang_saku'] = $this->uangSakuService->hitungSaldo($santriId);
+        $keuangan['tagihan_belum_lunas'] = [
+            'jumlah' => $keuangan['jumlah_tagihan'],
+            'total_sisa' => $keuangan['sisa_tagihan'],
+        ];
+        $keuangan['tunggakan'] = [
+            'jumlah' => $keuangan['jumlah_tunggakan'],
+            'total_sisa' => $keuangan['total_tunggakan'],
+        ];
+
+        return [
+            'profil' => [
+                'id' => (int) $santri->id,
+                'nis' => $santri->nis,
+                'nama' => $santri->nama,
+                'jenis_kelamin' => $santri->jenis_kelamin?->value ?? (string) $santri->jenis_kelamin,
+                'status' => $santri->status?->value ?? (string) $santri->status,
+                'kelas' => $santri->kelas?->nama ?? '-',
+                'asrama' => $santri->asrama?->nama ?? '-',
+                'wali' => $santri->wali?->nama ?? '-',
+            ],
+            'periode' => [
+                'dari' => $dari->toDateString(),
+                'sampai' => $sampai->toDateString(),
+            ],
+            'kehadiran' => $kehadiran,
+            'aktivitas' => $aktivitas,
+            'perizinan' => $perizinan,
+            'pelanggaran' => $disiplin,
+            'keuangan' => $keuangan,
         ];
     }
 }

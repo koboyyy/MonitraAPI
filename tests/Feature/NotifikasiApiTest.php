@@ -3,18 +3,23 @@
 use App\Enums\PushStatus;
 use App\Enums\Role;
 use App\Enums\TipeNotifikasi;
+use App\Jobs\SendNotifikasiPush;
 use App\Models\DeviceToken;
 use App\Models\Notifikasi;
 use App\Models\Santri;
+use App\Models\Tagihan;
 use App\Models\User;
 use App\Models\Wali;
 use App\Services\NoopPushProvider;
 use App\Services\NotifyService;
+use App\Services\PushProvider;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Queue;
+use RuntimeException;
 
 uses(RefreshDatabase::class);
 
@@ -279,6 +284,91 @@ it('does not retain a notification when the caller transaction rolls back', func
 
     expect(Notifikasi::query()->count())->toBe(0)
         ->and(DB::table('audit_log')->where('entitas', 'notifikasi')->count())->toBe(0);
+});
+
+it('AC-09.2 queues push delivery and does not fail the notification transaction', function () {
+    Queue::fake();
+    [$waliUser, $wali] = fr09Wali();
+    $santri = Santri::factory()->for($wali)->create();
+
+    app(NotifyService::class)->notify(
+        $santri->id,
+        TipeNotifikasi::PembayaranDiterima,
+        'Pembayaran diterima',
+        'Pembayaran telah dicatat.',
+        'pembayaran',
+        88,
+    );
+
+    expect(Notifikasi::query()->where('user_id', $waliUser->id)->count())->toBe(1);
+    Queue::assertPushed(SendNotifikasiPush::class, 1);
+});
+
+it('AC-09.2 marks push delivery failed after the queued provider exhausts retries', function () {
+    [$waliUser, $wali] = fr09Wali();
+    $notification = fr09Notifikasi($waliUser);
+    $provider = Mockery::mock(PushProvider::class);
+    $provider->shouldReceive('send')
+        ->once()
+        ->andThrow(new RuntimeException('FCM tidak tersedia'));
+    app()->instance(PushProvider::class, $provider);
+
+    $job = new SendNotifikasiPush($notification->id);
+
+    try {
+        $job->handle(app(PushProvider::class));
+    } catch (RuntimeException $exception) {
+        expect($exception->getMessage())->toBe('FCM tidak tersedia');
+        $job->failed($exception);
+    }
+
+    expect($notification->fresh()->push_status)->toBe(PushStatus::Failed);
+});
+
+it('AC-09.3 creates H-3 and overdue notifications once per tagihan per stage', function () {
+    $this->travelTo('2026-12-01 07:00:00');
+    [$waliUser, $wali] = fr09Wali();
+    $santri = Santri::factory()->for($wali)->create();
+    $h3 = Tagihan::factory()->for($santri)->create(['jatuh_tempo' => '2026-12-04']);
+    $overdue = Tagihan::factory()->for($santri)->create(['jatuh_tempo' => '2026-11-30']);
+
+    $this->artisan('tagihan:notifikasi-jatuh-tempo')->assertSuccessful();
+    $this->artisan('tagihan:notifikasi-jatuh-tempo')->assertSuccessful();
+
+    $this->assertDatabaseHas('notifikasi', [
+        'user_id' => $waliUser->id,
+        'tipe' => TipeNotifikasi::TagihanH3->value,
+        'ref_type' => 'tagihan',
+        'ref_id' => $h3->id,
+    ]);
+    $this->assertDatabaseHas('notifikasi', [
+        'user_id' => $waliUser->id,
+        'tipe' => TipeNotifikasi::TagihanLewatTempo->value,
+        'ref_type' => 'tagihan',
+        'ref_id' => $overdue->id,
+    ]);
+
+    expect(Notifikasi::query()->where('user_id', $waliUser->id)->count())->toBe(2);
+});
+
+it('AC-09.6 logout removes every device token owned by the wali', function () {
+    [$waliUser] = fr09Wali();
+    DeviceToken::query()->create([
+        'user_id' => $waliUser->id,
+        'token' => 'logout-token-a',
+        'platform' => 'android',
+    ]);
+    DeviceToken::query()->create([
+        'user_id' => $waliUser->id,
+        'token' => 'logout-token-b',
+        'platform' => 'android',
+    ]);
+    $token = fr09Token($waliUser);
+
+    $this->withToken($token)->postJson('/api/v1/auth/logout')
+        ->assertOk();
+
+    $this->assertDatabaseMissing('device_token', ['user_id' => $waliUser->id]);
 });
 
 it('forbids staff roles from every wali notification and device-token endpoint', function (Role $role) {

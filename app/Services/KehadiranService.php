@@ -278,9 +278,24 @@ class KehadiranService
     public function ringkasanSantri(Santri $santri): array
     {
         $today = Carbon::now('Asia/Jakarta');
-        $from = $today->copy()->subDays(29)->toDateString();
-        $until = $today->toDateString();
-        $summaryBySantri = $this->attendanceSummaryBySantri([(int) $santri->id], $from, $until);
+
+        return $this->ringkasanSantriPeriode(
+            $santri,
+            $today->copy()->subDays(29),
+            $today,
+        );
+    }
+
+    /**
+     * @return array<string, int|float|null>
+     */
+    public function ringkasanSantriPeriode(Santri $santri, Carbon $dari, Carbon $sampai): array
+    {
+        $summaryBySantri = $this->attendanceSummaryBySantri(
+            [(int) $santri->id],
+            $dari->toDateString(),
+            $sampai->toDateString(),
+        );
 
         return $this->summaryValues($summaryBySantri->get($santri->id, []));
     }

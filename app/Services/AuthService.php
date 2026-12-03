@@ -85,6 +85,7 @@ class AuthService
 
             $user->tokens()->where('name', $refreshTokenName)->delete();
             $accessToken->delete();
+            $user->deviceTokens()->delete();
         });
     }
 

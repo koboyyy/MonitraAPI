@@ -11,6 +11,8 @@ use App\Models\Pembayaran;
 use App\Models\Tagihan;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -86,6 +88,117 @@ class PembayaranService
         }
 
         return $series;
+    }
+
+    /**
+     * @return array{
+     *     baris: list<array{periode_label: string, jumlah_transaksi: int, total: int}>,
+     *     total: array{
+     *         total: int,
+     *         jumlah_transaksi: int,
+     *         per_metode: array<string, int>,
+     *         per_jenis_tagihan: list<array{jenis_tagihan_id: int, nama: string, total: int}>,
+     *     },
+     * }
+     */
+    public function rekapPenerimaan(
+        Carbon $dari,
+        Carbon $sampai,
+        string $kelompok = 'harian',
+        ?int $jenisTagihanId = null,
+        ?MetodePembayaran $metode = null,
+    ): array {
+        $zona = (string) config('pesantren.laporan.zona', 'Asia/Jakarta');
+
+        $query = Pembayaran::query()
+            ->join('tagihan', 'tagihan.id', '=', 'pembayaran.tagihan_id')
+            ->join('jenis_tagihan', 'jenis_tagihan.id', '=', 'tagihan.jenis_tagihan_id')
+            ->where('pembayaran.is_void', false)
+            ->where('tagihan.status', '!=', StatusTagihan::Dibatalkan->value)
+            ->whereBetween('pembayaran.tgl_bayar', [
+                $dari->toDateString(),
+                $sampai->copy()->endOfDay()->format('Y-m-d H:i:s'),
+            ])
+            ->when($jenisTagihanId !== null, fn (Builder $builder) => $builder->where('tagihan.jenis_tagihan_id', $jenisTagihanId))
+            ->when($metode !== null, fn (Builder $builder) => $builder->where('pembayaran.metode', $metode->value))
+            ->select([
+                'pembayaran.id',
+                'pembayaran.tgl_bayar',
+                'pembayaran.jumlah',
+                'pembayaran.metode',
+                'tagihan.jenis_tagihan_id',
+                'jenis_tagihan.nama as jenis_tagihan_nama',
+            ]);
+
+        $buckets = [];
+        $totalSemua = 0;
+        $jumlahTransaksi = 0;
+        $perMetode = [];
+        foreach (MetodePembayaran::cases() as $case) {
+            $perMetode[$case->value] = 0;
+        }
+        $perJenis = [];
+
+        $query->orderBy('pembayaran.id')->chunkById(500, function (Collection $rows) use (
+            $kelompok,
+            $zona,
+            &$buckets,
+            &$totalSemua,
+            &$jumlahTransaksi,
+            &$perMetode,
+            &$perJenis,
+        ): void {
+            foreach ($rows as $row) {
+                $rawDate = substr((string) $row->getRawOriginal('tgl_bayar'), 0, 10);
+                $carbonDate = Carbon::createFromFormat('Y-m-d', $rawDate, $zona);
+                $bucketKey = $kelompok === 'bulanan'
+                    ? $carbonDate->format('Y-m')
+                    : $carbonDate->toDateString();
+
+                if (! isset($buckets[$bucketKey])) {
+                    $buckets[$bucketKey] = [
+                        'periode_label' => $bucketKey,
+                        'jumlah_transaksi' => 0,
+                        'total' => 0,
+                    ];
+                }
+
+                $jumlah = (int) $row->jumlah;
+                $buckets[$bucketKey]['jumlah_transaksi']++;
+                $buckets[$bucketKey]['total'] += $jumlah;
+
+                $totalSemua += $jumlah;
+                $jumlahTransaksi++;
+
+                $metodeKey = $row->metode instanceof MetodePembayaran
+                    ? $row->metode->value
+                    : (string) $row->metode;
+                $perMetode[$metodeKey] = ($perMetode[$metodeKey] ?? 0) + $jumlah;
+
+                $jenisId = (int) $row->jenis_tagihan_id;
+                if (! isset($perJenis[$jenisId])) {
+                    $perJenis[$jenisId] = [
+                        'jenis_tagihan_id' => $jenisId,
+                        'nama' => (string) $row->jenis_tagihan_nama,
+                        'total' => 0,
+                    ];
+                }
+                $perJenis[$jenisId]['total'] += $jumlah;
+            }
+        }, 'pembayaran.id', 'id');
+
+        ksort($buckets);
+        usort($perJenis, fn (array $a, array $b): int => $a['jenis_tagihan_id'] <=> $b['jenis_tagihan_id']);
+
+        return [
+            'baris' => array_values($buckets),
+            'total' => [
+                'total' => $totalSemua,
+                'jumlah_transaksi' => $jumlahTransaksi,
+                'per_metode' => $perMetode,
+                'per_jenis_tagihan' => array_values($perJenis),
+            ],
+        ];
     }
 
     /**

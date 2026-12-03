@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\V1\JenisPelanggaranController;
 use App\Http\Controllers\Api\V1\JenisTagihanController;
 use App\Http\Controllers\Api\V1\KehadiranController;
 use App\Http\Controllers\Api\V1\KelasController;
+use App\Http\Controllers\Api\V1\LaporanController;
 use App\Http\Controllers\Api\V1\NotifikasiController;
 use App\Http\Controllers\Api\V1\PelanggaranController;
 use App\Http\Controllers\Api\V1\PembayaranController;
@@ -45,6 +46,12 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
     Route::middleware(['token:access', 'password.changed'])->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'show'])
             ->middleware('role:admin,pimpinan,kepala_pengasuhan,bendahara,ustadz');
+
+        Route::middleware('role:admin,pimpinan,kepala_pengasuhan,bendahara,ustadz')->group(function (): void {
+            Route::get('/laporan', [LaporanController::class, 'index']);
+            Route::get('/laporan/{kode}', [LaporanController::class, 'show']);
+            Route::get('/laporan/{kode}/export', [LaporanController::class, 'export']);
+        });
 
         Route::middleware('role:admin,pimpinan,kepala_pengasuhan,bendahara,ustadz')->group(function (): void {
             Route::get('/jenis-kegiatan', [JenisKegiatanController::class, 'index']);
@@ -292,6 +299,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
             Route::get('/wali/santri/{santri}/pembayaran/{pembayaran}/bukti', [WaliKeuanganController::class, 'bukti'])
                 ->whereNumber(['santri', 'pembayaran']);
             Route::get('/wali/santri/{santri}/ringkasan', [WaliController::class, 'santriSummary'])
+                ->whereNumber('santri');
+            Route::get('/wali/santri/{santri}/ringkasan/export', [WaliController::class, 'ringkasanExport'])
                 ->whereNumber('santri');
             Route::get('/wali/santri/{santri}', [WaliController::class, 'santriShow'])->whereNumber('santri');
         });

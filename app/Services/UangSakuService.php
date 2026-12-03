@@ -12,8 +12,10 @@ use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\ConcurrencyErrorDetector;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\LazyCollection;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -53,6 +55,222 @@ class UangSakuService
             ->first();
 
         return (int) ($row->total_setor ?? 0) - (int) ($row->total_tarik ?? 0);
+    }
+
+    public function saldoPadaTanggal(int $santriId, Carbon $tanggal): int
+    {
+        $row = UangSakuTransaksi::query()
+            ->where('santri_id', $santriId)
+            ->where('is_void', false)
+            ->whereDate('tanggal', '<=', $tanggal->toDateString())
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN tipe = ? THEN jumlah ELSE 0 END), 0) as total_setor, '.
+                'COALESCE(SUM(CASE WHEN tipe = ? THEN jumlah ELSE 0 END), 0) as total_tarik',
+                [TipeUangSaku::Setor->value, TipeUangSaku::Tarik->value],
+            )
+            ->first();
+
+        return (int) ($row->total_setor ?? 0) - (int) ($row->total_tarik ?? 0);
+    }
+
+    /**
+     * @param  array<int, int|string>  $santriIds
+     * @return array<int, int>
+     */
+    public function saldoPadaTanggalBanyak(array $santriIds, Carbon $tanggal): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $santriIds)));
+        if ($ids === []) {
+            return [];
+        }
+
+        $rows = UangSakuTransaksi::query()
+            ->whereIn('santri_id', $ids)
+            ->where('is_void', false)
+            ->whereDate('tanggal', '<=', $tanggal->toDateString())
+            ->groupBy('santri_id')
+            ->select('santri_id')
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN tipe = ? THEN jumlah ELSE 0 END), 0) as total_setor, '.
+                'COALESCE(SUM(CASE WHEN tipe = ? THEN jumlah ELSE 0 END), 0) as total_tarik',
+                [TipeUangSaku::Setor->value, TipeUangSaku::Tarik->value],
+            )
+            ->get();
+
+        $result = array_fill_keys($ids, 0);
+        foreach ($rows as $row) {
+            $result[(int) $row->santri_id] = (int) $row->total_setor - (int) $row->total_tarik;
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param  array<int, int|string>  $santriIds
+     * @return array<int, array{total_setor: int, total_tarik: int}>
+     */
+    public function mutasiPeriodeBanyak(array $santriIds, Carbon $dari, Carbon $sampai): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $santriIds)));
+        if ($ids === []) {
+            return [];
+        }
+
+        $rows = UangSakuTransaksi::query()
+            ->whereIn('santri_id', $ids)
+            ->where('is_void', false)
+            ->whereDate('tanggal', '>=', $dari->toDateString())
+            ->whereDate('tanggal', '<=', $sampai->toDateString())
+            ->groupBy('santri_id')
+            ->select('santri_id')
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN tipe = ? THEN jumlah ELSE 0 END), 0) as total_setor, '.
+                'COALESCE(SUM(CASE WHEN tipe = ? THEN jumlah ELSE 0 END), 0) as total_tarik',
+                [TipeUangSaku::Setor->value, TipeUangSaku::Tarik->value],
+            )
+            ->get();
+
+        $result = [];
+        foreach ($ids as $id) {
+            $result[$id] = ['total_setor' => 0, 'total_tarik' => 0];
+        }
+        foreach ($rows as $row) {
+            $result[(int) $row->santri_id] = [
+                'total_setor' => (int) $row->total_setor,
+                'total_tarik' => (int) $row->total_tarik,
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array{
+     *     baris: list<array<string, mixed>>,
+     *     total: array{total_setor: int, total_tarik: int, selisih: int},
+     * }
+     */
+    public function rekapRingkasLaporan(array $filters, Carbon $dari, Carbon $sampai): array
+    {
+        $santris = Santri::query()
+            ->with('kelas:id,nama')
+            ->when(isset($filters['santri_id']), fn (Builder $query) => $query->whereKey((int) $filters['santri_id']))
+            ->when(isset($filters['kelas_id']), fn (Builder $query) => $query->where('kelas_id', (int) $filters['kelas_id']))
+            ->orderBy('nama')
+            ->orderBy('id')
+            ->get(['id', 'nis', 'nama', 'kelas_id', 'status']);
+
+        if ($santris->isEmpty()) {
+            return [
+                'baris' => [],
+                'total' => ['total_setor' => 0, 'total_tarik' => 0, 'selisih' => 0],
+            ];
+        }
+
+        $santriIds = $santris->modelKeys();
+        $saldoAwalMap = $this->saldoPadaTanggalBanyak($santriIds, $dari->copy()->subDay());
+        $mutasiMap = $this->mutasiPeriodeBanyak($santriIds, $dari, $sampai);
+
+        $baris = [];
+        $totalSetor = 0;
+        $totalTarik = 0;
+
+        foreach ($santris as $santri) {
+            $id = (int) $santri->id;
+            $saldoAwal = $saldoAwalMap[$id] ?? 0;
+            $setor = $mutasiMap[$id]['total_setor'] ?? 0;
+            $tarik = $mutasiMap[$id]['total_tarik'] ?? 0;
+            $saldoAkhir = $saldoAwal + $setor - $tarik;
+
+            if ($saldoAwal === 0 && $setor === 0 && $tarik === 0 && $saldoAkhir === 0) {
+                continue;
+            }
+
+            $totalSetor += $setor;
+            $totalTarik += $tarik;
+
+            $baris[] = [
+                'nis' => $santri->nis,
+                'nama' => $santri->nama,
+                'kelas' => $santri->kelas?->nama ?? '-',
+                'saldo_awal' => $saldoAwal,
+                'total_setor' => $setor,
+                'total_tarik' => $tarik,
+                'saldo_akhir' => $saldoAkhir,
+            ];
+        }
+
+        return [
+            'baris' => $baris,
+            'total' => [
+                'total_setor' => $totalSetor,
+                'total_tarik' => $totalTarik,
+                'selisih' => $totalSetor - $totalTarik,
+            ],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LazyCollection<int, array<string, mixed>>
+     */
+    public function rekapRinciLaporan(array $filters, Carbon $dari, Carbon $sampai): LazyCollection
+    {
+        return $this->queryRinciLaporan($filters, $dari, $sampai)
+            ->with(['santri:id,nis,nama,kelas_id'])
+            ->orderBy('tanggal')
+            ->orderBy('id')
+            ->lazy(500)
+            ->map(fn (UangSakuTransaksi $transaksi): array => [
+                'tanggal' => $transaksi->tanggal?->toDateString(),
+                'nis' => $transaksi->santri?->nis ?? '-',
+                'nama' => $transaksi->santri?->nama ?? '-',
+                'tipe' => $transaksi->tipe->value,
+                'jumlah' => (int) $transaksi->jumlah,
+                'saldo_setelah' => (int) $transaksi->saldo_setelah,
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array{total_setor: int, total_tarik: int, selisih: int}
+     */
+    public function totalRinciLaporan(array $filters, Carbon $dari, Carbon $sampai): array
+    {
+        $row = $this->queryRinciLaporan($filters, $dari, $sampai)
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN tipe = ? THEN jumlah ELSE 0 END), 0) as total_setor, '.
+                'COALESCE(SUM(CASE WHEN tipe = ? THEN jumlah ELSE 0 END), 0) as total_tarik',
+                [TipeUangSaku::Setor->value, TipeUangSaku::Tarik->value],
+            )
+            ->first();
+
+        $totalSetor = (int) ($row->total_setor ?? 0);
+        $totalTarik = (int) ($row->total_tarik ?? 0);
+
+        return [
+            'total_setor' => $totalSetor,
+            'total_tarik' => $totalTarik,
+            'selisih' => $totalSetor - $totalTarik,
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<UangSakuTransaksi>
+     */
+    private function queryRinciLaporan(array $filters, Carbon $dari, Carbon $sampai): Builder
+    {
+        return UangSakuTransaksi::query()
+            ->where('is_void', false)
+            ->when(isset($filters['santri_id']), fn (Builder $query) => $query->where('santri_id', (int) $filters['santri_id']))
+            ->when(isset($filters['kelas_id']), fn (Builder $query) => $query->whereHas(
+                'santri',
+                fn (Builder $santriQuery) => $santriQuery->where('kelas_id', (int) $filters['kelas_id']),
+            ))
+            ->whereDate('tanggal', '>=', $dari->toDateString())
+            ->whereDate('tanggal', '<=', $sampai->toDateString());
     }
 
     public function catat(

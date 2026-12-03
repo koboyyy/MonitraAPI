@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\KategoriPelanggaran;
 use App\Enums\StatusSantri;
 use App\Models\AmbangPoin;
 use App\Models\Pelanggaran;
@@ -95,6 +96,50 @@ class PoinService
         return $result;
     }
 
+    public function totalPoinRentang(
+        int $santriId,
+        Carbon $dari,
+        Carbon $sampai,
+        ?KategoriPelanggaran $kategori = null,
+    ): int {
+        $totals = $this->totalPoinRentangBanyak([$santriId], $dari, $sampai, $kategori);
+
+        return $totals[$santriId] ?? 0;
+    }
+
+    /**
+     * @param  array<int, int|string>  $santriIds
+     * @return array<int, int>
+     */
+    public function totalPoinRentangBanyak(
+        array $santriIds,
+        Carbon $dari,
+        Carbon $sampai,
+        ?KategoriPelanggaran $kategori = null,
+    ): array {
+        $ids = array_values(array_unique(array_map('intval', $santriIds)));
+        if ($ids === []) {
+            return [];
+        }
+
+        $rows = Pelanggaran::query()
+            ->join('jenis_pelanggaran', 'jenis_pelanggaran.id', '=', 'pelanggaran.jenis_pelanggaran_id')
+            ->whereIn('pelanggaran.santri_id', $ids)
+            ->whereDate('pelanggaran.tanggal', '>=', $dari->toDateString())
+            ->whereDate('pelanggaran.tanggal', '<=', $sampai->toDateString())
+            ->when($kategori !== null, fn (Builder $query) => $query->where('jenis_pelanggaran.kategori', $kategori->value))
+            ->groupBy('pelanggaran.santri_id')
+            ->selectRaw('pelanggaran.santri_id, COALESCE(SUM(pelanggaran.poin), 0) as total_poin')
+            ->get();
+
+        $result = array_fill_keys($ids, 0);
+        foreach ($rows as $row) {
+            $result[(int) $row->santri_id] = (int) $row->total_poin;
+        }
+
+        return $result;
+    }
+
     public function ambangTercapai(int $totalPoin): ?AmbangPoin
     {
         return AmbangPoin::query()
@@ -175,6 +220,55 @@ class PoinService
             'ambang_tercapai' => $ambang,
             'tindakan_disarankan' => $ambang?->tindakan_disarankan,
             'perlu_pembinaan' => $perluPembinaan,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function ringkasanSantriPeriode(int $santriId, Carbon $dari, Carbon $sampai): array
+    {
+        $tahunAjaranSummary = $this->ringkasanSantri($santriId);
+        $poinPeriode = $this->totalPoinRentang($santriId, $dari, $sampai);
+
+        $kategoriCounts = Pelanggaran::query()
+            ->join('jenis_pelanggaran', 'jenis_pelanggaran.id', '=', 'pelanggaran.jenis_pelanggaran_id')
+            ->where('pelanggaran.santri_id', $santriId)
+            ->whereDate('pelanggaran.tanggal', '>=', $dari->toDateString())
+            ->whereDate('pelanggaran.tanggal', '<=', $sampai->toDateString())
+            ->groupBy('jenis_pelanggaran.kategori')
+            ->select('jenis_pelanggaran.kategori')
+            ->selectRaw('COUNT(*) as total')
+            ->pluck('total', 'jenis_pelanggaran.kategori');
+
+        $ringan = (int) ($kategoriCounts->get(KategoriPelanggaran::Ringan->value) ?? 0);
+        $sedang = (int) ($kategoriCounts->get(KategoriPelanggaran::Sedang->value) ?? 0);
+        $berat = (int) ($kategoriCounts->get(KategoriPelanggaran::Berat->value) ?? 0);
+
+        $pembinaanRows = Pembinaan::query()
+            ->where('santri_id', $santriId)
+            ->whereDate('tanggal', '>=', $dari->toDateString())
+            ->whereDate('tanggal', '<=', $sampai->toDateString())
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->get(['id', 'jenis', 'tanggal', 'status']);
+
+        return [
+            'ringan' => $ringan,
+            'sedang' => $sedang,
+            'berat' => $berat,
+            'jumlah_pelanggaran_periode' => $ringan + $sedang + $berat,
+            'poin_periode' => $poinPeriode,
+            'total_poin_tahun_ajaran' => $tahunAjaranSummary['total_poin'],
+            'perlu_pembinaan' => $tahunAjaranSummary['perlu_pembinaan'],
+            'tindakan_disarankan' => $tahunAjaranSummary['tindakan_disarankan'],
+            'jumlah_pembinaan' => $pembinaanRows->count(),
+            'status_terakhir_pembinaan' => $pembinaanRows->first()?->status?->value,
+            'daftar_pembinaan' => $pembinaanRows->map(fn (Pembinaan $item): array => [
+                'jenis' => $item->jenis->value,
+                'tanggal' => $item->tanggal?->toDateString(),
+                'status' => $item->status->value,
+            ])->values()->all(),
         ];
     }
 

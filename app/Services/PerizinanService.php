@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\LazyCollection;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -406,10 +407,8 @@ class PerizinanService
         $this->authorizeRole($actor, [Role::Admin, Role::KepalaPengasuhan]);
         $permit = $this->find($id, $actor);
         $actual = Carbon::parse($tglKembaliAktual);
-        $planned = Carbon::parse($permit->tgl_rencana_kembali)->startOfDay();
-        $actualDate = $actual->copy()->startOfDay();
-        $isLate = $actualDate->greaterThan($planned);
-        $lateDays = $isLate ? (int) $planned->diffInDays($actualDate) : 0;
+        $lateDays = $this->hitungTerlambatHari($permit->tgl_rencana_kembali, $actual);
+        $isLate = $lateDays > 0;
         $targetStatus = $isLate ? StatusPerizinan::TerlambatKembali : StatusPerizinan::Kembali;
 
         $updated = $this->transition(
@@ -469,6 +468,127 @@ class PerizinanService
             ->with($this->relations())
             ->get()
             ->keyBy('santri_id');
+    }
+
+    public function hitungTerlambatHari(mixed $tglRencanaKembali, mixed $tglKembaliAktual): int
+    {
+        if ($tglRencanaKembali === null || $tglKembaliAktual === null) {
+            return 0;
+        }
+
+        $planned = Carbon::parse($tglRencanaKembali)->startOfDay();
+        $actual = Carbon::parse($tglKembaliAktual)->startOfDay();
+
+        return $actual->greaterThan($planned) ? (int) $planned->diffInDays($actual) : 0;
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LazyCollection<int, array<string, mixed>>
+     */
+    public function rekapLaporan(array $filters, User $user): LazyCollection
+    {
+        return $this->queryLaporan($filters, $user)
+            ->with(['santri:id,nis,nama,kelas_id'])
+            ->orderBy('tgl_mulai')
+            ->orderBy('id')
+            ->lazy(500)
+            ->map(fn (Perizinan $permit): array => [
+                'nis' => $permit->santri?->nis ?? '-',
+                'nama' => $permit->santri?->nama ?? '-',
+                'jenis' => $permit->jenis->value,
+                'tgl_mulai' => $permit->tgl_mulai?->toDateString(),
+                'tgl_rencana_kembali' => $permit->tgl_rencana_kembali?->toDateString(),
+                'tgl_kembali_aktual' => $permit->tgl_kembali_aktual?->toDateString(),
+                'status' => $permit->status->value,
+                'terlambat_hari' => $this->hitungTerlambatHari(
+                    $permit->tgl_rencana_kembali,
+                    $permit->tgl_kembali_aktual,
+                ),
+            ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array<string, int>
+     */
+    public function rekapTotalLaporan(array $filters, User $user): array
+    {
+        $totals = [];
+        foreach (StatusPerizinan::cases() as $status) {
+            $totals[$status->value] = 0;
+        }
+        $totals['jumlah_izin'] = 0;
+        $totals['total_terlambat_hari'] = 0;
+
+        $this->queryLaporan($filters, $user)
+            ->select(['id', 'status', 'tgl_rencana_kembali', 'tgl_kembali_aktual'])
+            ->chunkById(500, function (Collection $permits) use (&$totals): void {
+                foreach ($permits as $permit) {
+                    $statusKey = $permit->status->value;
+                    if (array_key_exists($statusKey, $totals)) {
+                        $totals[$statusKey]++;
+                    }
+                    $totals['jumlah_izin']++;
+                    $totals['total_terlambat_hari'] += $this->hitungTerlambatHari(
+                        $permit->tgl_rencana_kembali,
+                        $permit->tgl_kembali_aktual,
+                    );
+                }
+            });
+
+        return $totals;
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    public function rekapSantriPeriode(int $santriId, Carbon $dari, Carbon $sampai): array
+    {
+        $totals = [];
+        foreach (StatusPerizinan::cases() as $status) {
+            $totals[$status->value] = 0;
+        }
+        $totals['jumlah_izin'] = 0;
+        $totals['total_terlambat_hari'] = 0;
+
+        $permits = Perizinan::query()
+            ->where('santri_id', $santriId)
+            ->whereDate('tgl_mulai', '>=', $dari->toDateString())
+            ->whereDate('tgl_mulai', '<=', $sampai->toDateString())
+            ->get(['id', 'status', 'tgl_rencana_kembali', 'tgl_kembali_aktual']);
+
+        foreach ($permits as $permit) {
+            $totals[$permit->status->value]++;
+            $totals['jumlah_izin']++;
+            $totals['total_terlambat_hari'] += $this->hitungTerlambatHari(
+                $permit->tgl_rencana_kembali,
+                $permit->tgl_kembali_aktual,
+            );
+        }
+
+        return $totals;
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Perizinan>
+     */
+    private function queryLaporan(array $filters, User $user): Builder
+    {
+        $query = Perizinan::query()
+            ->whereIn('santri_id', $this->santriAccessService->santriScope($user)->select('santris.id'));
+
+        return $query
+            ->when(isset($filters['santri_id']), fn (Builder $builder) => $builder->where('santri_id', (int) $filters['santri_id']))
+            ->when(isset($filters['kelas_id']), fn (Builder $builder) => $builder->whereHas(
+                'santri',
+                fn (Builder $santriQuery) => $santriQuery->where('kelas_id', (int) $filters['kelas_id']),
+            ))
+            ->when(isset($filters['jenis']), fn (Builder $builder) => $builder->where('jenis', $filters['jenis']))
+            ->when(isset($filters['status']), fn (Builder $builder) => $builder->where('status', $filters['status']))
+            ->when(isset($filters['dari']), fn (Builder $builder) => $builder->whereDate('tgl_mulai', '>=', $filters['dari']))
+            ->when(isset($filters['sampai']), fn (Builder $builder) => $builder->whereDate('tgl_mulai', '<=', $filters['sampai']));
     }
 
     /**

@@ -68,6 +68,18 @@ Accept: application/json
 # Error 403 — role bukan wali
 # {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
 
+### Push dan retry
+Pengiriman push dibuat sebagai queue `SendNotifikasiPush`, maksimal 3 percobaan,
+backoff 60 detik lalu 300 detik, dan status terminal `failed` bila semua percobaan gagal.
+FCM memakai `FcmPushProvider`; mode uji dapat memakai `NoopPushProvider`.
+
+### Scheduler jatuh tempo
+Command berikut dijalankan harian pukul 07:00 Asia/Jakarta melalui scheduler:
+
+```shell
+php artisan tagihan:notifikasi-jatuh-tempo
+```
+
 ### Cara memanggil notify() dari FR lain
 Gunakan layanan ini dari service FR terkait. Panggilan aman di dalam transaksi
 pemanggil; pengiriman provider dijalankan setelah transaksi commit.

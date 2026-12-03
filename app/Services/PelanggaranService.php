@@ -91,6 +91,54 @@ class PelanggaranService
     }
 
     /**
+     * @return array<int, array{ringan: int, sedang: int, berat: int, total_pelanggaran: int}>
+     */
+    public function rekapPerSantriPeriode(
+        Carbon $dari,
+        Carbon $sampai,
+        User $user,
+        ?int $kelasId = null,
+        ?KategoriPelanggaran $kategori = null,
+    ): array {
+        $rows = Pelanggaran::query()
+            ->join('jenis_pelanggaran', 'jenis_pelanggaran.id', '=', 'pelanggaran.jenis_pelanggaran_id')
+            ->whereIn('pelanggaran.santri_id', $this->santriAccessService->santriScope($user)->select('santris.id'))
+            ->when($kelasId !== null, fn (Builder $query) => $query->whereIn(
+                'pelanggaran.santri_id',
+                Santri::query()->where('kelas_id', $kelasId)->select('id'),
+            ))
+            ->when($kategori !== null, fn (Builder $query) => $query->where('jenis_pelanggaran.kategori', $kategori->value))
+            ->whereDate('pelanggaran.tanggal', '>=', $dari->toDateString())
+            ->whereDate('pelanggaran.tanggal', '<=', $sampai->toDateString())
+            ->groupBy('pelanggaran.santri_id', 'jenis_pelanggaran.kategori')
+            ->select('pelanggaran.santri_id', 'jenis_pelanggaran.kategori')
+            ->selectRaw('COUNT(*) as total')
+            ->get();
+
+        $result = [];
+        foreach ($rows as $row) {
+            $santriId = (int) $row->santri_id;
+            if (! isset($result[$santriId])) {
+                $result[$santriId] = [
+                    KategoriPelanggaran::Ringan->value => 0,
+                    KategoriPelanggaran::Sedang->value => 0,
+                    KategoriPelanggaran::Berat->value => 0,
+                    'total_pelanggaran' => 0,
+                ];
+            }
+
+            $kat = (string) $row->getRawOriginal('kategori');
+            $count = (int) $row->total;
+            if (array_key_exists($kat, $result[$santriId])) {
+                $result[$santriId][$kat] += $count;
+            }
+            $result[$santriId]['total_pelanggaran'] += $count;
+        }
+
+        return $result;
+    }
+
+    /**
      * @param  array<string, mixed>  $filters
      */
     public function list(array $filters, User $actor): LengthAwarePaginator

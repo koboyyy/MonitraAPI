@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\FcmPushProvider;
 use App\Services\NoopPushProvider;
 use App\Services\PushProvider;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -16,7 +17,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(PushProvider::class, NoopPushProvider::class);
+        $this->app->bind(
+            PushProvider::class,
+            app()->environment('testing') ? NoopPushProvider::class : FcmPushProvider::class,
+        );
     }
 
     /**

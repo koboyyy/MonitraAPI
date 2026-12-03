@@ -3,18 +3,15 @@
 namespace App\Services;
 
 use App\Enums\TipeNotifikasi;
+use App\Jobs\SendNotifikasiPush;
 use App\Models\Notifikasi;
 use App\Models\Santri;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class NotifyService
 {
-    public function __construct(
-        private AuditService $auditService,
-        private PushProvider $pushProvider,
-    ) {}
+    public function __construct(private AuditService $auditService) {}
 
     public function notify(
         int $santriId,
@@ -76,22 +73,18 @@ class NotifyService
                 ]);
             }
 
-            $sendPush = function () use ($notifikasi): void {
+            $dispatchPush = function () use ($notifikasi): void {
                 try {
-                    $this->pushProvider->send($notifikasi);
+                    SendNotifikasiPush::dispatch($notifikasi->id)->afterCommit();
                 } catch (Throwable $exception) {
-                    Log::warning('Pengiriman push notifikasi gagal.', [
+                    Log::warning('Penjadwalan push notifikasi gagal.', [
                         'notifikasi_id' => $notifikasi->id,
                         'exception' => $exception->getMessage(),
                     ]);
                 }
             };
 
-            if (DB::transactionLevel() > 0) {
-                DB::afterCommit($sendPush);
-            } else {
-                $sendPush();
-            }
+            $dispatchPush();
         } catch (Throwable $exception) {
             Log::warning('Gagal membuat notifikasi wali.', [
                 'santri_id' => $santriId,

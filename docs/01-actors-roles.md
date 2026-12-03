@@ -28,7 +28,7 @@ C=buat, R=lihat, U=ubah, D=hapus/void, A=setujui, `own`=hanya milik sendiri/anak
 | Uang saku | R | R | — | CRU, D(void) | — | R own |
 | Notifikasi | — | — | — | — | — | R own |
 | Dashboard | R | R (semua) | R (disiplin) | R (keuangan) | R (kegiatan) | R own |
-| Laporan | R | R | R (disiplin) | R (keuangan) | R (kegiatan) | R own (ringkasan) |
+| Laporan | R | R | R (kehadiran, disiplin, ringkasan) | R (keuangan) | R (kehadiran & aktivitas binaan) | R own (ringkasan) |
 | Audit log | R | R | — | — | — | — |
 
 Catatan: `ustadz` dibatasi pada santri dalam kelas/asrama binaannya (`ustadz_kelas` / `asrama.musyrif_id`).

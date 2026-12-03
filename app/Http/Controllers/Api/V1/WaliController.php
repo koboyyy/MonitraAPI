@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Exceptions\LaporanException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MasterIndexRequest;
 use App\Http\Requests\SantriIndexRequest;
@@ -11,13 +12,19 @@ use App\Http\Resources\SantriResource;
 use App\Http\Resources\SantriSummaryResource;
 use App\Http\Resources\WaliResource;
 use App\Models\Santri;
+use App\Services\AuditService;
 use App\Services\Dashboard\RingkasanSantriService;
+use App\Services\Laporan\LaporanFilterValidator;
+use App\Services\Laporan\LaporanMetadataHelper;
+use App\Services\Laporan\LaporanRegistry;
+use App\Services\Laporan\LaporanRenderer;
 use App\Services\SantriAccessService;
 use App\Services\SantriService;
 use App\Services\WaliService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class WaliController extends Controller
 {
@@ -26,6 +33,11 @@ class WaliController extends Controller
         private SantriService $santriService,
         private SantriAccessService $santriAccessService,
         private RingkasanSantriService $ringkasanSantriService,
+        private LaporanRegistry $laporanRegistry,
+        private LaporanFilterValidator $laporanFilterValidator,
+        private LaporanRenderer $laporanRenderer,
+        private LaporanMetadataHelper $laporanMetadataHelper,
+        private AuditService $auditService,
     ) {}
 
     public function index(MasterIndexRequest $request): JsonResponse
@@ -113,6 +125,46 @@ class WaliController extends Controller
         return new SantriSummaryResource(
             $this->ringkasanSantriService->bangunUntukWali($santri, $request->user()),
         );
+    }
+
+    public function ringkasanExport(Request $request, int $santri): Response
+    {
+        $this->ownedSantri($request, $santri);
+        $validated = $this->laporanFilterValidator->validateWaliRingkasan($request->query());
+
+        if ($validated['format'] !== 'pdf') {
+            throw LaporanException::formatTidakDidukung('LP-08', $validated['format']);
+        }
+
+        $laporan = $this->laporanRegistry->get('LP-08');
+        $filter = [
+            'santri_id' => $santri,
+            'dari' => $validated['dari'],
+            'sampai' => $validated['sampai'],
+        ];
+
+        $result = $this->laporanRenderer->toPdf($laporan, $filter, $request->user(), true);
+
+        $this->auditService->log(
+            (int) $request->user()->id,
+            'export',
+            'laporan',
+            $laporan->kode(),
+            null,
+            [
+                'kode' => $laporan->kode(),
+                'format' => 'pdf',
+                'filter' => $this->laporanMetadataHelper->activeFilter($filter),
+                'jumlah_baris' => $result['jumlah_baris'],
+            ],
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return response($result['content'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$result['filename'].'"',
+        ]);
     }
 
     private function ownedSantri(Request $request, int $santriId): Santri

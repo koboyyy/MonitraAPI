@@ -2,6 +2,7 @@
 
 use App\Exceptions\AuthenticationFailedException;
 use App\Exceptions\ConflictException;
+use App\Exceptions\LaporanException;
 use App\Http\Middleware\ApiCors;
 use App\Http\Middleware\ApiSecurityHeaders;
 use App\Http\Middleware\EnsurePasswordChanged;
@@ -55,6 +56,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             $status = match (true) {
+                $exception instanceof LaporanException => $exception->status,
                 $exception instanceof ValidationException => 422,
                 $exception instanceof AuthenticationFailedException,
                 $exception instanceof AuthenticationException => 401,
@@ -66,18 +68,20 @@ return Application::configure(basePath: dirname(__DIR__))
                 default => 500,
             };
 
-            $code = match ($status) {
-                400 => 'BAD_REQUEST',
-                401 => 'UNAUTHENTICATED',
-                403 => 'FORBIDDEN',
-                404 => 'NOT_FOUND',
-                409 => 'CONFLICT',
-                422 => 'VALIDATION_ERROR',
-                429 => 'RATE_LIMITED',
+            $code = match (true) {
+                $exception instanceof LaporanException => $exception->errorCode,
+                $status === 400 => 'BAD_REQUEST',
+                $status === 401 => 'UNAUTHENTICATED',
+                $status === 403 => 'FORBIDDEN',
+                $status === 404 => 'NOT_FOUND',
+                $status === 409 => 'CONFLICT',
+                $status === 422 => 'VALIDATION_ERROR',
+                $status === 429 => 'RATE_LIMITED',
                 default => 'INTERNAL_ERROR',
             };
 
             $message = match (true) {
+                $exception instanceof LaporanException,
                 $exception instanceof AuthenticationFailedException,
                 $exception instanceof ConflictException,
                 $exception instanceof AuthorizationException => $exception->getMessage(),

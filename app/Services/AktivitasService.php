@@ -13,6 +13,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -233,6 +234,202 @@ class AktivitasService
                 $userAgent,
             );
         });
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return array{
+     *     baris: list<array<string, mixed>>,
+     *     total: array<string, int|float|null>,
+     * }
+     */
+    public function rekapLaporan(array $filters, User $user): array
+    {
+        if (isset($filters['santri_id'])
+            && ! $this->santriAccessService->santriScope($user)->whereKey((int) $filters['santri_id'])->exists()) {
+            throw (new ModelNotFoundException)->setModel(Santri::class, [(int) $filters['santri_id']]);
+        }
+
+        $dari = isset($filters['dari'])
+            ? Carbon::parse((string) $filters['dari'])->toDateString()
+            : null;
+        $sampai = isset($filters['sampai'])
+            ? Carbon::parse((string) $filters['sampai'])->toDateString()
+            : null;
+
+        $query = Aktivitas::query()
+            ->join('jenis_kegiatan', 'jenis_kegiatan.id', '=', 'aktivitas.jenis_kegiatan_id')
+            ->whereIn('aktivitas.santri_id', $this->santriAccessService->santriScope($user)->select('santris.id'))
+            ->when(isset($filters['santri_id']), fn (Builder $builder) => $builder->where('aktivitas.santri_id', (int) $filters['santri_id']))
+            ->when(isset($filters['kelas_id']), fn (Builder $builder) => $builder->whereIn(
+                'aktivitas.santri_id',
+                Santri::query()->where('kelas_id', (int) $filters['kelas_id'])->select('id'),
+            ))
+            ->when(isset($filters['kategori']), function (Builder $builder) use ($filters): void {
+                $kategori = $filters['kategori'] instanceof KategoriKegiatan
+                    ? $filters['kategori']->value
+                    : (string) $filters['kategori'];
+                $builder->where('jenis_kegiatan.kategori', $kategori);
+            })
+            ->when($dari !== null, fn (Builder $builder) => $builder->whereDate('aktivitas.tanggal', '>=', $dari))
+            ->when($sampai !== null, fn (Builder $builder) => $builder->whereDate('aktivitas.tanggal', '<=', $sampai))
+            ->select([
+                'aktivitas.id',
+                'aktivitas.santri_id',
+                'aktivitas.detail',
+                'jenis_kegiatan.kategori',
+            ]);
+
+        [$perSantri, $totals] = $this->aggregateAktivitasQuery($query);
+
+        if ($perSantri === []) {
+            return [
+                'baris' => [],
+                'total' => $this->finalizeAktivitasAggregate($totals),
+            ];
+        }
+
+        $santris = Santri::query()
+            ->with('kelas:id,nama')
+            ->whereIn('id', array_keys($perSantri))
+            ->orderBy('nama')
+            ->orderBy('id')
+            ->get(['id', 'nis', 'nama', 'kelas_id']);
+
+        $baris = [];
+        foreach ($santris as $santri) {
+            $agg = $this->finalizeAktivitasAggregate($perSantri[(int) $santri->id]);
+            $baris[] = [
+                'santri_id' => (int) $santri->id,
+                'nis' => $santri->nis,
+                'nama' => $santri->nama,
+                'kelas' => $santri->kelas?->nama ?? '-',
+                ...$agg,
+            ];
+        }
+
+        return [
+            'baris' => $baris,
+            'total' => $this->finalizeAktivitasAggregate($totals),
+        ];
+    }
+
+    /**
+     * @return array<string, int|float|null>
+     */
+    public function ringkasanSantriPeriode(int $santriId, Carbon $dari, Carbon $sampai): array
+    {
+        $query = Aktivitas::query()
+            ->join('jenis_kegiatan', 'jenis_kegiatan.id', '=', 'aktivitas.jenis_kegiatan_id')
+            ->where('aktivitas.santri_id', $santriId)
+            ->whereDate('aktivitas.tanggal', '>=', $dari->toDateString())
+            ->whereDate('aktivitas.tanggal', '<=', $sampai->toDateString())
+            ->select([
+                'aktivitas.id',
+                'aktivitas.santri_id',
+                'aktivitas.detail',
+                'jenis_kegiatan.kategori',
+            ]);
+
+        [, $totals] = $this->aggregateAktivitasQuery($query);
+
+        return $this->finalizeAktivitasAggregate($totals);
+    }
+
+    /**
+     * @param  Builder<Aktivitas>  $query
+     * @return array{0: array<int, array<string, int>>, 1: array<string, int>}
+     */
+    private function aggregateAktivitasQuery(Builder $query): array
+    {
+        $perSantri = [];
+        $totals = $this->emptyAktivitasAggregate();
+
+        $query->orderBy('aktivitas.id')->chunkById(500, function (Collection $rows) use (&$perSantri, &$totals): void {
+            foreach ($rows as $row) {
+                $santriId = (int) $row->santri_id;
+
+                if (! isset($perSantri[$santriId])) {
+                    $perSantri[$santriId] = $this->emptyAktivitasAggregate();
+                }
+
+                $kategori = (string) $row->getRawOriginal('kategori');
+
+                if (array_key_exists($kategori, $perSantri[$santriId])) {
+                    $perSantri[$santriId][$kategori]++;
+                    $totals[$kategori]++;
+                }
+
+                $perSantri[$santriId]['total_aktivitas']++;
+                $totals['total_aktivitas']++;
+
+                if ($kategori === KategoriKegiatan::Tahfidz->value) {
+                    $perSantri[$santriId]['jumlah_setoran_tahfidz']++;
+                    $totals['jumlah_setoran_tahfidz']++;
+
+                    $detail = is_array($row->detail) ? $row->detail : null;
+                    if ($detail !== null && isset($detail['ayat_awal'], $detail['ayat_akhir'])) {
+                        $ayat = max(0, (int) $detail['ayat_akhir'] - (int) $detail['ayat_awal'] + 1);
+                        $perSantri[$santriId]['total_ayat'] += $ayat;
+                        $totals['total_ayat'] += $ayat;
+                    }
+
+                    if ($detail !== null && array_key_exists('nilai', $detail) && $detail['nilai'] !== null) {
+                        $nilai = (int) $detail['nilai'];
+                        $perSantri[$santriId]['_sum_nilai'] += $nilai;
+                        $perSantri[$santriId]['_count_nilai']++;
+                        $totals['_sum_nilai'] += $nilai;
+                        $totals['_count_nilai']++;
+                    }
+                }
+            }
+        }, 'aktivitas.id', 'id');
+
+        return [$perSantri, $totals];
+    }
+
+    /**
+     * @return array<string, int>
+     */
+    private function emptyAktivitasAggregate(): array
+    {
+        return [
+            KategoriKegiatan::Ibadah->value => 0,
+            KategoriKegiatan::Belajar->value => 0,
+            KategoriKegiatan::Tahfidz->value => 0,
+            KategoriKegiatan::Piket->value => 0,
+            KategoriKegiatan::Ekskul->value => 0,
+            KategoriKegiatan::Lainnya->value => 0,
+            'total_aktivitas' => 0,
+            'jumlah_setoran_tahfidz' => 0,
+            'total_ayat' => 0,
+            '_sum_nilai' => 0,
+            '_count_nilai' => 0,
+        ];
+    }
+
+    /**
+     * @param  array<string, int>  $agg
+     * @return array<string, int|float|null>
+     */
+    private function finalizeAktivitasAggregate(array $agg): array
+    {
+        $rata = $agg['_count_nilai'] > 0
+            ? round($agg['_sum_nilai'] / $agg['_count_nilai'], 1)
+            : null;
+
+        return [
+            KategoriKegiatan::Ibadah->value => $agg[KategoriKegiatan::Ibadah->value],
+            KategoriKegiatan::Belajar->value => $agg[KategoriKegiatan::Belajar->value],
+            KategoriKegiatan::Tahfidz->value => $agg[KategoriKegiatan::Tahfidz->value],
+            KategoriKegiatan::Piket->value => $agg[KategoriKegiatan::Piket->value],
+            KategoriKegiatan::Ekskul->value => $agg[KategoriKegiatan::Ekskul->value],
+            KategoriKegiatan::Lainnya->value => $agg[KategoriKegiatan::Lainnya->value],
+            'total_aktivitas' => $agg['total_aktivitas'],
+            'jumlah_setoran_tahfidz' => $agg['jumlah_setoran_tahfidz'],
+            'total_ayat' => $agg['total_ayat'],
+            'rata_nilai_tahfidz' => $rata,
+        ];
     }
 
     /**

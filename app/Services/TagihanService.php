@@ -18,6 +18,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\LazyCollection;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -427,9 +428,10 @@ class TagihanService
     }
 
     /**
+     * @param  array<string, mixed>  $filters
      * @return array{total_tunggakan: int, jumlah_santri_menunggak: int}
      */
-    public function ringkasanTunggakan(?Carbon $hariIni = null): array
+    public function ringkasanTunggakan(?Carbon $hariIni = null, array $filters = []): array
     {
         $today = ($hariIni ?? Carbon::today('Asia/Jakarta'))->toDateString();
         $paidSubquery = Pembayaran::query()
@@ -444,6 +446,9 @@ class TagihanService
             ->where('santris.status', StatusSantri::Aktif->value)
             ->whereIn('tagihan.status', [StatusTagihan::Belum->value, StatusTagihan::Sebagian->value])
             ->where('tagihan.jatuh_tempo', '<', $today)
+            ->when(isset($filters['kelas_id']), fn (Builder $query) => $query->where('santris.kelas_id', (int) $filters['kelas_id']))
+            ->when(isset($filters['periode']), fn (Builder $query) => $query->where('tagihan.periode', $filters['periode']))
+            ->when(isset($filters['jenis_tagihan_id']), fn (Builder $query) => $query->where('tagihan.jenis_tagihan_id', (int) $filters['jenis_tagihan_id']))
             ->selectRaw(
                 'COUNT(DISTINCT tagihan.santri_id) as jumlah_santri_menunggak, '.
                 'COALESCE(SUM(CASE WHEN tagihan.nominal > COALESCE(paid.total_bayar, 0) THEN tagihan.nominal - COALESCE(paid.total_bayar, 0) ELSE 0 END), 0) as total_tunggakan',
@@ -454,6 +459,51 @@ class TagihanService
             'total_tunggakan' => (int) ($row->total_tunggakan ?? 0),
             'jumlah_santri_menunggak' => (int) ($row->jumlah_santri_menunggak ?? 0),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @return LazyCollection<int, array<string, mixed>>
+     */
+    public function daftarTunggakanLaporan(array $filters, Carbon $perTanggal): LazyCollection
+    {
+        $perDate = $perTanggal->copy()->startOfDay();
+
+        return $this->tunggakanQuery($filters, $perTanggal, true)
+            ->with(['santri:id,nis,nama,kelas_id', 'santri.kelas:id,nama', 'jenisTagihan:id,nama'])
+            ->withSum(['pembayarans as pembayaran_non_void_sum' => fn (Builder $builder) => $builder->where('is_void', false)], 'jumlah')
+            ->orderBy('jatuh_tempo')
+            ->orderBy('id')
+            ->lazy(500)
+            ->map(function (Tagihan $tagihan) use ($perDate): array {
+                $terbayar = (int) ($tagihan->pembayaran_non_void_sum ?? 0);
+                $sisa = self::sisaTagihan((int) $tagihan->nominal, $terbayar);
+                $jatuhTempo = $tagihan->jatuh_tempo?->copy()->startOfDay();
+                $hariTerlambat = $jatuhTempo !== null && $perDate->greaterThan($jatuhTempo)
+                    ? (int) $jatuhTempo->diffInDays($perDate)
+                    : 0;
+
+                return [
+                    'nis' => $tagihan->santri?->nis ?? '-',
+                    'nama' => $tagihan->santri?->nama ?? '-',
+                    'kelas' => $tagihan->santri?->kelas?->nama ?? '-',
+                    'jenis' => $tagihan->jenisTagihan?->nama ?? '-',
+                    'periode' => $tagihan->periode ?? '-',
+                    'jatuh_tempo' => $tagihan->jatuh_tempo?->toDateString(),
+                    'nominal' => (int) $tagihan->nominal,
+                    'sudah_dibayar' => $terbayar,
+                    'sisa' => $sisa,
+                    'hari_terlambat' => $hariTerlambat,
+                ];
+            });
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     */
+    public function jumlahTunggakanLaporan(array $filters, Carbon $perTanggal): int
+    {
+        return $this->tunggakanQuery($filters, $perTanggal, true)->count();
     }
 
     /**
@@ -558,14 +608,18 @@ class TagihanService
      * @param  array<string, mixed>  $filters
      * @return Builder<Tagihan>
      */
-    private function tunggakanQuery(array $filters): Builder
+    private function tunggakanQuery(array $filters, ?Carbon $perTanggal = null, bool $aktifOnly = false): Builder
     {
-        return $this->applyFilters(
-            Tagihan::query()
-                ->whereIn('status', [StatusTagihan::Belum->value, StatusTagihan::Sebagian->value])
-                ->where('jatuh_tempo', '<', Carbon::today()->toDateString()),
-            $filters,
-        );
+        $cutoff = ($perTanggal ?? Carbon::today())->toDateString();
+        $query = Tagihan::query()
+            ->whereIn('status', [StatusTagihan::Belum->value, StatusTagihan::Sebagian->value])
+            ->where('jatuh_tempo', '<', $cutoff);
+
+        if ($aktifOnly) {
+            $query->whereHas('santri', fn (Builder $builder) => $builder->where('status', StatusSantri::Aktif->value));
+        }
+
+        return $this->applyFilters($query, $filters);
     }
 
     /**
