@@ -39,6 +39,22 @@ class UangSakuService
             );
     }
 
+    public function totalSaldoSantriAktif(): int
+    {
+        $row = UangSakuTransaksi::query()
+            ->join('santris', 'santris.id', '=', 'uang_saku_transaksi.santri_id')
+            ->where('santris.status', StatusSantri::Aktif->value)
+            ->where('uang_saku_transaksi.is_void', false)
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN uang_saku_transaksi.tipe = ? THEN uang_saku_transaksi.jumlah ELSE 0 END), 0) as total_setor, '.
+                'COALESCE(SUM(CASE WHEN uang_saku_transaksi.tipe = ? THEN uang_saku_transaksi.jumlah ELSE 0 END), 0) as total_tarik',
+                [TipeUangSaku::Setor->value, TipeUangSaku::Tarik->value],
+            )
+            ->first();
+
+        return (int) ($row->total_setor ?? 0) - (int) ($row->total_tarik ?? 0);
+    }
+
     public function catat(
         int $santriId,
         TipeUangSaku $tipe,

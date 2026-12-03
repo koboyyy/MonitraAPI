@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Enums\MetodePembayaran;
+use App\Enums\StatusSantri;
+use App\Enums\StatusTagihan;
 use App\Enums\TipeNotifikasi;
 use App\Exceptions\ConflictException;
 use App\Models\Pembayaran;
@@ -22,6 +24,69 @@ class PembayaranService
         private TagihanService $tagihanService,
         private NotifyService $notifyService,
     ) {}
+
+    public function totalPenerimaanPeriode(Carbon $dari, Carbon $sampai): int
+    {
+        return (int) Pembayaran::query()
+            ->join('tagihan', 'tagihan.id', '=', 'pembayaran.tagihan_id')
+            ->join('santris', 'santris.id', '=', 'tagihan.santri_id')
+            ->where('pembayaran.is_void', false)
+            ->where('tagihan.status', '!=', StatusTagihan::Dibatalkan->value)
+            ->where('santris.status', StatusSantri::Aktif->value)
+            ->whereBetween('pembayaran.tgl_bayar', [
+                $dari->toDateString(),
+                $sampai->copy()->endOfDay()->format('Y-m-d H:i:s'),
+            ])
+            ->sum('pembayaran.jumlah');
+    }
+
+    /**
+     * @return list<array{bulan: string, total: int}>
+     */
+    public function penerimaanPerBulan(Carbon $sampaiBulan, int $jumlahBulan = 6): array
+    {
+        $endMonth = $sampaiBulan->copy()->timezone('Asia/Jakarta')->endOfMonth();
+        $startMonth = $sampaiBulan->copy()->timezone('Asia/Jakarta')->startOfMonth()->subMonths(max(0, $jumlahBulan - 1));
+
+        $rows = Pembayaran::query()
+            ->join('tagihan', 'tagihan.id', '=', 'pembayaran.tagihan_id')
+            ->join('santris', 'santris.id', '=', 'tagihan.santri_id')
+            ->where('pembayaran.is_void', false)
+            ->where('tagihan.status', '!=', StatusTagihan::Dibatalkan->value)
+            ->where('santris.status', StatusSantri::Aktif->value)
+            ->whereBetween('pembayaran.tgl_bayar', [
+                $startMonth->toDateString(),
+                $endMonth->format('Y-m-d H:i:s'),
+            ])
+            ->groupBy('pembayaran.tgl_bayar')
+            ->select('pembayaran.tgl_bayar')
+            ->selectRaw('COALESCE(SUM(pembayaran.jumlah), 0) as total')
+            ->get();
+
+        $buckets = [];
+        $cursor = $startMonth->copy();
+        for ($i = 0; $i < $jumlahBulan; $i++) {
+            $buckets[$cursor->format('Y-m')] = 0;
+            $cursor->addMonth();
+        }
+
+        foreach ($rows as $row) {
+            $monthKey = substr((string) $row->getRawOriginal('tgl_bayar'), 0, 7);
+            if (array_key_exists($monthKey, $buckets)) {
+                $buckets[$monthKey] += (int) $row->total;
+            }
+        }
+
+        $series = [];
+        foreach ($buckets as $bulan => $total) {
+            $series[] = [
+                'bulan' => $bulan,
+                'total' => $total,
+            ];
+        }
+
+        return $series;
+    }
 
     /**
      * @param  array{tgl_bayar: string, jumlah: int, metode: string}  $attributes

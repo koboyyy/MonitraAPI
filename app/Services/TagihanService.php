@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Enums\StatusSantri;
 use App\Enums\StatusTagihan;
 use App\Enums\TipeNotifikasi;
 use App\Exceptions\ConflictException;
 use App\Models\JenisTagihan;
+use App\Models\Pembayaran;
 use App\Models\Santri;
 use App\Models\Tagihan;
 use App\Models\User;
@@ -425,7 +427,70 @@ class TagihanService
     }
 
     /**
-     * @return array{jumlah_tagihan: int, total_tagihan: int, total_terbayar: int, sisa_tagihan: int, total_tunggakan: int}
+     * @return array{total_tunggakan: int, jumlah_santri_menunggak: int}
+     */
+    public function ringkasanTunggakan(?Carbon $hariIni = null): array
+    {
+        $today = ($hariIni ?? Carbon::today('Asia/Jakarta'))->toDateString();
+        $paidSubquery = Pembayaran::query()
+            ->where('is_void', false)
+            ->select('tagihan_id')
+            ->selectRaw('SUM(jumlah) as total_bayar')
+            ->groupBy('tagihan_id');
+
+        $row = Tagihan::query()
+            ->join('santris', 'santris.id', '=', 'tagihan.santri_id')
+            ->leftJoinSub($paidSubquery, 'paid', 'paid.tagihan_id', '=', 'tagihan.id')
+            ->where('santris.status', StatusSantri::Aktif->value)
+            ->whereIn('tagihan.status', [StatusTagihan::Belum->value, StatusTagihan::Sebagian->value])
+            ->where('tagihan.jatuh_tempo', '<', $today)
+            ->selectRaw(
+                'COUNT(DISTINCT tagihan.santri_id) as jumlah_santri_menunggak, '.
+                'COALESCE(SUM(CASE WHEN tagihan.nominal > COALESCE(paid.total_bayar, 0) THEN tagihan.nominal - COALESCE(paid.total_bayar, 0) ELSE 0 END), 0) as total_tunggakan',
+            )
+            ->first();
+
+        return [
+            'total_tunggakan' => (int) ($row->total_tunggakan ?? 0),
+            'jumlah_santri_menunggak' => (int) ($row->jumlah_santri_menunggak ?? 0),
+        ];
+    }
+
+    /**
+     * @return array{jumlah: int, total_sisa: int}
+     */
+    public function ringkasanJatuhTempo(Carbon $hariIni, int $hariKedepan): array
+    {
+        $batas = $hariIni->copy()->addDays($hariKedepan);
+        $paidSubquery = Pembayaran::query()
+            ->where('is_void', false)
+            ->select('tagihan_id')
+            ->selectRaw('SUM(jumlah) as total_bayar')
+            ->groupBy('tagihan_id');
+
+        $row = Tagihan::query()
+            ->join('santris', 'santris.id', '=', 'tagihan.santri_id')
+            ->leftJoinSub($paidSubquery, 'paid', 'paid.tagihan_id', '=', 'tagihan.id')
+            ->where('santris.status', StatusSantri::Aktif->value)
+            ->whereIn('tagihan.status', [StatusTagihan::Belum->value, StatusTagihan::Sebagian->value])
+            ->whereBetween('tagihan.jatuh_tempo', [
+                $hariIni->toDateString(),
+                $batas->endOfDay()->format('Y-m-d H:i:s'),
+            ])
+            ->selectRaw(
+                'COUNT(*) as jumlah, '.
+                'COALESCE(SUM(CASE WHEN tagihan.nominal > COALESCE(paid.total_bayar, 0) THEN tagihan.nominal - COALESCE(paid.total_bayar, 0) ELSE 0 END), 0) as total_sisa',
+            )
+            ->first();
+
+        return [
+            'jumlah' => (int) ($row->jumlah ?? 0),
+            'total_sisa' => (int) ($row->total_sisa ?? 0),
+        ];
+    }
+
+    /**
+     * @return array{jumlah_tagihan: int, total_tagihan: int, total_terbayar: int, sisa_tagihan: int, total_tunggakan: int, jumlah_tunggakan: int}
      */
     public function ringkasanKeuangan(int $santriId): array
     {
@@ -443,7 +508,8 @@ class TagihanService
         $totalTerbayar = 0;
         $sisaTagihan = 0;
         $totalTunggakan = 0;
-        $hariIni = Carbon::today();
+        $jumlahTunggakan = 0;
+        $hariIni = Carbon::today('Asia/Jakarta');
 
         foreach ($tagihans as $tagihan) {
             $terbayar = (int) $tagihan->pembayaran_non_void_sum;
@@ -453,6 +519,7 @@ class TagihanService
 
             if ($tagihan->jatuh_tempo->lt($hariIni) && $tagihan->status !== StatusTagihan::Lunas) {
                 $totalTunggakan += $sisa;
+                $jumlahTunggakan++;
             }
         }
 
@@ -462,6 +529,7 @@ class TagihanService
             'total_terbayar' => $totalTerbayar,
             'sisa_tagihan' => $sisaTagihan,
             'total_tunggakan' => $totalTunggakan,
+            'jumlah_tunggakan' => $jumlahTunggakan,
         ];
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\KategoriPelanggaran;
 use App\Enums\StatusSantri;
 use App\Enums\TipeNotifikasi;
 use App\Exceptions\ConflictException;
@@ -12,6 +13,7 @@ use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -25,6 +27,68 @@ class PelanggaranService
         private SantriAccessService $santriAccessService,
         private NotifyService $notifyService,
     ) {}
+
+    /**
+     * @return list<array{label: string, nilai: int}>
+     */
+    public function rekapKategoriPeriode(Carbon $dari, Carbon $sampai, ?User $user = null): array
+    {
+        $query = Pelanggaran::query()
+            ->join('santris', 'santris.id', '=', 'pelanggaran.santri_id')
+            ->join('jenis_pelanggaran', 'jenis_pelanggaran.id', '=', 'pelanggaran.jenis_pelanggaran_id')
+            ->where('santris.status', StatusSantri::Aktif->value)
+            ->whereBetween('pelanggaran.tanggal', [
+                $dari->toDateString(),
+                $sampai->copy()->endOfDay()->format('Y-m-d H:i:s'),
+            ]);
+
+        if ($user !== null) {
+            $query->whereIn(
+                'pelanggaran.santri_id',
+                $this->santriAccessService->santriScope($user)->select('santris.id'),
+            );
+        }
+
+        $counts = $query->groupBy('jenis_pelanggaran.kategori')
+            ->select('jenis_pelanggaran.kategori')
+            ->selectRaw('COUNT(*) as total')
+            ->pluck('total', 'jenis_pelanggaran.kategori');
+
+        $series = [];
+        foreach (KategoriPelanggaran::cases() as $kategori) {
+            $series[] = [
+                'label' => $kategori->value,
+                'nilai' => (int) ($counts->get($kategori->value) ?? 0),
+            ];
+        }
+
+        return $series;
+    }
+
+    /**
+     * @return Collection<int, Pelanggaran>
+     */
+    public function terbaru(int $limit, ?User $user = null): Collection
+    {
+        $query = Pelanggaran::query()
+            ->whereHas('santri', fn (Builder $q) => $q->where('status', StatusSantri::Aktif->value))
+            ->with([
+                'santri:id,nis,nama',
+                'jenisPelanggaran:id,nama,kategori,poin',
+            ]);
+
+        if ($user !== null) {
+            $query->whereIn(
+                'santri_id',
+                $this->santriAccessService->santriScope($user)->select('santris.id'),
+            );
+        }
+
+        return $query->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get(['id', 'santri_id', 'jenis_pelanggaran_id', 'tanggal', 'poin']);
+    }
 
     /**
      * @param  array<string, mixed>  $filters

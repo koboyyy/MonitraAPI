@@ -1,0 +1,216 @@
+@host = http://localhost
+@pimpinanToken = {{pimpinan_access_token}}
+@kepalaToken = {{kepala_pengasuhan_access_token}}
+@bendaharaToken = {{bendahara_access_token}}
+@ustadzToken = {{ustadz_access_token}}
+@waliToken = {{wali_access_token}}
+@santriId = 1
+
+### Dashboard — Pimpinan / Admin
+GET {{host}}/api/v1/dashboard
+Authorization: Bearer {{pimpinanToken}}
+Accept: application/json
+
+# 200
+# {
+#   "data": {
+#     "role": "pimpinan",
+#     "periode": {
+#       "hari_ini": "2026-12-10",
+#       "bulan_ini_dari": "2026-12-01",
+#       "bulan_ini_sampai": "2026-12-31"
+#     },
+#     "kartu": {
+#       "santri_aktif": 120,
+#       "persen_hadir_hari_ini": 94.5,
+#       "pelanggaran_bulan_ini": 8,
+#       "izin_aktif": 4,
+#       "izin_terlambat_kembali": 1,
+#       "total_tunggakan": 15000000,
+#       "jumlah_santri_menunggak": 18,
+#       "penerimaan_bulan_ini": 42500000,
+#       "perlu_pembinaan": 3
+#     },
+#     "grafik": {
+#       "tren_kehadiran_30_hari": [
+#         {"tanggal": "2026-11-11", "persen_hadir": null},
+#         {"tanggal": "2026-12-10", "persen_hadir": 94.5}
+#       ],
+#       "penerimaan_6_bulan": [
+#         {"bulan": "2026-07", "total": 35000000},
+#         {"bulan": "2026-12", "total": 42500000}
+#       ],
+#       "pelanggaran_per_kategori": [
+#         {"label": "ringan", "nilai": 5},
+#         {"label": "sedang", "nilai": 2},
+#         {"label": "berat", "nilai": 1}
+#       ]
+#     },
+#     "diperbarui_pada": "2026-12-10T10:00:00+07:00"
+#   }
+# }
+# Error 403 — role tanpa dashboard (mis. wali)
+# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Dashboard — Kepala Pengasuhan
+GET {{host}}/api/v1/dashboard
+Authorization: Bearer {{kepalaToken}}
+Accept: application/json
+
+# 200
+# {
+#   "data": {
+#     "role": "kepala_pengasuhan",
+#     "periode": {
+#       "hari_ini": "2026-12-10",
+#       "bulan_ini_dari": "2026-12-01",
+#       "bulan_ini_sampai": "2026-12-31"
+#     },
+#     "kartu": {
+#       "izin_menunggu_persetujuan": 2,
+#       "izin_aktif": 4,
+#       "izin_terlambat_kembali": 1,
+#       "perlu_pembinaan": 3,
+#       "pelanggaran_terbaru": [
+#         {
+#           "id": 12,
+#           "santri": {"id": 1, "nis": "20260001", "nama": "Ahmad"},
+#           "jenis": {"id": 2, "nama": "Terlambat Jamaah", "kategori": "ringan", "poin": 5},
+#           "tanggal": "2026-12-10"
+#         }
+#       ],
+#       "perlu_pembinaan_teratas": [
+#         {
+#           "santri": {"id": 1, "nis": "20260001", "nama": "Ahmad", "kelas": "Kelas 1A"},
+#           "total_poin": 45,
+#           "tindakan_disarankan": "Pemanggilan Wali"
+#         }
+#       ]
+#     },
+#     "grafik": {
+#       "tren_kehadiran_30_hari": [
+#         {"tanggal": "2026-12-10", "persen_hadir": 94.5}
+#       ],
+#       "pelanggaran_per_kategori": [
+#         {"label": "ringan", "nilai": 5},
+#         {"label": "sedang", "nilai": 2},
+#         {"label": "berat", "nilai": 1}
+#       ]
+#     },
+#     "diperbarui_pada": "2026-12-10T10:00:00+07:00"
+#   }
+# }
+
+### Dashboard — Bendahara
+GET {{host}}/api/v1/dashboard
+Authorization: Bearer {{bendaharaToken}}
+Accept: application/json
+
+# 200
+# {
+#   "data": {
+#     "role": "bendahara",
+#     "periode": {
+#       "hari_ini": "2026-12-10",
+#       "bulan_ini_dari": "2026-12-01",
+#       "bulan_ini_sampai": "2026-12-31"
+#     },
+#     "kartu": {
+#       "tagihan_jatuh_tempo_7_hari": {"jumlah": 12, "total_sisa": 6000000},
+#       "total_tunggakan": 15000000,
+#       "jumlah_santri_menunggak": 18,
+#       "penerimaan_hari_ini": 1500000,
+#       "penerimaan_bulan_ini": 42500000,
+#       "total_saldo_uang_saku": 28750000
+#     },
+#     "grafik": {
+#       "penerimaan_6_bulan": [
+#         {"bulan": "2026-07", "total": 35000000},
+#         {"bulan": "2026-12", "total": 42500000}
+#       ]
+#     },
+#     "diperbarui_pada": "2026-12-10T10:00:00+07:00"
+#   }
+# }
+
+### Dashboard — Ustadz (terbatas santri binaan)
+GET {{host}}/api/v1/dashboard
+Authorization: Bearer {{ustadzToken}}
+Accept: application/json
+
+# 200
+# {
+#   "data": {
+#     "role": "ustadz",
+#     "periode": {
+#       "hari_ini": "2026-12-10",
+#       "bulan_ini_dari": "2026-12-01",
+#       "bulan_ini_sampai": "2026-12-31"
+#     },
+#     "kartu": {
+#       "kegiatan_hari_ini": [
+#         {"id": 1, "nama": "Tahfidz Pagi", "kategori": "tahfidz", "jam_mulai": "05:00", "jam_selesai": "06:00", "wajib": true}
+#       ],
+#       "kehadiran_belum_diisi": [
+#         {"jenis_kegiatan_id": 1, "nama": "Tahfidz Pagi", "total_santri": 20, "sudah_diisi": 15, "belum_diisi": 5}
+#       ],
+#       "santri_alpa_berulang": [
+#         {"id": 5, "nama": "Fulan", "jumlah_alpa": 4}
+#       ]
+#     },
+#     "grafik": {
+#       "tren_kehadiran_30_hari": [
+#         {"tanggal": "2026-12-10", "persen_hadir": 90.0}
+#       ],
+#       "pelanggaran_per_kategori": [
+#         {"label": "ringan", "nilai": 1},
+#         {"label": "sedang", "nilai": 0},
+#         {"label": "berat", "nilai": 0}
+#       ]
+#     },
+#     "diperbarui_pada": "2026-12-10T10:00:00+07:00"
+#   }
+# }
+
+### Ringkasan Santri — Pengurus
+GET {{host}}/api/v1/santri/{{santriId}}/ringkasan
+Authorization: Bearer {{pimpinanToken}}
+Accept: application/json
+
+# 200
+# {
+#   "data": {
+#     "profil": {"id": 1, "nis": "20260001", "nama": "Ahmad", "status": "aktif", "kelas": {"id": 1, "nama": "Kelas 1A", "tingkat": "1"}, "asrama": {"id": 1, "nama": "Asrama A"}},
+#     "ringkasan": {
+#       "kehadiran": {"hadir": 24, "terlambat": 2, "izin": 1, "sakit": 0, "alpa": 1, "total_sesi_dicatat": 28, "total_menit_terlambat": 15, "persen_hadir": 92.9, "persentase": 92.9, "persen_hadir_30_hari": 92.9},
+#       "pelanggaran": {"jumlah": 1, "jumlah_pelanggaran": 1, "total_poin": 10, "perlu_pembinaan": false},
+#       "perizinan": {"berjalan": 0, "izin_aktif": 0, "terlambat_kembali": 0, "terbaru": {"status": "kembali"}},
+#       "keuangan": {"jumlah_tagihan": 1, "total_tagihan": 500000, "total_terbayar": 200000, "sisa_tagihan": 300000, "total_tunggakan": 300000, "jumlah_tunggakan": 1, "saldo_uang_saku": 125000, "tagihan_belum_lunas": {"jumlah": 1, "total_sisa": 300000}, "tunggakan": {"jumlah": 1, "total_sisa": 300000}}
+#     }
+#   }
+# }
+# Error 404 — santri tidak ditemukan atau di luar santriScope ustadz
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Ringkasan Anak — Wali (memuat 3 notifikasi_terbaru, tanpa catatan pembinaan/nama petugas)
+GET {{host}}/api/v1/wali/santri/{{santriId}}/ringkasan
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200
+# {
+#   "data": {
+#     "profil": {"id": 1, "nis": "20260001", "nama": "Ahmad", "status": "aktif", "kelas": {"id": 1, "nama": "Kelas 1A", "tingkat": "1"}, "asrama": {"id": 1, "nama": "Asrama A"}},
+#     "ringkasan": {
+#       "kehadiran": {"hadir": 24, "terlambat": 2, "izin": 1, "sakit": 0, "alpa": 1, "total_sesi_dicatat": 28, "total_menit_terlambat": 15, "persen_hadir": 92.9, "persentase": 92.9, "persen_hadir_30_hari": 92.9},
+#       "pelanggaran": {"jumlah": 1, "jumlah_pelanggaran": 1, "total_poin": 10, "perlu_pembinaan": false},
+#       "perizinan": {"berjalan": 0, "izin_aktif": 0, "terlambat_kembali": 0, "terbaru": {"status": "kembali"}},
+#       "keuangan": {"jumlah_tagihan": 1, "total_tagihan": 500000, "total_terbayar": 200000, "sisa_tagihan": 300000, "total_tunggakan": 300000, "jumlah_tunggakan": 1, "saldo_uang_saku": 125000, "tagihan_belum_lunas": {"jumlah": 1, "total_sisa": 300000}, "tunggakan": {"jumlah": 1, "total_sisa": 300000}},
+#       "notifikasi_terbaru": [
+#         {"id": 10, "tipe": "pembayaran_diterima", "judul": "Pembayaran diterima", "isi": "Pembayaran Rp 200.000 untuk Ahmad telah dicatat.", "ref_type": "pembayaran", "ref_id": 5, "is_read": false, "read_at": null, "push_status": "sent", "created_at": "2026-12-10T09:15:00+07:00"}
+#       ]
+#     }
+#   }
+# }
+# Error 404 — santri milik wali lain atau tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}

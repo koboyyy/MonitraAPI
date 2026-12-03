@@ -23,4 +23,4 @@ Deret data untuk grafik: tren kehadiran 30 hari, penerimaan per bulan (6 bulan),
 - AC-10.3 Respons `GET /dashboard` p95 < 800 ms pada dataset NFR-01 (gunakan agregasi SQL, bukan loop aplikasi).
 - AC-10.4 Wali dengan 2 anak: ringkasan tiap anak terpisah; data tidak tercampur.
 - AC-10.5 Ringkasan wali anak lain → 404.
-- AC-10.6 Belum ada data → respons 200 dengan nilai 0/array kosong, bukan error.
+- AC-10.6 Belum ada data → respons 200 dengan nilai 0, daftar `[]`, dan persentase kehadiran `null`, bukan error.

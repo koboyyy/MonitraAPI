@@ -11,6 +11,7 @@ use App\Http\Resources\SantriResource;
 use App\Http\Resources\SantriSummaryResource;
 use App\Http\Resources\WaliResource;
 use App\Models\Santri;
+use App\Services\Dashboard\RingkasanSantriService;
 use App\Services\SantriAccessService;
 use App\Services\SantriService;
 use App\Services\WaliService;
@@ -24,6 +25,7 @@ class WaliController extends Controller
         private WaliService $waliService,
         private SantriService $santriService,
         private SantriAccessService $santriAccessService,
+        private RingkasanSantriService $ringkasanSantriService,
     ) {}
 
     public function index(MasterIndexRequest $request): JsonResponse
@@ -108,9 +110,9 @@ class WaliController extends Controller
 
     public function santriSummary(Request $request, int $santri): SantriSummaryResource
     {
-        $ownedSantri = $this->ownedSantri($request, $santri);
-
-        return new SantriSummaryResource($this->santriService->summary($ownedSantri));
+        return new SantriSummaryResource(
+            $this->ringkasanSantriService->bangunUntukWali($santri, $request->user()),
+        );
     }
 
     private function ownedSantri(Request $request, int $santriId): Santri

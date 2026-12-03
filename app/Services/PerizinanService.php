@@ -48,6 +48,75 @@ class PerizinanService
     ) {}
 
     /**
+     * @return array{menunggu_persetujuan: int, izin_aktif: int, terlambat_kembali: int}
+     */
+    public function ringkasanDashboard(Carbon $hariIni): array
+    {
+        $todayStr = $hariIni->toDateString();
+
+        $row = Perizinan::query()
+            ->join('santris', 'santris.id', '=', 'perizinan.santri_id')
+            ->where('santris.status', StatusSantri::Aktif->value)
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN perizinan.status = ? THEN 1 ELSE 0 END), 0) as menunggu_persetujuan, '.
+                'COALESCE(SUM(CASE WHEN perizinan.status IN (?, ?) THEN 1 ELSE 0 END), 0) as izin_aktif, '.
+                'COALESCE(SUM(CASE WHEN perizinan.status = ? AND perizinan.tgl_rencana_kembali < ? THEN 1 ELSE 0 END), 0) as terlambat_kembali',
+                [
+                    StatusPerizinan::Diajukan->value,
+                    StatusPerizinan::Disetujui->value,
+                    StatusPerizinan::SedangIzin->value,
+                    StatusPerizinan::SedangIzin->value,
+                    $todayStr,
+                ],
+            )
+            ->first();
+
+        return [
+            'menunggu_persetujuan' => (int) ($row->menunggu_persetujuan ?? 0),
+            'izin_aktif' => (int) ($row->izin_aktif ?? 0),
+            'terlambat_kembali' => (int) ($row->terlambat_kembali ?? 0),
+        ];
+    }
+
+    /**
+     * @return array{berjalan: int, izin_aktif: int, terlambat_kembali: int, terbaru: array{status: ?string}}
+     */
+    public function ringkasanSantri(int $santriId): array
+    {
+        $counts = Perizinan::query()
+            ->where('santri_id', $santriId)
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN status IN (?, ?) THEN 1 ELSE 0 END), 0) as berjalan, '.
+                'COALESCE(SUM(CASE WHEN status = ? THEN 1 ELSE 0 END), 0) as terlambat_kembali',
+                [
+                    StatusPerizinan::Disetujui->value,
+                    StatusPerizinan::SedangIzin->value,
+                    StatusPerizinan::TerlambatKembali->value,
+                ],
+            )
+            ->first();
+
+        $latestStatus = Perizinan::query()
+            ->where('santri_id', $santriId)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->value('status');
+
+        $berjalan = (int) ($counts->berjalan ?? 0);
+
+        return [
+            'berjalan' => $berjalan,
+            'izin_aktif' => $berjalan,
+            'terlambat_kembali' => (int) ($counts->terlambat_kembali ?? 0),
+            'terbaru' => [
+                'status' => $latestStatus instanceof StatusPerizinan
+                    ? $latestStatus->value
+                    : ($latestStatus !== null ? (string) $latestStatus : null),
+            ],
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $filters
      * @return LengthAwarePaginator<Perizinan>
      */

@@ -5,11 +5,33 @@ namespace App\Services;
 use App\Models\JenisKegiatan;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class JenisKegiatanService
 {
     public function __construct(private AuditService $auditService) {}
+
+    /**
+     * @return Collection<int, JenisKegiatan>
+     */
+    public function kegiatanHariIni(Carbon $tanggal): Collection
+    {
+        $dayOfWeek = $tanggal->copy()->timezone('Asia/Jakarta')->dayOfWeek;
+
+        return JenisKegiatan::query()
+            ->where('is_active', true)
+            ->orderBy('jam_mulai')
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (JenisKegiatan $kind): bool => in_array(
+                $dayOfWeek,
+                array_map('intval', $kind->hari ?? []),
+                true,
+            ))
+            ->values();
+    }
 
     /**
      * @param  array<string, mixed>  $filters

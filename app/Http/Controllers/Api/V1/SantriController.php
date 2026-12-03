@@ -10,6 +10,7 @@ use App\Http\Requests\StoreSantriRequest;
 use App\Http\Requests\UpdateSantriRequest;
 use App\Http\Resources\SantriResource;
 use App\Http\Resources\SantriSummaryResource;
+use App\Services\Dashboard\RingkasanSantriService;
 use App\Services\SantriImportService;
 use App\Services\SantriService;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +23,7 @@ class SantriController extends Controller
     public function __construct(
         private SantriService $santriService,
         private SantriImportService $santriImportService,
+        private RingkasanSantriService $ringkasanSantriService,
     ) {}
 
     public function index(SantriIndexRequest $request): JsonResponse
@@ -82,9 +84,9 @@ class SantriController extends Controller
 
     public function summary(Request $request, int $santri): SantriSummaryResource
     {
-        $santriModel = $this->santriService->find($santri, $request->user());
-
-        return new SantriSummaryResource($this->santriService->summary($santriModel));
+        return new SantriSummaryResource(
+            $this->ringkasanSantriService->bangunUntukPengurus($santri, $request->user()),
+        );
     }
 
     public function template(): BinaryFileResponse

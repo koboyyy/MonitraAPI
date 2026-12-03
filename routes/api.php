@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AktivitasController;
 use App\Http\Controllers\Api\V1\AmbangPoinController;
 use App\Http\Controllers\Api\V1\AsramaController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeviceTokenController;
 use App\Http\Controllers\Api\V1\DisiplinController;
 use App\Http\Controllers\Api\V1\JenisKegiatanController;
@@ -42,6 +43,9 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
         ->middleware('token:access');
 
     Route::middleware(['token:access', 'password.changed'])->group(function (): void {
+        Route::get('/dashboard', [DashboardController::class, 'show'])
+            ->middleware('role:admin,pimpinan,kepala_pengasuhan,bendahara,ustadz');
+
         Route::middleware('role:admin,pimpinan,kepala_pengasuhan,bendahara,ustadz')->group(function (): void {
             Route::get('/jenis-kegiatan', [JenisKegiatanController::class, 'index']);
             Route::get('/jenis-kegiatan/{jenis_kegiatan}', [JenisKegiatanController::class, 'show'])

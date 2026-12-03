@@ -2,11 +2,10 @@
 
 namespace App\Services;
 
-use App\Enums\StatusPerizinan;
 use App\Enums\StatusSantri;
-use App\Models\Perizinan;
 use App\Models\Santri;
 use App\Models\User;
+use App\Services\Dashboard\RingkasanSantriService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
@@ -16,10 +15,7 @@ class SantriService
     public function __construct(
         private AuditService $auditService,
         private SantriAccessService $santriAccessService,
-        private TagihanService $tagihanService,
-        private UangSakuService $uangSakuService,
-        private KehadiranService $kehadiranService,
-        private PoinService $poinService,
+        private RingkasanSantriService $ringkasanSantriService,
     ) {}
 
     /**
@@ -134,47 +130,21 @@ class SantriService
         });
     }
 
+    public function hitungSantriAktif(?User $user = null): int
+    {
+        $query = $user !== null
+            ? $this->santriAccessService->santriScope($user)
+            : Santri::query();
+
+        return $query->where('status', StatusSantri::Aktif->value)->count();
+    }
+
     /**
      * @return array{profil: Santri, ringkasan: array<string, mixed>}
      */
     public function summary(Santri $santri): array
     {
-        $keuangan = $this->tagihanService->ringkasanKeuangan((int) $santri->id);
-        $keuangan['saldo_uang_saku'] = $this->uangSakuService->hitungSaldo((int) $santri->id);
-        $kehadiran = $this->kehadiranService->ringkasanSantri($santri);
-        $kehadiran['persentase'] = $kehadiran['persen_hadir'];
-        $poin = $this->poinService->ringkasanSantri((int) $santri->id);
-
-        return [
-            'profil' => $santri,
-            'ringkasan' => [
-                'kehadiran' => $kehadiran,
-                'pelanggaran' => [
-                    'jumlah' => $poin['jumlah_pelanggaran'],
-                    'jumlah_pelanggaran' => $poin['jumlah_pelanggaran'],
-                    'total_poin' => $poin['total_poin'],
-                    'perlu_pembinaan' => $poin['perlu_pembinaan'],
-                ],
-                'perizinan' => [
-                    'berjalan' => Perizinan::query()
-                        ->where('santri_id', $santri->id)
-                        ->whereIn('status', [StatusPerizinan::Disetujui, StatusPerizinan::SedangIzin])
-                        ->count(),
-                    'terlambat_kembali' => Perizinan::query()
-                        ->where('santri_id', $santri->id)
-                        ->where('status', StatusPerizinan::TerlambatKembali)
-                        ->count(),
-                    'terbaru' => [
-                        'status' => Perizinan::query()
-                            ->where('santri_id', $santri->id)
-                            ->orderByDesc('created_at')
-                            ->orderByDesc('id')
-                            ->value('status'),
-                    ],
-                ],
-                'keuangan' => $keuangan,
-            ],
-        ];
+        return $this->ringkasanSantriService->bangun((int) $santri->id);
     }
 
     /**

@@ -5,11 +5,25 @@ namespace App\Services;
 use App\Models\Notifikasi;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class NotifikasiService
 {
     public function __construct(private AuditService $auditService) {}
+
+    /**
+     * @return Collection<int, Notifikasi>
+     */
+    public function terbaruUntukUser(User $user, int $limit = 3): Collection
+    {
+        return Notifikasi::query()
+            ->whereBelongsTo($user)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get();
+    }
 
     /**
      * @param  array<string, mixed>  $filters

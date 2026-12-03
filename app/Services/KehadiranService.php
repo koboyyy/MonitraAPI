@@ -277,11 +277,198 @@ class KehadiranService
      */
     public function ringkasanSantri(Santri $santri): array
     {
-        $from = now()->subDays(29)->toDateString();
-        $until = now()->toDateString();
+        $today = Carbon::now('Asia/Jakarta');
+        $from = $today->copy()->subDays(29)->toDateString();
+        $until = $today->toDateString();
         $summaryBySantri = $this->attendanceSummaryBySantri([(int) $santri->id], $from, $until);
 
         return $this->summaryValues($summaryBySantri->get($santri->id, []));
+    }
+
+    public function persenHadirRentang(Carbon $dari, Carbon $sampai, ?User $user = null): ?float
+    {
+        $query = Kehadiran::query()
+            ->join('santris', 'santris.id', '=', 'kehadiran.santri_id')
+            ->where('santris.status', StatusSantri::Aktif->value)
+            ->whereBetween('kehadiran.tanggal', [
+                $dari->toDateString(),
+                $sampai->copy()->endOfDay()->format('Y-m-d H:i:s'),
+            ]);
+
+        if ($user !== null) {
+            $query->whereIn(
+                'kehadiran.santri_id',
+                $this->santriAccessService->santriScope($user)->select('santris.id'),
+            );
+        }
+
+        $aggregate = $query->selectRaw(
+            'COUNT(*) as total_sesi, '.
+            'COALESCE(SUM(CASE WHEN kehadiran.status IN (?, ?) THEN 1 ELSE 0 END), 0) as hadir_dan_terlambat',
+            [StatusKehadiran::Hadir->value, StatusKehadiran::Terlambat->value],
+        )->first();
+
+        $total = (int) ($aggregate?->total_sesi ?? 0);
+        $hadirDanTerlambat = (int) ($aggregate?->hadir_dan_terlambat ?? 0);
+
+        return $this->calculatePercentHadir($hadirDanTerlambat, 0, $total);
+    }
+
+    /**
+     * @return list<array{tanggal: string, persen_hadir: ?float}>
+     */
+    public function trenKehadiranHarian(Carbon $dari, Carbon $sampai, ?User $user = null): array
+    {
+        $query = Kehadiran::query()
+            ->join('santris', 'santris.id', '=', 'kehadiran.santri_id')
+            ->where('santris.status', StatusSantri::Aktif->value)
+            ->whereBetween('kehadiran.tanggal', [
+                $dari->toDateString(),
+                $sampai->copy()->endOfDay()->format('Y-m-d H:i:s'),
+            ]);
+
+        if ($user !== null) {
+            $query->whereIn(
+                'kehadiran.santri_id',
+                $this->santriAccessService->santriScope($user)->select('santris.id'),
+            );
+        }
+
+        $rows = $query->select('kehadiran.tanggal', 'kehadiran.status')
+            ->selectRaw('COUNT(*) as total')
+            ->groupBy('kehadiran.tanggal', 'kehadiran.status')
+            ->get();
+
+        $buckets = [];
+        foreach ($rows as $row) {
+            $dateKey = substr((string) $row->getRawOriginal('tanggal'), 0, 10);
+            $status = $row->status instanceof StatusKehadiran ? $row->status->value : (string) $row->status;
+            $count = (int) $row->total;
+
+            if (! isset($buckets[$dateKey])) {
+                $buckets[$dateKey] = ['hadir' => 0, 'terlambat' => 0, 'total' => 0];
+            }
+
+            if ($status === StatusKehadiran::Hadir->value) {
+                $buckets[$dateKey]['hadir'] += $count;
+            } elseif ($status === StatusKehadiran::Terlambat->value) {
+                $buckets[$dateKey]['terlambat'] += $count;
+            }
+
+            $buckets[$dateKey]['total'] += $count;
+        }
+
+        $series = [];
+        $cursor = $dari->copy()->startOfDay();
+        $end = $sampai->copy()->startOfDay();
+
+        while ($cursor->lte($end)) {
+            $dateKey = $cursor->toDateString();
+            $day = $buckets[$dateKey] ?? null;
+
+            $series[] = [
+                'tanggal' => $dateKey,
+                'persen_hadir' => $day === null
+                    ? null
+                    : $this->calculatePercentHadir($day['hadir'], $day['terlambat'], $day['total']),
+            ];
+
+            $cursor->addDay();
+        }
+
+        return $series;
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, JenisKegiatan>  $kegiatanHariIni
+     * @return list<array{jenis_kegiatan_id: int, nama: string, total_santri: int, sudah_diisi: int, belum_diisi: int}>
+     */
+    public function kehadiranBelumDiisi(
+        User $user,
+        Carbon $tanggal,
+        \Illuminate\Support\Collection $kegiatanHariIni,
+    ): array {
+        if ($kegiatanHariIni->isEmpty()) {
+            return [];
+        }
+
+        $scopedSantri = $this->santriAccessService->santriScope($user)
+            ->where('status', StatusSantri::Aktif->value);
+        $totalSantri = (clone $scopedSantri)->count();
+
+        if ($totalSantri === 0) {
+            return $kegiatanHariIni->map(fn (JenisKegiatan $kegiatan): array => [
+                'jenis_kegiatan_id' => (int) $kegiatan->id,
+                'nama' => $kegiatan->nama,
+                'total_santri' => 0,
+                'sudah_diisi' => 0,
+                'belum_diisi' => 0,
+            ])->values()->all();
+        }
+
+        $recordedCounts = Kehadiran::query()
+            ->whereIn('jenis_kegiatan_id', $kegiatanHariIni->pluck('id')->all())
+            ->whereIn('santri_id', $scopedSantri->select('santris.id'))
+            ->whereBetween('tanggal', [
+                $tanggal->toDateString(),
+                $tanggal->copy()->endOfDay()->format('Y-m-d H:i:s'),
+            ])
+            ->groupBy('jenis_kegiatan_id')
+            ->selectRaw('jenis_kegiatan_id, COUNT(DISTINCT santri_id) as sudah_diisi')
+            ->pluck('sudah_diisi', 'jenis_kegiatan_id');
+
+        return $kegiatanHariIni->map(function (JenisKegiatan $kegiatan) use ($recordedCounts, $totalSantri): array {
+            $sudahDiisi = (int) ($recordedCounts->get($kegiatan->id) ?? 0);
+
+            return [
+                'jenis_kegiatan_id' => (int) $kegiatan->id,
+                'nama' => $kegiatan->nama,
+                'total_santri' => $totalSantri,
+                'sudah_diisi' => $sudahDiisi,
+                'belum_diisi' => max(0, $totalSantri - $sudahDiisi),
+            ];
+        })->values()->all();
+    }
+
+    /**
+     * @return list<array{id: int, nama: string, jumlah_alpa: int}>
+     */
+    public function santriAlpaBerulang(
+        User $user,
+        Carbon $hariIni,
+        int $minAlpa,
+        int $jumlahHari,
+        int $limit,
+    ): array {
+        $dari = $hariIni->copy()->subDays(max(0, $jumlahHari - 1));
+
+        return Kehadiran::query()
+            ->join('santris', 'santris.id', '=', 'kehadiran.santri_id')
+            ->where('santris.status', StatusSantri::Aktif->value)
+            ->whereIn(
+                'kehadiran.santri_id',
+                $this->santriAccessService->santriScope($user)->select('santris.id'),
+            )
+            ->where('kehadiran.status', StatusKehadiran::Alpa->value)
+            ->whereBetween('kehadiran.tanggal', [
+                $dari->toDateString(),
+                $hariIni->copy()->endOfDay()->format('Y-m-d H:i:s'),
+            ])
+            ->groupBy('santris.id', 'santris.nama')
+            ->havingRaw('COUNT(*) >= ?', [$minAlpa])
+            ->orderByDesc('jumlah_alpa')
+            ->orderBy('santris.nama')
+            ->limit($limit)
+            ->select('santris.id', 'santris.nama')
+            ->selectRaw('COUNT(*) as jumlah_alpa')
+            ->get()
+            ->map(fn ($row): array => [
+                'id' => (int) $row->id,
+                'nama' => $row->nama,
+                'jumlah_alpa' => (int) $row->jumlah_alpa,
+            ])
+            ->values()
+            ->all();
     }
 
     public function calculatePercentHadir(int $hadir, int $terlambat, int $totalSesi): ?float
