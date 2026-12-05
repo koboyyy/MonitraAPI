@@ -16,11 +16,11 @@ use App\Services\PerizinanService;
 use Database\Seeders\DevelopmentDataSeeder;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Testing\TestResponse;
 use Mockery\MockInterface;
 use Tests\TestCase;
@@ -871,6 +871,7 @@ it('AC-05.9 lets a wali update and soft-delete a pending request', function () {
     $this->withToken(fr05Token($waliUser))
         ->getJson("/api/v1/wali/santri/{$santri->id}/perizinan/{$permit->id}")
         ->assertNotFound();
+    Auth::forgetGuards();
     $this->withToken(fr05Token($head))
         ->getJson("/api/v1/perizinan/{$permit->id}")
         ->assertOk();
@@ -898,6 +899,7 @@ it('AC-05.11 stores and downloads a private perizinan attachment', function () {
     $ownedPermit->lampiran_path = $permit->lampiran_path;
     $ownedPermit->save();
 
+    Auth::forgetGuards();
     $this->withToken(fr05Token($waliUser))
         ->get("/api/v1/wali/santri/{$owned->id}/perizinan/{$ownedPermit->id}/lampiran")
         ->assertOk();
