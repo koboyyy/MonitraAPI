@@ -69,7 +69,8 @@ class AuthController extends Controller
             throw new AuthenticationFailedException(__('api.errors.unauthenticated'));
         }
 
-        $this->authService->logout($user, $this->currentToken($request));
+        $deviceToken = $request->filled('device_token') ? $request->string('device_token')->toString() : null;
+        $this->authService->logout($user, $this->currentToken($request), $deviceToken);
 
         return response()->json(['data' => ['message' => __('api.auth.logged_out')]]);
     }

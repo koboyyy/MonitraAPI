@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'jam_selesai',
     'wajib',
     'is_active',
+    'kode_sistem',
 ])]
 class JenisKegiatan extends Model
 {

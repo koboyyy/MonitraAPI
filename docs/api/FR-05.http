@@ -1,81 +1,62 @@
 @host = http://localhost
-@adminToken = {{admin_access_token}}
 @headToken = {{kepala_pengasuhan_access_token}}
-@pimpinanToken = {{pimpinan_access_token}}
 @ustadzToken = {{ustadz_access_token}}
+@adminToken = {{admin_access_token}}
 @waliToken = {{wali_access_token}}
 @santriId = 1
 @perizinanId = 1
 
-Filter `dari` dan `sampai` memilih izin yang rentangnya beririsan dengan rentang tanggal filter.
-
-### Daftar perizinan; ustadz hanya melihat santri dalam cakupan binaannya
-GET {{host}}/api/v1/perizinan?santri_id={{santriId}}&kelas_id=1&jenis=pulang&status=diajukan&dari=2026-12-01&sampai=2026-12-31&page=1&per_page=20
-Authorization: Bearer {{adminToken}}
+### Daftar perizinan pengurus
+GET {{host}}/api/v1/perizinan?status=menunggu&jenis=pulang&kelas_id=1&santri_id={{santriId}}&dari=2026-12-01&sampai=2026-12-31&page=1&per_page=20
+Authorization: Bearer {{headToken}}
 Accept: application/json
 
 # 200
-# {"data":[{"id":1,"santri_id":1,"jenis":"pulang","alasan":"Keperluan keluarga","tgl_mulai":"2026-12-10","tgl_rencana_kembali":"2026-12-12","tgl_berangkat_aktual":null,"tgl_kembali_aktual":null,"status":"diajukan","diajukan_oleh":2,"disetujui_oleh":null,"catatan_keputusan":null,"santri":{"id":1,"nis":"20260001","nama":"Ahmad","kelas":{"id":1,"nama":"Kelas 1"}},"pengaju":{"id":2,"name":"Kepala Pengasuhan"},"penyetuju":null,"created_at":"2026-12-01T10:00:00+07:00","updated_at":"2026-12-01T10:00:00+07:00"}],"meta":{"page":1,"per_page":20,"total":1}}
-# Error 422 — filter tanggal atau pagination tidak valid
-# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"sampai","message":"Tanggal sampai harus sama atau setelah tanggal dari."}]}}
+# {"data":[],"meta":{"page":1,"per_page":20,"total":0,"counts":{"menunggu":0,"disetujui":0,"ditolak":0,"dibatalkan":0}}}
 
-### Detail perizinan; izin di luar cakupan ustadz menghasilkan 404
+### Detail dan lampiran
 GET {{host}}/api/v1/perizinan/{{perizinanId}}
 Authorization: Bearer {{ustadzToken}}
 Accept: application/json
 
-# 200 — bentuk data sama dengan satu item daftar perizinan
-# Error 404 — perizinan tidak ditemukan atau santri di luar cakupan
-# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
-
-### Daftar izin aktif; terlambat=1 hanya izin sedang_izin melewati tanggal rencana kembali
-GET {{host}}/api/v1/perizinan/aktif?terlambat=1&page=1&per_page=20
+GET {{host}}/api/v1/perizinan/{{perizinanId}}/lampiran
 Authorization: Bearer {{headToken}}
-Accept: application/json
+Accept: application/pdf
 
-# 200
-# {"data":[{"id":1,"santri_id":1,"jenis":"pulang","alasan":"Keperluan keluarga","tgl_mulai":"2026-11-25","tgl_rencana_kembali":"2026-11-27","tgl_berangkat_aktual":"2026-11-25T08:00:00+07:00","tgl_kembali_aktual":null,"status":"sedang_izin","diajukan_oleh":2,"disetujui_oleh":3,"catatan_keputusan":null,"santri":{"id":1,"nis":"20260001","nama":"Ahmad","kelas":{"id":1,"nama":"Kelas 1"}},"pengaju":{"id":2,"name":"Kepala Pengasuhan"},"penyetuju":{"id":3,"name":"Pimpinan"},"created_at":"2026-11-25T08:00:00+07:00","updated_at":"2026-11-25T08:00:00+07:00"}],"meta":{"page":1,"per_page":20,"total":1}}
-# Error 403 — bendahara atau wali tidak dapat membaca endpoint pengurus
-# {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
-
-### Ajukan izin (kepala_pengasuhan atau admin, atas permintaan wali/santri)
+### Ajukan atas nama wali (admin/kepala/ustadz)
 POST {{host}}/api/v1/perizinan
 Authorization: Bearer {{headToken}}
+Idempotency-Key: fr05-admin-create-1
 Content-Type: application/json
 Accept: application/json
 
-{"santri_id":{{santriId}},"jenis":"pulang","alasan":"Keperluan keluarga","tgl_mulai":"2026-12-10","tgl_rencana_kembali":"2026-12-12"}
+{"santri_id":{{santriId}},"jenis":"pulang","alasan":"Keperluan keluarga","mulai_pada":"2026-12-10 08:00:00","selesai_pada":"2026-12-12 18:00:00"}
 
 # 201
-# {"data":{"id":1,"santri_id":1,"jenis":"pulang","alasan":"Keperluan keluarga","tgl_mulai":"2026-12-10","tgl_rencana_kembali":"2026-12-12","tgl_berangkat_aktual":null,"tgl_kembali_aktual":null,"status":"diajukan","diajukan_oleh":2,"disetujui_oleh":null,"catatan_keputusan":null,"santri":{"id":1,"nis":"20260001","nama":"Ahmad","kelas":{"id":1,"nama":"Kelas 1"}},"pengaju":{"id":2,"name":"Kepala Pengasuhan"},"penyetuju":null,"created_at":"2026-12-01T10:00:00+07:00","updated_at":"2026-12-01T10:00:00+07:00"}}
-# Error 422 — santri tidak aktif, alasan kosong, jenis/tanggal invalid, atau tanggal kembali sebelum mulai
-# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"tgl_rencana_kembali","message":"Tanggal rencana kembali harus sama atau setelah tanggal mulai."}]}}
+# {"data":{"id":1,"santri_id":1,"jenis":"pulang","alasan":"Keperluan keluarga","mulai_pada":"2026-12-10T08:00:00+07:00","selesai_pada":"2026-12-12T18:00:00+07:00","status":"menunggu","realisasi":null,"catatan_keputusan":null}}
 
-### Ubah pengajuan (hanya status diajukan)
+### Ubah hanya saat menunggu
 PUT {{host}}/api/v1/perizinan/{{perizinanId}}
-Authorization: Bearer {{adminToken}}
+Authorization: Bearer {{headToken}}
 Content-Type: application/json
 Accept: application/json
 
-{"alasan":"Keperluan keluarga diperbarui","tgl_rencana_kembali":"2026-12-13"}
+{"alasan":"Keperluan keluarga diperbarui","selesai_pada":"2026-12-13 18:00:00"}
 
-# 200 — data perizinan terbaru
-# Error 409 — status perizinan bukan diajukan
-# {"error":{"code":"CONFLICT","message":"Perizinan hanya dapat diubah saat berstatus diajukan.","details":[]}}
+# 200
+# Error 409 IZIN_SUDAH_DIPROSES
+# {"error":{"code":"IZIN_SUDAH_DIPROSES","message":"Perizinan sudah diproses dan tidak dapat diubah.","details":[]}}
 
-### Setujui; kepala_pengasuhan untuk durasi < 3 hari, pimpinan untuk durasi >= 3 hari
+### Setuju/tolak
 POST {{host}}/api/v1/perizinan/{{perizinanId}}/setujui
-Authorization: Bearer {{pimpinanToken}}
+Authorization: Bearer {{ustadzToken}}
 Content-Type: application/json
 Accept: application/json
 
 {"catatan_keputusan":"Disetujui."}
 
-# 200 — data perizinan dengan status disetujui dan disetujui_oleh terisi
-# Error 403 — bukan kepala_pengasuhan/pimpinan, atau durasi >= 3 hari disetujui kepala_pengasuhan
-# {"error":{"code":"FORBIDDEN","message":"Izin dengan durasi minimal 3 hari hanya dapat disetujui pimpinan.","details":[]}}
+# 200 — status disetujui, realisasi belum_berangkat
 
-### Tolak; catatan keputusan wajib
 POST {{host}}/api/v1/perizinan/{{perizinanId}}/tolak
 Authorization: Bearer {{headToken}}
 Content-Type: application/json
@@ -83,89 +64,66 @@ Accept: application/json
 
 {"catatan_keputusan":"Jadwal tidak memungkinkan."}
 
-# 200 — data perizinan dengan status ditolak
-# Error 422 — catatan keputusan kosong
-# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"catatan_keputusan","message":"catatan_keputusan wajib diisi."}]}}
+# 422
+# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"catatan_keputusan","message":"Catatan keputusan wajib diisi saat menolak perizinan."}]}}
 
-### Catat keberangkatan; waktu aktual diisi server pada saat pencatatan
+### Berangkat, kembali, batalkan
 POST {{host}}/api/v1/perizinan/{{perizinanId}}/berangkat
 Authorization: Bearer {{headToken}}
 Accept: application/json
 
-# 200 — data perizinan dengan status sedang_izin dan tgl_berangkat_aktual
-# Error 409 — izin belum disetujui atau statusnya sudah bukan disetujui
-# {"error":{"code":"CONFLICT","message":"Transisi status perizinan tidak valid.","details":[]}}
+# 200 — status tetap disetujui, realisasi sedang_izin
 
-### Catat kepulangan aktual
 POST {{host}}/api/v1/perizinan/{{perizinanId}}/kembali
 Authorization: Bearer {{headToken}}
 Content-Type: application/json
 Accept: application/json
 
-{"tgl_kembali_aktual":"2026-12-14T18:00:00+07:00"}
+{"kembali_aktual":"2026-12-13 18:00:00"}
 
-# 200 — terlambat_hari dihitung, tidak disimpan; status terlambat_kembali bila lewat tanggal rencana
-# {"data":{"id":1,"santri_id":1,"jenis":"pulang","alasan":"Keperluan keluarga","tgl_mulai":"2026-12-10","tgl_rencana_kembali":"2026-12-12","tgl_berangkat_aktual":"2026-12-10T08:00:00+07:00","tgl_kembali_aktual":"2026-12-14T18:00:00+07:00","status":"terlambat_kembali","diajukan_oleh":2,"disetujui_oleh":3,"catatan_keputusan":"Disetujui.","terlambat_hari":2}}
-# Error 422 — tanggal/waktu kepulangan aktual wajib valid
-# {"error":{"code":"VALIDATION_ERROR","message":"Data yang dikirim tidak valid.","details":[{"field":"tgl_kembali_aktual","message":"tgl_kembali_aktual wajib diisi."}]}}
+# 200 — realisasi kembali atau terlambat_kembali; terlambat_menit dihitung, tidak disimpan
 
-### Batalkan izin yang diajukan atau disetujui
-POST {{host}}/api/v1/perizinan/{{perizinanId}}/batal
+POST {{host}}/api/v1/perizinan/{{perizinanId}}/batalkan
 Authorization: Bearer {{headToken}}
+Content-Type: application/json
 Accept: application/json
 
-# 200 — data perizinan dengan status dibatalkan
-# Error 409 — izin sudah berangkat atau statusnya sudah final
-# {"error":{"code":"CONFLICT","message":"Transisi status perizinan tidak valid.","details":[]}}
+{"alasan_pembatalan":"Keluarga membatalkan kunjungan."}
 
-### Daftar perizinan anak sendiri (wali; dapat difilter status)
-GET {{host}}/api/v1/wali/santri/{{santriId}}/perizinan?status=sedang_izin&page=1&per_page=20
+# 200
+# Error 409 PENGAJUAN_DIBATALKAN
+
+### Daftar dan CRUD wali untuk anak sendiri
+GET {{host}}/api/v1/wali/santri/{{santriId}}/perizinan?status=menunggu&page=1&per_page=20
 Authorization: Bearer {{waliToken}}
 Accept: application/json
 
-# 200 — bentuk data sama dengan item daftar perizinan
-# Error 404 — santri bukan anak wali yang sedang login
-# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
-
-### Ringkasan santri menampilkan jumlah izin berjalan dan status izin terbaru
-GET {{host}}/api/v1/santri/{{santriId}}/ringkasan
-Authorization: Bearer {{adminToken}}
-Accept: application/json
-
-# 200 — data.ringkasan.perizinan berisi berjalan, terlambat_kembali, terbaru.status
-# Error 404 — santri tidak ditemukan atau di luar cakupan ustadz
-# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
-
-### Alur lengkap: ajukan -> setujui -> berangkat -> kembali
-POST {{host}}/api/v1/perizinan
-Authorization: Bearer {{headToken}}
+POST {{host}}/api/v1/wali/santri/{{santriId}}/perizinan
+Authorization: Bearer {{waliToken}}
+Idempotency-Key: fr05-wali-create-1
 Content-Type: application/json
 Accept: application/json
 
-{"santri_id":{{santriId}},"jenis":"keluar","alasan":"Berobat","tgl_mulai":"2026-12-10","tgl_rencana_kembali":"2026-12-11"}
+{"jenis":"keluar","alasan":"Berobat","mulai_pada":"2026-12-10 08:00:00","selesai_pada":"2026-12-10 18:00:00"}
 
-# 201 — simpan id dari data.id sebagai {{perizinanId}}
+# 201 — max 5 pengajuan menunggu, tanpa notifikasi aksi wali sendiri
+# Error 422 BATAS_PENGAJUAN
+# {"error":{"code":"BATAS_PENGAJUAN","message":"Maksimal 5 pengajuan perizinan menunggu per santri.","details":[]}}
 
-###
-POST {{host}}/api/v1/perizinan/{{perizinanId}}/setujui
-Authorization: Bearer {{headToken}}
+GET {{host}}/api/v1/wali/santri/{{santriId}}/perizinan/{{perizinanId}}
+Authorization: Bearer {{waliToken}}
 Accept: application/json
 
-# 200 — status disetujui
-
-###
-POST {{host}}/api/v1/perizinan/{{perizinanId}}/berangkat
-Authorization: Bearer {{headToken}}
-Accept: application/json
-
-# 200 — status sedang_izin, tgl_berangkat_aktual terisi
-
-###
-POST {{host}}/api/v1/perizinan/{{perizinanId}}/kembali
-Authorization: Bearer {{headToken}}
+PUT {{host}}/api/v1/wali/santri/{{santriId}}/perizinan/{{perizinanId}}
+Authorization: Bearer {{waliToken}}
 Content-Type: application/json
 Accept: application/json
 
-{"tgl_kembali_aktual":"2026-12-11T19:00:00+07:00"}
+{"alasan":"Berobat ke rumah sakit"}
 
-# 200 — status kembali dan terlambat_hari=0 bila tanggal kembali tidak melewati batas
+DELETE {{host}}/api/v1/wali/santri/{{santriId}}/perizinan/{{perizinanId}}
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 204
+# 404 — santri bukan anak wali atau perizinan dibatalkan/dihapus dari tampilan wali

@@ -22,7 +22,8 @@ class KembaliPerizinanRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tgl_kembali_aktual' => ['required', 'date'],
+            'kembali_aktual' => ['sometimes', 'date'],
+            'tgl_kembali_aktual' => ['sometimes', 'date'],
         ];
     }
 }

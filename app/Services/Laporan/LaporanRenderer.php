@@ -122,16 +122,25 @@ class LaporanRenderer
      * @param  array<string, mixed>  $filter
      * @return array{response: BinaryFileResponse, filename: string, jumlah_baris: int}
      */
-    public function toXlsx(Laporan $laporan, array $filter, User $user): array
+    public function toXlsx(Laporan $laporan, array $filter, User $user, bool $untukWali = false): array
     {
-        if ($laporan instanceof Lp08RingkasanSantri) {
-            throw LaporanException::formatTidakDidukung($laporan->kode(), 'xlsx');
-        }
-
         $maxBaris = (int) config('pesantren.laporan.max_baris_xlsx', 20000);
-        $rows = $this->collectRowsWithLimit($laporan, $filter, $user, $maxBaris, 'xlsx');
-        $jumlahBaris = count($rows);
-        $total = $laporan->total($filter, $user);
+        if ($laporan instanceof Lp08RingkasanSantri) {
+            $rows = $untukWali
+                ? iterator_to_array($laporan->barisUntukWali($filter, $user))
+                : iterator_to_array($laporan->baris($filter, $user));
+            $jumlahBaris = count($rows);
+            if ($jumlahBaris > $maxBaris) {
+                throw LaporanException::laporanTerlaluBesar($jumlahBaris, $maxBaris, 'xlsx');
+            }
+            $total = $untukWali
+                ? $laporan->totalUntukWali($filter, $user)
+                : $laporan->total($filter, $user);
+        } else {
+            $rows = $this->collectRowsWithLimit($laporan, $filter, $user, $maxBaris, 'xlsx');
+            $jumlahBaris = count($rows);
+            $total = $laporan->total($filter, $user);
+        }
         $kop = $this->helper->buildKop($laporan, $filter, $user->name);
         $kolom = $laporan->kolom($filter);
         $filename = $this->buildFilename($laporan->kode(), $filter, 'xlsx');

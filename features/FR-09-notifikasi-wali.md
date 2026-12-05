@@ -1,4 +1,5 @@
 # FR-09 — Notifikasi ke Wali
+> Dikerjakan 2 tahap: INTI (tabel, NotifyService, endpoint wali, PushProvider noop) di iterasi 1; sisa (FCM, retry, job jatuh tempo: AC-09.2, 09.3, 09.6) di FR-12.
 Fase: API saja · Prioritas: Must · Iterasi 4 · Aktor: sistem → wali · Rujukan: docs/02 (notifikasi, device_token)
 
 ## Requirements
@@ -7,7 +8,8 @@ Fase: API saja · Prioritas: Must · Iterasi 4 · Aktor: sistem → wali · Ruju
   | Event | Sumber |
   |---|---|
   | alpa pada kegiatan wajib | FR-04 |
-  | perizinan: diajukan/disetujui/ditolak/berangkat/kembali/terlambat kembali | FR-05 |
+  | perizinan: diajukan (hanya bila dicatat pengurus)/disetujui/ditolak/berangkat/kembali/terlambat kembali/dibatalkan | FR-05 |
+  | rapor mingguan terkirim | FR-15 |
   | pelanggaran dicatat; pembinaan dibuat | FR-06 |
   | tagihan baru; pembayaran diterima/void | FR-07 |
   | jatuh tempo H-3 dan lewat tempo (job harian 07:00 WIB) | FR-07 |

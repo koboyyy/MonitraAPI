@@ -1,0 +1,17 @@
+### Streak wali
+GET {{base_url}}/api/v1/wali/santri/1/streak?bulan=2026-12
+Authorization: Bearer {{wali_token}}
+
+### Streak pengurus
+GET {{base_url}}/api/v1/santri/1/streak?bulan=2026-12
+Authorization: Bearer {{admin_token}}
+
+### Pengaturan kode kegiatan subuh (admin)
+PUT {{base_url}}/api/v1/jenis-kegiatan/1
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "kode_sistem": "subuh_berjamaah",
+  "hari": [0, 1, 2, 3, 4, 5, 6]
+}

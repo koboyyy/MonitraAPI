@@ -26,9 +26,12 @@ class UpdatePerizinanRequest extends FormRequest
     {
         return [
             'jenis' => ['sometimes', Rule::enum(JenisPerizinan::class)],
-            'alasan' => ['sometimes', 'required', 'string', 'max:2000'],
-            'tgl_mulai' => ['sometimes', 'date_format:Y-m-d'],
-            'tgl_rencana_kembali' => ['sometimes', 'date_format:Y-m-d'],
+            'alasan' => ['sometimes', 'required', 'string', 'max:1000'],
+            'mulai_pada' => ['sometimes', 'date'],
+            'selesai_pada' => ['sometimes', 'date'],
+            'tgl_mulai' => ['sometimes', 'date'],
+            'tgl_rencana_kembali' => ['sometimes', 'date'],
+            'lampiran' => ['sometimes', 'file', 'mimes:jpg,jpeg,png,pdf', 'extensions:jpg,jpeg,png,pdf', 'max:2048'],
         ];
     }
 

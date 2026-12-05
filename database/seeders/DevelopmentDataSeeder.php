@@ -260,12 +260,12 @@ class DevelopmentDataSeeder extends Seeder
 
         $recorder = User::query()->orderBy('id')->firstOrFail();
         $examplePermits = [
-            [StatusPerizinan::Diajukan, 1, 2, null, null],
+            [StatusPerizinan::Menunggu, 1, 2, null, null],
             [StatusPerizinan::Disetujui, 2, 3, null, null],
             [StatusPerizinan::Ditolak, -4, -3, null, null],
-            [StatusPerizinan::SedangIzin, 0, 1, 0, null],
-            [StatusPerizinan::Kembali, -3, -2, -3, -2],
-            [StatusPerizinan::TerlambatKembali, -5, -4, -5, -3],
+            [StatusPerizinan::Disetujui, 0, 1, 0, null],
+            [StatusPerizinan::Disetujui, -3, -2, -3, -2],
+            [StatusPerizinan::Disetujui, -5, -4, -5, -3],
             [StatusPerizinan::Dibatalkan, -7, -6, null, null],
         ];
 
@@ -288,6 +288,13 @@ class DevelopmentDataSeeder extends Seeder
                     'jenis' => $index % 2 === 0 ? 'keluar' : 'pulang',
                     'tgl_mulai' => $start,
                     'tgl_rencana_kembali' => $plannedReturn,
+                    'mulai_pada' => $start.' 00:00:00',
+                    'selesai_pada' => $plannedReturn.' 23:59:59',
+                    'realisasi' => $departureOffset === null
+                        ? ($status === StatusPerizinan::Disetujui ? 'belum_berangkat' : null)
+                        : ($actualOffset === null
+                            ? 'sedang_izin'
+                            : ($actualOffset > $returnOffset ? 'terlambat_kembali' : 'kembali')),
                     'tgl_berangkat_aktual' => $departureOffset === null
                         ? null
                         : now()->addDays($departureOffset)->startOfDay(),

@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'menit_terlambat',
     'catatan',
     'dicatat_oleh',
+    'perizinan_id',
 ])]
 class Kehadiran extends Model
 {

@@ -39,6 +39,8 @@ Setiap `AC-xx.n` = minimal satu test otomatis yang nama test-nya memuat ID terse
 - [ ] Laporan (export/print) → FR-11
 - [ ] Access control per peran → FR-01 + `01-actors-roles.md`
 - [ ] Keamanan, privasi, log aktivitas → FR-12 + NFR-02/03/09
+- [ ] Streak subuh & lencana → FR-14 (brief SantriLink)
+- [ ] Rapor mingguan otomatis → FR-15 (brief SantriLink)
 
 ## Skenario end-to-end API (pengganti UAT sementara)
 1. Admin input/impor santri + wali → akun wali terbentuk → wali login via API.

@@ -34,6 +34,7 @@ class UpdateJenisKegiatanRequest extends FormRequest
             'jam_selesai' => ['sometimes', 'required', 'date_format:H:i'],
             'wajib' => ['sometimes', 'required', 'boolean'],
             'is_active' => ['sometimes', 'required', 'boolean'],
+            'kode_sistem' => ['sometimes', 'nullable', 'string', 'max:100', Rule::unique('jenis_kegiatan', 'kode_sistem')->ignore((int) $this->route('jenis_kegiatan'))],
         ];
     }
 

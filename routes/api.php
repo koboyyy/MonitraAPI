@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AktivitasController;
 use App\Http\Controllers\Api\V1\AmbangPoinController;
 use App\Http\Controllers\Api\V1\AsramaController;
+use App\Http\Controllers\Api\V1\AuditLogController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DeviceTokenController;
@@ -18,7 +19,10 @@ use App\Http\Controllers\Api\V1\PelanggaranController;
 use App\Http\Controllers\Api\V1\PembayaranController;
 use App\Http\Controllers\Api\V1\PembinaanController;
 use App\Http\Controllers\Api\V1\PerizinanController;
+use App\Http\Controllers\Api\V1\RaporMingguanController;
 use App\Http\Controllers\Api\V1\SantriController;
+use App\Http\Controllers\Api\V1\SistemController;
+use App\Http\Controllers\Api\V1\StreakController;
 use App\Http\Controllers\Api\V1\TagihanController;
 use App\Http\Controllers\Api\V1\TunggakanController;
 use App\Http\Controllers\Api\V1\UangSakuController;
@@ -41,16 +45,22 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
     Route::get('/auth/me', [AuthController::class, 'me'])
         ->middleware(['token:access', 'password.changed']);
     Route::put('/auth/password', [AuthController::class, 'changePassword'])
-        ->middleware('token:access');
+        ->middleware(['token:access', 'throttle:password']);
 
     Route::middleware(['token:access', 'password.changed'])->group(function (): void {
+        Route::get('/audit-log', [AuditLogController::class, 'index'])
+            ->middleware('role:admin,pimpinan');
+        Route::get('/sistem/status-backup', [SistemController::class, 'statusBackup'])
+            ->middleware('role:admin,pimpinan');
+
         Route::get('/dashboard', [DashboardController::class, 'show'])
             ->middleware('role:admin,pimpinan,kepala_pengasuhan,bendahara,ustadz');
 
         Route::middleware('role:admin,pimpinan,kepala_pengasuhan,bendahara,ustadz')->group(function (): void {
             Route::get('/laporan', [LaporanController::class, 'index']);
             Route::get('/laporan/{kode}', [LaporanController::class, 'show']);
-            Route::get('/laporan/{kode}/export', [LaporanController::class, 'export']);
+            Route::get('/laporan/{kode}/export', [LaporanController::class, 'export'])
+                ->middleware('throttle:export');
         });
 
         Route::middleware('role:admin,pimpinan,kepala_pengasuhan,bendahara,ustadz')->group(function (): void {
@@ -85,10 +95,13 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
             Route::get('/perizinan/aktif', [PerizinanController::class, 'active']);
             Route::get('/perizinan/{perizinan}', [PerizinanController::class, 'show'])
                 ->whereNumber('perizinan');
+            Route::get('/perizinan/{perizinan}/lampiran', [PerizinanController::class, 'lampiran'])
+                ->whereNumber('perizinan');
         });
 
-        Route::middleware('role:admin,kepala_pengasuhan')->group(function (): void {
-            Route::post('/perizinan', [PerizinanController::class, 'store']);
+        Route::middleware('role:admin,kepala_pengasuhan,ustadz')->group(function (): void {
+            Route::post('/perizinan', [PerizinanController::class, 'store'])
+                ->middleware('idempotent');
             Route::put('/perizinan/{perizinan}', [PerizinanController::class, 'update'])
                 ->whereNumber('perizinan');
             Route::post('/perizinan/{perizinan}/berangkat', [PerizinanController::class, 'depart'])
@@ -97,9 +110,11 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
                 ->whereNumber('perizinan');
             Route::post('/perizinan/{perizinan}/batal', [PerizinanController::class, 'cancel'])
                 ->whereNumber('perizinan');
+            Route::post('/perizinan/{perizinan}/batalkan', [PerizinanController::class, 'batalkan'])
+                ->whereNumber('perizinan');
         });
 
-        Route::middleware('role:kepala_pengasuhan,pimpinan')->group(function (): void {
+        Route::middleware('role:kepala_pengasuhan,ustadz')->group(function (): void {
             Route::post('/perizinan/{perizinan}/setujui', [PerizinanController::class, 'approve'])
                 ->whereNumber('perizinan');
             Route::post('/perizinan/{perizinan}/tolak', [PerizinanController::class, 'reject'])
@@ -240,7 +255,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
             Route::post('/users', [UserController::class, 'store']);
             Route::put('/users/{user}', [UserController::class, 'update'])->whereNumber('user');
             Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])
-                ->whereNumber('user');
+                ->whereNumber('user')
+                ->middleware('throttle:password');
             Route::patch('/users/{user}/status', [UserController::class, 'setStatus'])
                 ->whereNumber('user');
         });
@@ -249,7 +265,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
             Route::get('/santri/import/template', [SantriController::class, 'template'])
                 ->middleware('role:admin');
             Route::post('/santri/import', [SantriController::class, 'import'])
-                ->middleware('role:admin');
+                ->middleware(['role:admin', 'throttle:upload']);
             Route::get('/santri', [SantriController::class, 'index']);
             Route::get('/santri/{santri}/ringkasan', [SantriController::class, 'summary'])->whereNumber('santri');
             Route::get('/santri/{santri}', [SantriController::class, 'show'])->whereNumber('santri');
@@ -262,6 +278,35 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
             Route::get('/kelas/{kelas}', [KelasController::class, 'show'])->whereNumber('kelas');
             Route::get('/asrama', [AsramaController::class, 'index']);
             Route::get('/asrama/{asrama}', [AsramaController::class, 'show'])->whereNumber('asrama');
+        });
+
+        Route::middleware('role:admin,pimpinan,kepala_pengasuhan,ustadz')->group(function (): void {
+            Route::get('/santri/{santri}/streak', [StreakController::class, 'show'])
+                ->whereNumber('santri');
+        });
+
+        Route::middleware('role:admin,ustadz')->group(function (): void {
+            Route::get('/rapor-mingguan', [RaporMingguanController::class, 'index']);
+            Route::get('/rapor-mingguan/{rapor}', [RaporMingguanController::class, 'show'])
+                ->whereNumber('rapor');
+            Route::get('/rapor-mingguan/{rapor}/pdf', [RaporMingguanController::class, 'pdf'])
+                ->whereNumber('rapor');
+        });
+
+        Route::middleware('role:ustadz')->group(function (): void {
+            Route::put('/rapor-mingguan/{rapor}/catatan', [RaporMingguanController::class, 'catatan'])
+                ->whereNumber('rapor');
+            Route::post('/rapor-mingguan/{rapor}/siap', [RaporMingguanController::class, 'siap'])
+                ->whereNumber('rapor');
+            Route::post('/rapor-mingguan/{rapor}/kirim', [RaporMingguanController::class, 'kirim'])
+                ->whereNumber('rapor');
+            Route::post('/rapor-mingguan/{rapor}/kirim-ulang', [RaporMingguanController::class, 'kirimUlang'])
+                ->whereNumber('rapor');
+        });
+
+        Route::middleware('role:admin')->group(function (): void {
+            Route::get('/pengaturan/rapor', [RaporMingguanController::class, 'settingShow']);
+            Route::put('/pengaturan/rapor', [RaporMingguanController::class, 'settingUpdate']);
         });
 
         Route::middleware('role:wali')->group(function (): void {
@@ -288,6 +333,17 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
                 ->whereNumber('santri');
             Route::get('/wali/santri/{santri}/perizinan', [WaliPerizinanController::class, 'index'])
                 ->whereNumber('santri');
+            Route::post('/wali/santri/{santri}/perizinan', [WaliPerizinanController::class, 'store'])
+                ->middleware(['idempotent', 'throttle:10,1'])
+                ->whereNumber('santri');
+            Route::get('/wali/santri/{santri}/perizinan/{perizinan}', [WaliPerizinanController::class, 'show'])
+                ->whereNumber(['santri', 'perizinan']);
+            Route::put('/wali/santri/{santri}/perizinan/{perizinan}', [WaliPerizinanController::class, 'update'])
+                ->whereNumber(['santri', 'perizinan']);
+            Route::delete('/wali/santri/{santri}/perizinan/{perizinan}', [WaliPerizinanController::class, 'destroy'])
+                ->whereNumber(['santri', 'perizinan']);
+            Route::get('/wali/santri/{santri}/perizinan/{perizinan}/lampiran', [WaliPerizinanController::class, 'lampiran'])
+                ->whereNumber(['santri', 'perizinan']);
             Route::get('/wali/santri/{santri}/pelanggaran', [WaliDisiplinController::class, 'pelanggaran'])
                 ->whereNumber('santri');
             Route::get('/wali/santri/{santri}/pembinaan', [WaliDisiplinController::class, 'pembinaan'])
@@ -300,7 +356,16 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
                 ->whereNumber(['santri', 'pembayaran']);
             Route::get('/wali/santri/{santri}/ringkasan', [WaliController::class, 'santriSummary'])
                 ->whereNumber('santri');
+            Route::get('/wali/santri/{santri}/streak', [StreakController::class, 'waliShow'])
+                ->whereNumber('santri');
+            Route::get('/wali/santri/{santri}/rapor', [RaporMingguanController::class, 'waliArsip'])
+                ->whereNumber('santri');
+            Route::get('/wali/santri/{santri}/rapor/{rapor}', [RaporMingguanController::class, 'waliShow'])
+                ->whereNumber(['santri', 'rapor']);
+            Route::get('/wali/santri/{santri}/rapor/{rapor}/pdf', [RaporMingguanController::class, 'waliPdf'])
+                ->whereNumber(['santri', 'rapor']);
             Route::get('/wali/santri/{santri}/ringkasan/export', [WaliController::class, 'ringkasanExport'])
+                ->middleware('throttle:export')
                 ->whereNumber('santri');
             Route::get('/wali/santri/{santri}', [WaliController::class, 'santriShow'])->whereNumber('santri');
         });

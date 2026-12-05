@@ -20,4 +20,5 @@ enum TipeNotifikasi: string
     case TagihanH3 = 'tagihan_h3';
     case TagihanLewatTempo = 'tagihan_lewat_tempo';
     case UangSakuTransaksi = 'uang_saku_transaksi';
+    case RaporMingguan = 'rapor_mingguan';
 }

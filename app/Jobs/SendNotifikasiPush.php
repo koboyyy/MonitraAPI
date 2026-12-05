@@ -5,18 +5,24 @@ namespace App\Jobs;
 use App\Enums\PushStatus;
 use App\Models\Notifikasi;
 use App\Services\PushProvider;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
 
-class SendNotifikasiPush implements ShouldQueue
+class SendNotifikasiPush implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
     public int $tries = 3;
 
     /** @var array<int, int> */
-    public array $backoff = [60, 300];
+    public array $backoff = [60, 300, 900];
+
+    public function uniqueId(): string
+    {
+        return 'notifikasi-push-'.$this->notifikasiId;
+    }
 
     public function __construct(private int $notifikasiId) {}
 

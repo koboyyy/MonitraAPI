@@ -19,7 +19,7 @@ Data induk · aktivitas harian · kehadiran/keterlambatan · perizinan keluar/pu
 Sistem akademik penuh (nilai/rapor mapel), kepegawaian, payment gateway/bank/sistem pemerintah, mode offline, multi-pesantren (hanya satu pondok mitra).
 
 ## Batasan (Constraints)
-- Wali hanya melihat data anaknya (read-only); input hanya oleh pengurus (klien web kelak).
+- Wali hanya mengakses data anaknya; satu-satunya yang boleh ditulis wali: perizinan anaknya, token perangkat, profil sendiri. Input lain hanya oleh pengurus (klien web kelak).
 - Butuh koneksi internet untuk sinkronisasi.
 - Pembayaran dicatat manual oleh bendahara.
 - Implementasi pada satu pondok mitra.

@@ -6,6 +6,8 @@ use App\Models\AuditLog;
 
 class AuditService
 {
+    public function __construct(private Redactor $redactor) {}
+
     public function log(
         ?int $userId,
         string $action,
@@ -21,33 +23,10 @@ class AuditService
             'aksi' => $action,
             'entitas' => $entity,
             'entitas_id' => $entityId === null ? null : (string) $entityId,
-            'sebelum' => $this->sanitize($before),
-            'sesudah' => $this->sanitize($after),
+            'sebelum' => $this->redactor->sanitizeArray($before),
+            'sesudah' => $this->redactor->sanitizeArray($after),
             'ip' => $ip,
             'user_agent' => $userAgent,
         ]);
-    }
-
-    /**
-     * @param  array<string, mixed>|null  $values
-     * @return array<string, mixed>|null
-     */
-    private function sanitize(?array $values): ?array
-    {
-        if ($values === null) {
-            return null;
-        }
-
-        $safe = [];
-
-        foreach ($values as $key => $value) {
-            if (preg_match('/password|token|secret|hash/i', (string) $key) === 1) {
-                continue;
-            }
-
-            $safe[$key] = is_array($value) ? $this->sanitize($value) : $value;
-        }
-
-        return $safe;
     }
 }

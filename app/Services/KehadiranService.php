@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Enums\StatusKehadiran;
 use App\Enums\StatusSantri;
 use App\Enums\TipeNotifikasi;
+use App\Events\KehadiranSubuhDiubah;
+use App\Exceptions\ConflictException;
 use App\Models\JenisKegiatan;
 use App\Models\Kehadiran;
 use App\Models\Santri;
@@ -53,7 +55,7 @@ class KehadiranService
             ->where('tanggal', $tanggal)
             ->get()
             ->keyBy('santri_id');
-        $permitsBySantri = $this->perizinanService->izinAktifPadaTanggal(
+        $permitsBySantri = $this->perizinanService->izinDisetujuiPada(
             $santriIds,
             $tanggal,
         );
@@ -75,6 +77,7 @@ class KehadiranService
                 'menit_terlambat' => $attendance?->menit_terlambat ?? 0,
                 'catatan' => $attendance?->catatan,
                 'otomatis_izin' => $attendance === null && $permitIsActive,
+                'terkunci' => $attendance?->perizinan_id !== null,
             ];
         })->all();
     }
@@ -511,6 +514,19 @@ class KehadiranService
             'tanggal' => Carbon::parse($attributes['tanggal'])->startOfDay(),
         ];
         $existing = Kehadiran::query()->where($key)->first();
+        if ($existing !== null
+            && $existing->perizinan_id !== null
+            && $existing->status->value !== (string) $attributes['status']->value) {
+            throw new ConflictException(
+                'Kehadiran terkunci karena berasal dari perizinan.',
+                'KEHADIRAN_TERKUNCI_IZIN',
+            );
+        }
+        if ($existing !== null
+            && $existing->perizinan_id !== null
+            && $existing->status->value === (string) $attributes['status']->value) {
+            return $existing->load($this->relations());
+        }
         $before = $existing === null ? null : $this->snapshot($existing);
         $previousStatus = $existing?->status->value;
         $attendance = Kehadiran::query()->updateOrCreate($key, [
@@ -534,6 +550,12 @@ class KehadiranService
             && $attendance->status === StatusKehadiran::Alpa
             && ($attendance->wasRecentlyCreated || $previousStatus !== StatusKehadiran::Alpa->value)) {
             $this->scheduleAlpaNotification($attendance, $kind);
+        }
+
+        if ($kind->kode_sistem === 'subuh_berjamaah') {
+            DB::afterCommit(function () use ($attendance): void {
+                event(new KehadiranSubuhDiubah((int) $attendance->santri_id));
+            });
         }
 
         return $attendance->load($this->relations());

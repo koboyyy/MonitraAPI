@@ -61,6 +61,22 @@ class Lp08RingkasanSantri implements Laporan
     {
         $data = $this->total($filter, $user);
 
+        return LazyCollection::make($this->buildRows($data));
+    }
+
+    public function barisUntukWali(array $filter, User $waliUser): iterable
+    {
+        $data = $this->totalUntukWali($filter, $waliUser);
+
+        return LazyCollection::make($this->buildRows($data));
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return list<array<string, mixed>>
+     */
+    private function buildRows(array $data): array
+    {
         $rows = [
             ['bagian' => 'Profil', 'indikator' => 'NIS / Nama', 'nilai' => $data['profil']['nis'].' - '.$data['profil']['nama']],
             ['bagian' => 'Profil', 'indikator' => 'Kelas / Asrama', 'nilai' => $data['profil']['kelas'].' / '.$data['profil']['asrama']],
@@ -74,7 +90,7 @@ class Lp08RingkasanSantri implements Laporan
             ['bagian' => 'Keuangan', 'indikator' => 'Saldo Uang Saku', 'nilai' => $this->helper->formatUang((int) $data['keuangan']['saldo_uang_saku'])],
         ];
 
-        return LazyCollection::make($rows);
+        return $rows;
     }
 
     public function total(array $filter, User $user): array

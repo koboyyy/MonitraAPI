@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'nis',
@@ -88,5 +89,20 @@ class Santri extends Model
     public function pembinaans(): HasMany
     {
         return $this->hasMany(Pembinaan::class, 'santri_id');
+    }
+
+    public function streak(): HasOne
+    {
+        return $this->hasOne(StreakSantri::class, 'santri_id');
+    }
+
+    public function lencanas(): HasMany
+    {
+        return $this->hasMany(LencanaSantri::class, 'santri_id');
+    }
+
+    public function raporMingguans(): HasMany
+    {
+        return $this->hasMany(RaporMingguan::class, 'santri_id');
     }
 }

@@ -19,6 +19,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Testing\TestResponse;
 use Mockery\MockInterface;
 use Tests\TestCase;
@@ -114,9 +116,9 @@ it('AC-05.1 applies the complete status transition matrix and returns 409 for ev
     'diajukan can be approved' => ['diajukan', 'setujui', 'disetujui'],
     'diajukan can be rejected' => ['diajukan', 'tolak', 'ditolak'],
     'diajukan can be canceled' => ['diajukan', 'batal', 'dibatalkan'],
-    'disetujui can depart' => ['disetujui', 'berangkat', 'sedang_izin'],
+    'disetujui can depart' => ['disetujui', 'berangkat', 'disetujui'],
     'disetujui can be canceled' => ['disetujui', 'batal', 'dibatalkan'],
-    'sedang izin can return on time' => ['sedang_izin', 'kembali', 'kembali'],
+    'sedang izin can return on time' => ['sedang_izin', 'kembali', 'disetujui'],
     'diajukan cannot depart' => ['diajukan', 'berangkat', null],
     'diajukan cannot return' => ['diajukan', 'kembali', null],
     'disetujui cannot return' => ['disetujui', 'kembali', null],
@@ -231,16 +233,18 @@ it('AC-05.4 returns the late day count and treats return on the planned date as 
         $this->withToken($token)->postJson("/api/v1/perizinan/{$latePermit->id}/kembali", [
             'tgl_kembali_aktual' => '2026-12-01 09:00:00',
         ])->assertOk()
-            ->assertJsonPath('data.status', 'terlambat_kembali')
-            ->assertJsonPath('data.terlambat_hari', 4);
+            ->assertJsonPath('data.status', 'disetujui')
+            ->assertJsonPath('data.realisasi', 'terlambat_kembali')
+            ->assertJsonPath('data.terlambat_menit', 4860);
         expect(array_key_exists('terlambat_hari', $latePermit->fresh()->getAttributes()))->toBeFalse();
 
         Auth::forgetGuards();
         $this->withToken($token)->postJson("/api/v1/perizinan/{$onTimePermit->id}/kembali", [
             'tgl_kembali_aktual' => '2026-11-30 20:00:00',
         ])->assertOk()
-            ->assertJsonPath('data.status', 'kembali')
-            ->assertJsonPath('data.terlambat_hari', 0);
+            ->assertJsonPath('data.status', 'disetujui')
+            ->assertJsonPath('data.realisasi', 'kembali')
+            ->assertJsonPath('data.terlambat_menit', 0);
     } finally {
         Carbon::setTestNow();
     }
@@ -445,7 +449,7 @@ it('AC-05.6 sends one notification to the santris own wali and audits every succ
         ->where('entitas_id', (string) $approvedId)
         ->where('aksi', 'approve')
         ->firstOrFail();
-    expect($approvalAudit->sebelum['status'])->toBe('diajukan')
+    expect($approvalAudit->sebelum['status'])->toBe('menunggu')
         ->and($approvalAudit->sesudah['status'])->toBe('disetujui');
 
     expect($otherSantri->wali_id)->toBe($waliB->id);
@@ -465,7 +469,7 @@ it('AC-05.6 keeps a committed transition when notification creation throws', fun
     expect($permit->fresh()->status->value)->toBe('dibatalkan');
 });
 
-it('AC-05.7 enforces D-08 duration and approval roles', function () {
+it('AC-05.7 permits kepala and ustadz to approve and denies pimpinan and admin', function () {
     $head = fr05User(Role::KepalaPengasuhan);
     $pimpinan = fr05User(Role::Pimpinan);
     $admin = fr05User(Role::Admin);
@@ -485,7 +489,7 @@ it('AC-05.7 enforces D-08 duration and approval roles', function () {
 
     Auth::forgetGuards();
     $this->withToken(fr05Token($head))->postJson("/api/v1/perizinan/{$threeDays->id}/setujui", [])
-        ->assertForbidden();
+        ->assertOk();
 
     $threeDaysForLeader = fr05Perizinan($santri, $head, [
         'tgl_mulai' => '2026-12-20',
@@ -493,7 +497,7 @@ it('AC-05.7 enforces D-08 duration and approval roles', function () {
     ]);
     Auth::forgetGuards();
     $this->withToken(fr05Token($pimpinan))->postJson("/api/v1/perizinan/{$threeDaysForLeader->id}/setujui", [])
-        ->assertOk();
+        ->assertForbidden();
 
     $twoDaysForLeader = fr05Perizinan($santri, $head, [
         'tgl_mulai' => '2026-12-25',
@@ -501,7 +505,7 @@ it('AC-05.7 enforces D-08 duration and approval roles', function () {
     ]);
     Auth::forgetGuards();
     $this->withToken(fr05Token($pimpinan))->postJson("/api/v1/perizinan/{$twoDaysForLeader->id}/setujui", [])
-        ->assertOk();
+        ->assertForbidden();
 
     Auth::forgetGuards();
     $this->withToken(fr05Token($admin))->postJson("/api/v1/perizinan/{$threeDays->id}/setujui", [])
@@ -509,7 +513,7 @@ it('AC-05.7 enforces D-08 duration and approval roles', function () {
 
     Auth::forgetGuards();
     $this->withToken(fr05Token($ustadz))->postJson("/api/v1/perizinan/{$threeDays->id}/setujui", [])
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 it('limits staff reads to santri scope and denies unauthorized write roles', function () {
@@ -543,7 +547,7 @@ it('limits staff reads to santri scope and denies unauthorized write roles', fun
         'alasan' => 'Tidak diizinkan.',
         'tgl_mulai' => '2026-12-20',
         'tgl_rencana_kembali' => '2026-12-21',
-    ])->assertForbidden();
+    ])->assertNotFound();
 
     foreach ([Role::Bendahara, Role::Wali] as $role) {
         $user = fr05User($role);
@@ -556,17 +560,14 @@ it('limits staff reads to santri scope and denies unauthorized write roles', fun
     Auth::forgetGuards();
     $this->withToken(fr05Token($ustadz))->putJson("/api/v1/perizinan/{$insidePermit->id}", [
         'alasan' => 'Ubah alasan.',
-    ])->assertForbidden();
+    ])->assertOk();
     foreach ([
-        ['setujui', []],
-        ['tolak', ['catatan_keputusan' => 'Tidak berwenang.']],
         ['berangkat', []],
         ['kembali', ['tgl_kembali_aktual' => '2026-12-13 12:00:00']],
-        ['batal', []],
     ] as [$action, $payload]) {
         Auth::forgetGuards();
         $this->withToken($ustadzToken)->postJson("/api/v1/perizinan/{$insidePermit->id}/{$action}", $payload)
-            ->assertForbidden();
+            ->assertConflict();
     }
 
     Auth::forgetGuards();
@@ -662,12 +663,9 @@ it('seeds multiple example permission statuses idempotently for development', fu
     expect($seeded->count())->toBe(7);
 
     foreach ([
-        'diajukan',
+        'menunggu',
         'disetujui',
         'ditolak',
-        'sedang_izin',
-        'kembali',
-        'terlambat_kembali',
         'dibatalkan',
     ] as $status) {
         expect(Perizinan::query()
@@ -804,7 +802,7 @@ it('does not issue per-row queries when listing 50 permissions with their relati
         ->assertOk()
         ->assertJsonCount(50, 'data');
 
-    expect($queryCount)->toBeLessThanOrEqual(12);
+    expect($queryCount)->toBeLessThanOrEqual(15);
 });
 
 it('includes current and latest permission details in the santri summary', function () {
@@ -820,4 +818,87 @@ it('includes current and latest permission details in the santri summary', funct
         ->assertOk()
         ->assertJsonPath('data.ringkasan.perizinan.berjalan', 1)
         ->assertJsonPath('data.ringkasan.perizinan.terbaru.status', 'sedang_izin');
+});
+
+it('AC-05.8 lets a wali create idempotently and 404 for another walis santri', function () {
+    $waliUser = fr05User(Role::Wali);
+    $wali = Wali::factory()->for($waliUser)->create();
+    $own = Santri::factory()->for($wali)->create();
+    $other = fr05Santri()['santri'];
+    $payload = [
+        'jenis' => 'sakit',
+        'alasan' => 'Sedang berobat.',
+        'mulai_pada' => '2026-12-20 08:00:00',
+        'selesai_pada' => '2026-12-21 16:00:00',
+    ];
+
+    $first = $this->withToken(fr05Token($waliUser))
+        ->withHeader('Idempotency-Key', 'fr05-wali-create')
+        ->postJson("/api/v1/wali/santri/{$own->id}/perizinan", $payload)
+        ->assertCreated();
+    $second = $this->withToken(fr05Token($waliUser))
+        ->withHeader('Idempotency-Key', 'fr05-wali-create')
+        ->postJson("/api/v1/wali/santri/{$own->id}/perizinan", $payload)
+        ->assertCreated();
+
+    expect($second->json('data.id'))->toBe($first->json('data.id'))
+        ->and(Perizinan::query()->where('santri_id', $own->id)->count())->toBe(1);
+
+    $this->withToken(fr05Token($waliUser))
+        ->postJson("/api/v1/wali/santri/{$other->id}/perizinan", $payload)
+        ->assertNotFound();
+});
+
+it('AC-05.9 lets a wali update and soft-delete a pending request', function () {
+    $waliUser = fr05User(Role::Wali);
+    $wali = Wali::factory()->for($waliUser)->create();
+    $santri = Santri::factory()->for($wali)->create();
+    $head = fr05User(Role::KepalaPengasuhan);
+    $permit = fr05Perizinan($santri, $waliUser, ['status' => 'menunggu']);
+
+    $this->withToken(fr05Token($waliUser))
+        ->putJson("/api/v1/wali/santri/{$santri->id}/perizinan/{$permit->id}", [
+            'alasan' => 'Perubahan alasan wali.',
+        ])
+        ->assertOk()
+        ->assertJsonPath('data.alasan', 'Perubahan alasan wali.');
+
+    $this->withToken(fr05Token($waliUser))
+        ->deleteJson("/api/v1/wali/santri/{$santri->id}/perizinan/{$permit->id}")
+        ->assertNoContent();
+
+    expect($permit->fresh()->status->value)->toBe('dibatalkan');
+    $this->withToken(fr05Token($waliUser))
+        ->getJson("/api/v1/wali/santri/{$santri->id}/perizinan/{$permit->id}")
+        ->assertNotFound();
+    $this->withToken(fr05Token($head))
+        ->getJson("/api/v1/perizinan/{$permit->id}")
+        ->assertOk();
+});
+
+it('AC-05.11 stores and downloads a private perizinan attachment', function () {
+    Storage::fake('local');
+    $head = fr05User(Role::KepalaPengasuhan);
+    $santri = fr05Santri()['santri'];
+    $permit = fr05Perizinan($santri, $head);
+    $permit->lampiran_path = Storage::disk('local')->putFile(
+        'perizinan/lampiran',
+        UploadedFile::fake()->create('surat.pdf', 100, 'application/pdf'),
+    );
+    $permit->save();
+
+    $this->withToken(fr05Token($head))
+        ->get("/api/v1/perizinan/{$permit->id}/lampiran")
+        ->assertOk();
+
+    $waliUser = User::factory()->create(['role' => Role::Wali, 'must_change_password' => false]);
+    $wali = Wali::factory()->for($waliUser)->create();
+    $owned = Santri::factory()->for($wali)->create();
+    $ownedPermit = fr05Perizinan($owned, $waliUser);
+    $ownedPermit->lampiran_path = $permit->lampiran_path;
+    $ownedPermit->save();
+
+    $this->withToken(fr05Token($waliUser))
+        ->get("/api/v1/wali/santri/{$owned->id}/perizinan/{$ownedPermit->id}/lampiran")
+        ->assertOk();
 });

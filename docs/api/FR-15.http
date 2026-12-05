@@ -1,0 +1,59 @@
+### Daftar rapor pengurus
+GET {{base_url}}/api/v1/rapor-mingguan?kelas_id=1&status=terkirim&periode_selesai=2026-12-11
+Authorization: Bearer {{admin_token}}
+
+### Pratinjau rapor
+GET {{base_url}}/api/v1/rapor-mingguan/1
+Authorization: Bearer {{ustadz_token}}
+
+### Simpan catatan ustadz
+PUT {{base_url}}/api/v1/rapor-mingguan/1/catatan
+Authorization: Bearer {{ustadz_token}}
+Content-Type: application/json
+
+{
+  "catatan_ustadz": "Terus tingkatkan kehadiran dan setoran tahfidz."
+}
+
+### Tandai siap kirim
+POST {{base_url}}/api/v1/rapor-mingguan/1/siap
+Authorization: Bearer {{ustadz_token}}
+
+### Kirim rapor
+POST {{base_url}}/api/v1/rapor-mingguan/1/kirim
+Authorization: Bearer {{ustadz_token}}
+
+### Kirim ulang rapor
+POST {{base_url}}/api/v1/rapor-mingguan/1/kirim-ulang
+Authorization: Bearer {{ustadz_token}}
+
+### Unduh PDF rapor pengurus
+GET {{base_url}}/api/v1/rapor-mingguan/1/pdf
+Authorization: Bearer {{admin_token}}
+
+### Arsip rapor wali
+GET {{base_url}}/api/v1/wali/santri/1/rapor
+Authorization: Bearer {{wali_token}}
+
+### Detail rapor wali
+GET {{base_url}}/api/v1/wali/santri/1/rapor/1
+Authorization: Bearer {{wali_token}}
+
+### PDF rapor wali
+GET {{base_url}}/api/v1/wali/santri/1/rapor/1/pdf
+Authorization: Bearer {{wali_token}}
+
+### Pengaturan rapor
+GET {{base_url}}/api/v1/pengaturan/rapor
+Authorization: Bearer {{admin_token}}
+
+PUT {{base_url}}/api/v1/pengaturan/rapor
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "hari": 5,
+  "jam": "16:00",
+  "pesan_pembuka": "Semoga rapor ini menjadi bekal untuk tumbuh lebih baik setiap minggu.",
+  "siapkan_jam_sebelum": 24
+}

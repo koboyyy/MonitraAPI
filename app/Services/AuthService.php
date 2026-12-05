@@ -78,14 +78,18 @@ class AuthService
         });
     }
 
-    public function logout(User $user, PersonalAccessToken $accessToken): void
+    public function logout(User $user, PersonalAccessToken $accessToken, ?string $deviceToken = null): void
     {
-        DB::transaction(function () use ($user, $accessToken): void {
+        DB::transaction(function () use ($user, $accessToken, $deviceToken): void {
             $refreshTokenName = str_replace(':access', ':refresh', $accessToken->name);
 
             $user->tokens()->where('name', $refreshTokenName)->delete();
             $accessToken->delete();
-            $user->deviceTokens()->delete();
+            if ($deviceToken !== null) {
+                $user->deviceTokens()->where('token', $deviceToken)->delete();
+            } else {
+                $user->deviceTokens()->delete();
+            }
         });
     }
 
@@ -108,6 +112,7 @@ class AuthService
             'failed_login_count' => 0,
             'locked_until' => null,
         ])->save();
+        $user->tokens()->delete();
 
         $this->auditService->log(
             $user->id,

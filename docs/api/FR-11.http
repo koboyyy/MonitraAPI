@@ -123,10 +123,20 @@ GET {{host}}/api/v1/laporan/LP-08/export?santri_id={{santriId}}&format=pdf&dari=
 Authorization: Bearer {{kepalaToken}}
 Accept: application/pdf
 
+### Ekspor XLSX — LP-08 Ringkasan Perkembangan Santri
+GET {{host}}/api/v1/laporan/LP-08/export?santri_id={{santriId}}&format=xlsx&dari=2026-12-01&sampai=2026-12-31
+Authorization: Bearer {{kepalaToken}}
+Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
 ### Ekspor PDF — Varian Wali LP-08 (Anak Sendiri, Tanpa Catatan Pembinaan & Nama Petugas)
 GET {{host}}/api/v1/wali/santri/{{santriId}}/ringkasan/export?format=pdf&dari=2026-12-01&sampai=2026-12-31
 Authorization: Bearer {{waliToken}}
 Accept: application/pdf
+
+### Ekspor XLSX — Varian Wali LP-08
+GET {{host}}/api/v1/wali/santri/{{santriId}}/ringkasan/export?format=xlsx&dari=2026-12-01&sampai=2026-12-31
+Authorization: Bearer {{waliToken}}
+Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
 
 ### Error 403 — Role Tidak Diizinkan (Bendahara mengakses LP-01)
 GET {{host}}/api/v1/laporan/LP-01
@@ -157,7 +167,6 @@ Accept: application/json
 #     "details": [{"field": "sampai", "message": "Tanggal sampai harus sama atau setelah tanggal dari."}]
 #   }
 # }
-
 ### Error 422 — Laporan Melebihi Batas Baris Ekspor
 GET {{host}}/api/v1/laporan/LP-01/export?format=pdf&dari=2026-01-01&sampai=2026-12-31
 Authorization: Bearer {{adminToken}}
@@ -168,20 +177,6 @@ Accept: application/json
 #   "error": {
 #     "code": "LAPORAN_TERLALU_BESAR",
 #     "message": "Jumlah baris laporan melebihi batas ekspor PDF (maksimal 500 baris). Silakan persempit filter periode, kelas, atau santri.",
-#     "details": []
-#   }
-# }
-
-### Error 422 — Format Tidak Didukung (LP-08 XLSX)
-GET {{host}}/api/v1/laporan/LP-08/export?santri_id={{santriId}}&format=xlsx
-Authorization: Bearer {{adminToken}}
-Accept: application/json
-
-# 422
-# {
-#   "error": {
-#     "code": "FORMAT_TIDAK_DIDUKUNG",
-#     "message": "Format ekspor XLSX tidak didukung untuk laporan LP-08. Gunakan format PDF.",
 #     "details": []
 #   }
 # }

@@ -55,11 +55,12 @@ class Lp03Perizinan implements Laporan
             ['key' => 'nis', 'label' => 'NIS', 'tipe' => 'teks'],
             ['key' => 'nama', 'label' => 'Nama Santri', 'tipe' => 'teks'],
             ['key' => 'jenis', 'label' => 'Jenis Izin', 'tipe' => 'teks'],
-            ['key' => 'tgl_mulai', 'label' => 'Tgl Mulai', 'tipe' => 'tanggal'],
-            ['key' => 'tgl_rencana_kembali', 'label' => 'Rencana Kembali', 'tipe' => 'tanggal'],
-            ['key' => 'tgl_kembali_aktual', 'label' => 'Kembali Aktual', 'tipe' => 'tanggal'],
+            ['key' => 'mulai_pada', 'label' => 'Mulai Pada', 'tipe' => 'teks'],
+            ['key' => 'selesai_pada', 'label' => 'Selesai Pada', 'tipe' => 'teks'],
+            ['key' => 'diajukan_oleh', 'label' => 'Diajukan Oleh', 'tipe' => 'teks'],
             ['key' => 'status', 'label' => 'Status', 'tipe' => 'teks'],
-            ['key' => 'terlambat_hari', 'label' => 'Terlambat (Hari)', 'tipe' => 'angka'],
+            ['key' => 'realisasi', 'label' => 'Realisasi', 'tipe' => 'teks'],
+            ['key' => 'terlambat_menit', 'label' => 'Terlambat (Menit)', 'tipe' => 'angka'],
         ];
     }
 

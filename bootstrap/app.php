@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\ApiValidationException;
 use App\Exceptions\AuthenticationFailedException;
 use App\Exceptions\ConflictException;
 use App\Exceptions\LaporanException;
@@ -26,7 +27,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
-        health: '/healthz',
         apiPrefix: 'api/v1',
     )
     ->withMiddleware(function (Middleware $middleware): void {
@@ -57,6 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
             $status = match (true) {
                 $exception instanceof LaporanException => $exception->status,
+                $exception instanceof ApiValidationException => 422,
                 $exception instanceof ValidationException => 422,
                 $exception instanceof AuthenticationFailedException,
                 $exception instanceof AuthenticationException => 401,
@@ -70,11 +71,16 @@ return Application::configure(basePath: dirname(__DIR__))
 
             $code = match (true) {
                 $exception instanceof LaporanException => $exception->errorCode,
+                $exception instanceof ApiValidationException => $exception->errorCode(),
                 $status === 400 => 'BAD_REQUEST',
                 $status === 401 => 'UNAUTHENTICATED',
                 $status === 403 => 'FORBIDDEN',
                 $status === 404 => 'NOT_FOUND',
-                $status === 409 => 'CONFLICT',
+                $status === 409 => (
+                    $exception instanceof ConflictException
+                        ? ($exception->errorCode() ?? 'CONFLICT')
+                        : 'CONFLICT'
+                ),
                 $status === 422 => 'VALIDATION_ERROR',
                 $status === 429 => 'RATE_LIMITED',
                 default => 'INTERNAL_ERROR',
@@ -84,6 +90,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $exception instanceof LaporanException,
                 $exception instanceof AuthenticationFailedException,
                 $exception instanceof ConflictException,
+                $exception instanceof ApiValidationException,
                 $exception instanceof AuthorizationException => $exception->getMessage(),
                 $status === 400 => __('api.errors.bad_request'),
                 $status === 401 => __('api.errors.unauthenticated'),

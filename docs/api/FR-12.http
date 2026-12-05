@@ -1,0 +1,13 @@
+### Audit log (admin/pimpinan)
+GET {{baseUrl}}/audit-log?aksi=export&per_page=20
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Status backup (admin/pimpinan)
+GET {{baseUrl}}/sistem/status-backup
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+### Health (tanpa auth)
+GET /healthz
+Accept: application/json

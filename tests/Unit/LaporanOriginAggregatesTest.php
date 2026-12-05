@@ -158,16 +158,25 @@ it('computes AktivitasService, PerizinanService, and TagihanService report aggre
         ->and($aktivitasRekap['baris'][0]['rata_nilai_tahfidz'])->toBe(85.0)
         ->and($aktivitasRekap['baris'][0]['ibadah'])->toBe(1);
 
+    $diajukanOleh = User::factory()->create(['name' => 'Pengaju Tes']);
     Perizinan::factory()->for($santri)->create([
         'tgl_mulai' => '2026-12-01',
         'tgl_rencana_kembali' => '2026-12-03',
+        'mulai_pada' => '2026-12-01 00:00:00',
+        'selesai_pada' => '2026-12-03 23:59:59',
         'tgl_kembali_aktual' => '2026-12-05 10:00:00',
+        'diajukan_oleh' => $diajukanOleh->id,
         'status' => StatusPerizinan::TerlambatKembali,
     ]);
 
     $izinRows = app(PerizinanService::class)->rekapLaporan(['dari' => '2026-12-01', 'sampai' => '2026-12-31'], $admin)->all();
     expect($izinRows)->toHaveCount(1)
-        ->and($izinRows[0]['terlambat_hari'])->toBe(2);
+        ->and($izinRows[0]['mulai_pada'])->toBe('2026-12-01T00:00:00+07:00')
+        ->and($izinRows[0]['selesai_pada'])->toBe('2026-12-03T23:59:59+07:00')
+        ->and($izinRows[0]['diajukan_oleh'])->toBe('Pengaju Tes')
+        ->and($izinRows[0]['status'])->toBe('disetujui')
+        ->and($izinRows[0]['realisasi'])->toBe('terlambat_kembali')
+        ->and($izinRows[0]['terlambat_menit'])->toBeGreaterThan(0);
 
     $jenisTagihan = JenisTagihan::factory()->create(['nama' => 'SPP']);
     $tagihan = Tagihan::factory()->for($santri)->for($jenisTagihan, 'jenisTagihan')->create([

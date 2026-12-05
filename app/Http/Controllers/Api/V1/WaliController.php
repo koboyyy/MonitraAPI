@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Exceptions\LaporanException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MasterIndexRequest;
 use App\Http\Requests\SantriIndexRequest;
@@ -25,6 +24,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class WaliController extends Controller
 {
@@ -127,14 +127,10 @@ class WaliController extends Controller
         );
     }
 
-    public function ringkasanExport(Request $request, int $santri): Response
+    public function ringkasanExport(Request $request, int $santri): Response|BinaryFileResponse
     {
         $this->ownedSantri($request, $santri);
         $validated = $this->laporanFilterValidator->validateWaliRingkasan($request->query());
-
-        if ($validated['format'] !== 'pdf') {
-            throw LaporanException::formatTidakDidukung('LP-08', $validated['format']);
-        }
 
         $laporan = $this->laporanRegistry->get('LP-08');
         $filter = [
@@ -142,6 +138,28 @@ class WaliController extends Controller
             'dari' => $validated['dari'],
             'sampai' => $validated['sampai'],
         ];
+
+        if ($validated['format'] === 'xlsx') {
+            $result = $this->laporanRenderer->toXlsx($laporan, $filter, $request->user(), true);
+
+            $this->auditService->log(
+                (int) $request->user()->id,
+                'export',
+                'laporan',
+                $laporan->kode(),
+                null,
+                [
+                    'kode' => $laporan->kode(),
+                    'format' => 'xlsx',
+                    'filter' => $this->laporanMetadataHelper->activeFilter($filter),
+                    'jumlah_baris' => $result['jumlah_baris'],
+                ],
+                $request->ip(),
+                $request->userAgent(),
+            );
+
+            return $result['response'];
+        }
 
         $result = $this->laporanRenderer->toPdf($laporan, $filter, $request->user(), true);
 

@@ -24,6 +24,10 @@ erDiagram
   users ||--o{ notifikasi : menerima
   users ||--o{ device_token : ""
   users ||--o{ audit_log : ""
+  perizinan |o--o{ kehadiran : "menghasilkan"
+  santri ||--o| streak_santri : "streak"
+  santri ||--o{ lencana_santri : "lencana"
+  santri ||--o{ rapor_mingguan : "rapor"
 ```
 
 ## Tabel
@@ -35,11 +39,11 @@ erDiagram
 **asrama**: nama (unique), kapasitas, musyrif_id (FK ustadz, null)
 **santri**: nis (unique), nama, jenis_kelamin (L|P), tempat_lahir, tgl_lahir, alamat, kelas_id, asrama_id, wali_id, tgl_masuk, status (aktif|lulus|keluar), foto_path (null)
 
-**jenis_kegiatan**: nama, kategori (ibadah|belajar|tahfidz|piket|ekskul|lainnya), hari (set 0-6), jam_mulai, jam_selesai, wajib (bool), is_active
-**kehadiran**: santri_id, jenis_kegiatan_id, tanggal, status (hadir|terlambat|izin|sakit|alpa), menit_terlambat (default 0), catatan, dicatat_oleh — unique(santri_id, jenis_kegiatan_id, tanggal)
-**aktivitas**: santri_id, jenis_kegiatan_id, tanggal, ringkasan, detail (JSON; tahfidz: surah, ayat_awal, ayat_akhir, nilai), dicatat_oleh — indeks `(santri_id, tanggal)` dan `(jenis_kegiatan_id, tanggal)`; tidak unik agar catatan berulang pada hari/kegiatan sama diizinkan
+**jenis_kegiatan**: nama, kategori (ibadah|belajar|tahfidz|piket|ekskul|lainnya), hari (set 0-6), jam_mulai, jam_selesai, wajib (bool), is_active, kode_sistem (null, unik; 'subuh_berjamaah')
+**kehadiran**: santri_id, jenis_kegiatan_id, tanggal, status (hadir|terlambat|izin|sakit|alpa), menit_terlambat (default 0), catatan, dicatat_oleh — unique(santri_id, jenis_kegiatan_id, tanggal), perizinan_id (FK null; terisi = baris terkunci otomatis dari izin)
+**aktivitas**: santri_id, jenis_kegiatan_id, tanggal, ringkasan, detail (JSON; tahfidz: surah, ayat_awal, ayat_akhir, nilai), dicatat_oleh
 
-**perizinan**: santri_id, jenis (keluar|pulang), alasan, tgl_mulai, tgl_rencana_kembali, tgl_berangkat_aktual (null), tgl_kembali_aktual (null), status (diajukan|disetujui|ditolak|sedang_izin|kembali|terlambat_kembali|dibatalkan), diajukan_oleh, disetujui_oleh (null), catatan_keputusan (null)
+**perizinan**: santri_id, jenis (keluar|pulang|sakit), alasan, mulai_pada, selesai_pada (datetime), status (menunggu|disetujui|ditolak|dibatalkan), realisasi (belum_berangkat|sedang_izin|kembali|terlambat_kembali; null bila bukan disetujui), tgl_berangkat_aktual, tgl_kembali_aktual, lampiran_path, diajukan_oleh, diputuskan_oleh, diputuskan_pada, catatan_keputusan, dibatalkan_oleh, dibatalkan_pada, alasan_pembatalan
 
 **jenis_pelanggaran**: nama, kategori (ringan|sedang|berat), poin, is_active
 **pelanggaran**: santri_id, jenis_pelanggaran_id, tanggal, deskripsi, poin (salinan saat dicatat), dicatat_oleh
@@ -51,11 +55,16 @@ erDiagram
 **pembayaran**: tagihan_id, no_kuitansi (unique, `KW/YYYYMM/0001`), tgl_bayar, jumlah, metode (tunai|transfer), bukti_path (null), dicatat_oleh, is_void, void_reason, void_by, void_at
 **uang_saku_transaksi**: santri_id, tipe (setor|tarik), jumlah, saldo_setelah, tanggal, keterangan, dicatat_oleh, is_void, void_reason
 
-**notifikasi**: user_id (wali), tipe, judul, isi, ref_type (null), ref_id (null), dedup_key (internal SHA-256), is_read, read_at, push_status (pending|sent|failed)
+**notifikasi**: user_id (wali), tipe, judul, isi, ref_type, ref_id, is_read, read_at, push_status (pending|sent|failed|skipped)
 **device_token**: user_id, token (unique), platform (android)
 **personal_access_tokens**: tabel bawaan Laravel Sanctum (access token ability `access`, refresh token ability `refresh`, `expires_at`); dipakai FR-01.
 **idempotency_keys**: user_id, key, endpoint, response_status, response_body, created_at — unique(user_id, key, endpoint); dipakai FR-07/FR-08.
 **audit_log**: user_id (null=sistem), aksi (create|update|delete|void|login|login_gagal|export|approve), entitas, entitas_id, sebelum (JSON), sesudah (JSON), ip, user_agent
+
+**streak_santri** (FR-14): santri_id (unik), streak_sekarang, streak_terpanjang, tanggal_mulai_streak, terakhir_terpenuhi, status (belum_dikonfigurasi|belum_mulai|aktif|beku|putus), dihitung_sampai
+**lencana_santri** (FR-14): santri_id, ambang (7|14|30|60|100), diraih_pada — unique(santri_id, ambang)
+**rapor_mingguan** (FR-15): santri_id, periode_mulai, periode_selesai, dijadwalkan_pada, status (draf|siap_kirim|terkirim), catatan_ustadz (≤300), catatan_oleh, data (json snapshot), versi_skema, dikirim_pada, dikirim_oleh (null=sistem), notifikasi_id — unique(santri_id, periode_selesai)
+**pengaturan** (FR-15): kunci (unik), nilai (json), diubah_oleh
 
 ## Aturan turunan
 - `tagihan.status`: lunas bila Σ pembayaran non-void ≥ nominal; sebagian bila 0 < Σ < nominal; selain itu belum.
@@ -63,5 +72,4 @@ erDiagram
 - Total poin santri = Σ `pelanggaran.poin` (periode: lihat D-05).
 - Saldo uang saku = `saldo_setelah` transaksi non-void terakhir; tidak boleh < 0.
 - Nomor kuitansi: dibuat dalam transaksi (ambil nomor terakhir bulan itu + 1), `unique(no_kuitansi)`, retry bila bentrok.
-- Indeks wajib: `santri(wali_id)`, `kehadiran(santri_id, tanggal)`, `tagihan(santri_id, status)`, `notifikasi(user_id, is_read)`, unique `notifikasi(user_id, tipe, ref_type, ref_id)`, unique `device_token(token)`.
-- Indeks perizinan: `(santri_id, status)`, `(status)`, `(tgl_mulai, tgl_rencana_kembali)`.
+- Indeks wajib: `santri(wali_id)`, `kehadiran(santri_id, tanggal)`, `tagihan(santri_id, status)`, `notifikasi(user_id, is_read)`.

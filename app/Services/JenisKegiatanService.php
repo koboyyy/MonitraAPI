@@ -153,6 +153,7 @@ class JenisKegiatanService
             'jam_selesai' => substr((string) $kind->jam_selesai, 0, 5),
             'wajib' => $kind->wajib,
             'is_active' => $kind->is_active,
+            'kode_sistem' => $kind->kode_sistem,
         ];
     }
 }

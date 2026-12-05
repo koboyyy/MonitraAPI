@@ -8,6 +8,7 @@ use App\Models\Notifikasi;
 use Kreait\Firebase\Messaging\CloudMessage;
 use Kreait\Firebase\Messaging\Notification;
 use Kreait\Laravel\Firebase\Facades\Firebase;
+use Throwable;
 
 class FcmPushProvider implements PushProvider
 {
@@ -21,7 +22,7 @@ class FcmPushProvider implements PushProvider
             ->values();
 
         if ($tokens->isEmpty()) {
-            $n->update(['push_status' => PushStatus::Sent]);
+            $n->update(['push_status' => PushStatus::Skipped]);
 
             return;
         }
@@ -35,10 +36,27 @@ class FcmPushProvider implements PushProvider
                 'ref_id' => $n->ref_id === null ? '' : (string) $n->ref_id,
             ]);
 
+        $sent = false;
+        $temporaryFailure = null;
+
         foreach ($tokens as $token) {
-            Firebase::messaging()->send($baseMessage->withToken((string) $token));
+            try {
+                Firebase::messaging()->send($baseMessage->withToken((string) $token));
+                $sent = true;
+            } catch (Throwable $exception) {
+                $class = mb_strtolower($exception::class);
+                if (str_contains($class, 'notfound') || str_contains($class, 'invalidargument')) {
+                    DeviceToken::query()->where('token', (string) $token)->delete();
+                } else {
+                    $temporaryFailure ??= $exception;
+                }
+            }
         }
 
-        $n->update(['push_status' => PushStatus::Sent]);
+        if ($temporaryFailure !== null) {
+            throw $temporaryFailure;
+        }
+
+        $n->update(['push_status' => $sent ? PushStatus::Sent : PushStatus::Failed]);
     }
 }

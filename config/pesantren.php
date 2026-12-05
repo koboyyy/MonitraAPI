@@ -18,4 +18,10 @@ return [
         'max_baris_xlsx' => 20000,
         'zona' => 'Asia/Jakarta',
     ],
+    'rapor' => [
+        'hari' => 5,
+        'jam' => '16:00',
+        'pesan_pembuka' => 'Semoga rapor ini menjadi bekal untuk tumbuh lebih baik setiap minggu.',
+        'siapkan_jam_sebelum' => 24,
+    ],
 ];

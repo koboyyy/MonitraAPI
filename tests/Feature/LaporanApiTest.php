@@ -181,6 +181,28 @@ it('AC-11.1 computes exact report totals matching manual calculations across LP-
         ->assertJsonPath('data.total.terlambat_kembali', 1)
         ->assertJsonPath('data.total.jumlah_izin', 2)
         ->assertJsonPath('data.total.total_terlambat_hari', 2);
+    expect(array_column($lp03->json('data.kolom'), 'key'))->toBe([
+        'nis',
+        'nama',
+        'jenis',
+        'mulai_pada',
+        'selesai_pada',
+        'diajukan_oleh',
+        'status',
+        'realisasi',
+        'terlambat_menit',
+    ]);
+    expect(array_keys($lp03->json('data.baris.0')))->toBe([
+        'nis',
+        'nama',
+        'jenis',
+        'mulai_pada',
+        'selesai_pada',
+        'diajukan_oleh',
+        'status',
+        'realisasi',
+        'terlambat_menit',
+    ]);
 
     // Assert LP-04 (also verify catatan pembinaan not included)
     Auth::forgetGuards();
@@ -609,9 +631,10 @@ it('validates date ranges, required filters, unknown codes, and unsupported form
     $this->withToken($token)->getJson('/api/v1/laporan/LP-08')->assertUnprocessable();
 
     Auth::forgetGuards();
-    $this->withToken($token)->get("/api/v1/laporan/LP-08/export?santri_id={$santri->id}&format=xlsx")
-        ->assertUnprocessable()
-        ->assertJsonPath('error.code', 'FORMAT_TIDAK_DIDUKUNG');
+    $lp08Xlsx = $this->withToken($token)
+        ->get("/api/v1/laporan/LP-08/export?santri_id={$santri->id}&format=xlsx")
+        ->assertOk();
+    expect($lp08Xlsx->headers->get('Content-Type'))->toContain('spreadsheetml.sheet');
 
     Auth::forgetGuards();
     $this->withToken($token)->get('/api/v1/laporan/LP-01/export?format=csv')->assertUnprocessable();
@@ -811,6 +834,15 @@ it('renders LP-08 in 1 A4 page and protects wali variant from IDOR and private c
     expect(substr($pdfResp->getContent(), 0, 4))->toBe('%PDF')
         ->and(fr11CountPdfPages($pdfResp->getContent()))->toBe(1);
 
+    Auth::forgetGuards();
+    $xlsxResp = $this->withToken(fr11Token($pimpinan))
+        ->get("/api/v1/laporan/LP-08/export?santri_id={$ownSantri->id}&format=xlsx&dari=2026-12-01&sampai=2026-12-31")
+        ->assertOk();
+    $xlsxSheet = fr11LoadSpreadsheet($xlsxResp->getFile()->getContent())->getActiveSheet();
+    expect($xlsxSheet->getCell('A3')->getValue())->toBe('Ringkasan Perkembangan Santri')
+        ->and($xlsxSheet->getCell('A8')->getValue())->toBe('Bagian')
+        ->and($xlsxSheet->getCell('A9')->getValue())->toBe('Profil');
+
     // Non-existent santri -> 404
     Auth::forgetGuards();
     $this->withToken(fr11Token($pimpinan))
@@ -830,6 +862,16 @@ it('renders LP-08 in 1 A4 page and protects wali variant from IDOR and private c
         ->assertOk();
     expect(substr($waliPdfResp->getContent(), 0, 4))->toBe('%PDF')
         ->and(fr11CountPdfPages($waliPdfResp->getContent()))->toBe(1);
+
+    Auth::forgetGuards();
+    $waliXlsxResp = $this->withToken(fr11Token($waliUser1))
+        ->get("/api/v1/wali/santri/{$ownSantri->id}/ringkasan/export?format=xlsx&dari=2026-12-01&sampai=2026-12-31")
+        ->assertOk();
+    $waliXlsxSheet = fr11LoadSpreadsheet($waliXlsxResp->getFile()->getContent())->getActiveSheet();
+    $waliXlsxContent = (string) json_encode($waliXlsxSheet->toArray());
+    expect($waliXlsxSheet->getCell('A3')->getValue())->toBe('Ringkasan Perkembangan Santri')
+        ->and($waliXlsxContent)->not->toContain('RAHASIA_CATATAN_PEMBINAAN')
+        ->not->toContain('Ustadz Konselor Rahasia');
 
     $laporan = app(LaporanRegistry::class)->get('LP-08');
     $helper = app(LaporanMetadataHelper::class);

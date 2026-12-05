@@ -27,6 +27,7 @@ class JenisKegiatanResource extends JsonResource
             'jam_selesai' => substr((string) $kind->jam_selesai, 0, 5),
             'wajib' => $kind->wajib,
             'is_active' => $kind->is_active,
+            'kode_sistem' => $kind->kode_sistem,
             'created_at' => $kind->created_at?->toIso8601String(),
             'updated_at' => $kind->updated_at?->toIso8601String(),
         ];

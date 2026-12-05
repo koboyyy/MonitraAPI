@@ -32,6 +32,7 @@ class StoreJenisKegiatanRequest extends FormRequest
             'jam_selesai' => ['required', 'date_format:H:i', 'after:jam_mulai'],
             'wajib' => ['required', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
+            'kode_sistem' => ['sometimes', 'nullable', 'string', 'max:100', 'unique:jenis_kegiatan,kode_sistem'],
         ];
     }
 }

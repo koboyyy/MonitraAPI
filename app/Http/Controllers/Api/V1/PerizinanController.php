@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatalkanPerizinanRequest;
 use App\Http\Requests\KembaliPerizinanRequest;
 use App\Http\Requests\PerizinanIndexRequest;
 use App\Http\Requests\SetujuiPerizinanRequest;
@@ -14,6 +15,8 @@ use App\Services\PerizinanService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class PerizinanController extends Controller
 {
@@ -24,6 +27,7 @@ class PerizinanController extends Controller
         return $this->paginatedResponse(
             $request,
             $this->perizinanService->list($request->validated(), $request->user()),
+            $this->perizinanService->counts($request->validated(), $request->user()),
         );
     }
 
@@ -118,14 +122,40 @@ class PerizinanController extends Controller
         ));
     }
 
-    private function paginatedResponse(Request $request, LengthAwarePaginator $permits): JsonResponse
+    public function batalkan(BatalkanPerizinanRequest $request, int $perizinan): PerizinanResource
     {
+        return new PerizinanResource($this->perizinanService->batalkanDisetujui(
+            $perizinan,
+            $request->validated('alasan_pembatalan'),
+            $request->user(),
+            $request->ip(),
+            $request->userAgent(),
+        ));
+    }
+
+    public function lampiran(Request $request, int $perizinan)
+    {
+        $permit = $this->perizinanService->lampiranForPengurus($perizinan, $request->user());
+        if ($permit->lampiran_path === null
+            || ! Storage::disk('local')->exists($permit->lampiran_path)) {
+            throw new NotFoundHttpException('Lampiran perizinan tidak ditemukan.');
+        }
+
+        return Storage::disk('local')->download($permit->lampiran_path);
+    }
+
+    private function paginatedResponse(
+        Request $request,
+        LengthAwarePaginator $permits,
+        ?array $counts = null,
+    ): JsonResponse {
         return response()->json([
             'data' => PerizinanResource::collection($permits)->resolve($request),
             'meta' => [
                 'page' => $permits->currentPage(),
                 'per_page' => $permits->perPage(),
                 'total' => $permits->total(),
+                ...($counts === null ? [] : ['counts' => $counts]),
             ],
         ]);
     }

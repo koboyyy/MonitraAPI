@@ -11,6 +11,7 @@ use App\Services\NotifikasiService;
 use App\Services\PerizinanService;
 use App\Services\PoinService;
 use App\Services\SantriAccessService;
+use App\Services\StreakSantriService;
 use App\Services\TagihanService;
 use App\Services\UangSakuService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -27,6 +28,7 @@ class RingkasanSantriService
         private TagihanService $tagihanService,
         private UangSakuService $uangSakuService,
         private NotifikasiService $notifikasiService,
+        private StreakSantriService $streakSantriService,
     ) {}
 
     /**
@@ -79,6 +81,7 @@ class RingkasanSantriService
             'jumlah' => $keuangan['jumlah_tunggakan'],
             'total_sisa' => $keuangan['total_tunggakan'],
         ];
+        $streak = $this->streakSantriService->ringkasan($santriId);
 
         $ringkasan = [
             'kehadiran' => $kehadiran,
@@ -90,6 +93,7 @@ class RingkasanSantriService
             ],
             'perizinan' => $perizinan,
             'keuangan' => $keuangan,
+            'streak' => $streak,
         ];
 
         if ($waliUser !== null) {

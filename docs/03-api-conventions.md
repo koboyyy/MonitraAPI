@@ -28,7 +28,7 @@ Gagal: `{ "error": { "code": "VALIDATION_ERROR", "message": "Pesan Bahasa Indone
 - Paginasi `?page=1&per_page=20` (maks 100); filter `?q=`, `?santri_id=`, `?dari=YYYY-MM-DD&sampai=YYYY-MM-DD`, `?status=`; urut `?sort=-tanggal`.
 - JSON `snake_case`; tanggal `YYYY-MM-DD`; waktu ISO-8601 `+07:00`; uang integer.
 - Endpoint wali: `/api/v1/wali/santri` (daftar anak), `/api/v1/wali/santri/:id/<sumber>`; selalu validasi kepemilikan.
-- POST pembayaran/uang saku menerima header `Idempotency-Key` (middleware + tabel `idempotency_keys`; permintaan ulang mengembalikan respons semula). Header opsional; tanpa header permintaan tetap diproses, tetapi klien sebaiknya selalu mengirim kunci unik per operasi.
+- POST pembayaran/uang saku menerima header `Idempotency-Key` (middleware + tabel `idempotency_keys`; permintaan ulang mengembalikan respons semula).
 - Rate limit (`RateLimiter` Laravel): login 10/menit/IP; API umum 120/menit/user.
 - Upload: jpg/png/pdf ≤ 2 MB, nama file acak, simpan di disk `local` (private, bukan `public`).
 - Ekspor: `GET …/export?format=pdf|xlsx` → tercatat di audit log.

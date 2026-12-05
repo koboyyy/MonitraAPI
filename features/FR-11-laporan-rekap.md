@@ -6,7 +6,7 @@ Fase: API saja · Prioritas: Must · Iterasi 4 · Aktor: role sesuai matriks · 
 |---|---|---|---|
 | LP-01 | Rekap kehadiran | periode, kelas/asrama/santri, kegiatan | pimpinan, admin, kepala, ustadz |
 | LP-02 | Rekap aktivitas/tahfidz | periode, kelas/santri | pimpinan, admin, ustadz |
-| LP-03 | Rekap perizinan | periode, status | pimpinan, admin, kepala |
+| LP-03 | Rekap perizinan (kolom: nis, nama, jenis, mulai_pada, selesai_pada, diajukan_oleh, status, realisasi, terlambat_menit) | periode (mulai_pada), status, jenis, kelas | pimpinan, admin, kepala_pengasuhan |
 | LP-04 | Rekap pelanggaran & pembinaan | periode, kategori, kelas | pimpinan, admin, kepala |
 | LP-05 | Penerimaan (harian/bulanan) | periode, jenis tagihan, metode | pimpinan, admin, bendahara |
 | LP-06 | Tunggakan | kelas, periode, jenis | pimpinan, admin, bendahara |
