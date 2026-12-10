@@ -19,6 +19,7 @@
 | 6 | FR-14 | Streak subuh & lencana | Must (fase 2) | [x] |
 | 6 | FR-15 | Rapor mingguan otomatis | Must (fase 2) | [x] |
 | — | FR-13 | Donasi online (belum ditulis; bergantung D-35) | Usulan | [ ] |
+| 7 | FR-16 | Pendaftaran mandiri oleh wali (pengembangan lokal) | Must | [x] |
 | — | — | Frontend web, aplikasi mobile, UAT & pelatihan | [DITUNDA] | — |
 
 ## Catatan sesi terakhir
@@ -26,3 +27,4 @@ FR-05 selesai: kontrak status/realisasi baru, CRUD wali, transisi berotorisasi, 
 FR-14 selesai: streak subuh, lencana, endpoint wali/pengurus, ringkasan santri, event/job/command/scheduler, audit, konfigurasi kode sistem, dan dokumentasi API ditambahkan. Berikutnya: FR-15.
 FR-12 selesai: push FCM/noop, status push skipped, logout per perangkat, audit append-only/redaksi, endpoint audit/status backup, security headers/CORS/throttle, health check, backup restore SQLite, retensi jadwal 02:00, serta dokumentasi operasional. Verifikasi test terarah hijau.
 FR-15 selesai: tabel rapor/pengaturan, scheduler/catch-up, builder sumber, snapshot/status, catatan ustadz, PDF, pengaturan admin, endpoint pengurus/wali, notifikasi dan audit rapor. Kontrak API terdokumentasi di `docs/api/FR-15.http`.
+FR-16 selesai: `POST /api/v1/auth/register/wali` lokal, akun tambahan pada profil wali berdasarkan NIS, audit, login email, pembatasan akses dan notifikasi. Pendaftaran tetap nonaktif di lingkungan selain `local` sampai verifikasi pengurus ditambahkan; kontrak ada di `docs/api/FR-16.http`.

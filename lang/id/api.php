@@ -6,6 +6,7 @@ return [
         'logged_out' => 'Berhasil keluar.',
         'password_changed' => 'Kata sandi berhasil diubah.',
         'password_change_required' => 'Anda harus mengubah kata sandi sebelum melanjutkan.',
+        'registration_nis_invalid' => 'Data pendaftaran tidak dapat diverifikasi.',
     ],
     'errors' => [
         'bad_request' => 'Permintaan tidak valid.',

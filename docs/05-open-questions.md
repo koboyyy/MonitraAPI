@@ -39,3 +39,4 @@ Agen memakai kolom **Default** sampai pertanyaan dijawab.
 | D-33 | Tahap "Diproses" di linimasa? | Turunan, bukan status; konfirmasi ke tim desain | Terbuka |
 | D-34 | Notifikasi ke ustadz/kepala untuk pengajuan baru? | Belum (butuh Pusat Notifikasi web) | Ditunda |
 | D-35 | Payment gateway untuk SPP/donasi (brief) vs manual (SRS)? | Tetap manual sampai diputuskan; FR-13 belum ditulis | Terbuka |
+| D-36 | Verifikasi pendaftaran mandiri wali? | Tanpa verifikasi hanya pada `local`; sebelum lingkungan lain dibuka perlu persetujuan pengurus | Default FR-16 |

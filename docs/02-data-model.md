@@ -33,6 +33,7 @@ erDiagram
 ## Tabel
 **users** (ubah migrasi bawaan Laravel): name, username (unique), email (unique, null), phone, password_hash, role, is_active, must_change_password, failed_login_count, locked_until, last_login_at
 **wali**: user_id (unique FK), nama, no_hp, alamat, pekerjaan
+**wali_accounts** (FR-16): wali_id, user_id (unique FK), timestamps — akun tambahan untuk profil wali; tidak mengubah akun utama di `walis.user_id`
 **ustadz**: user_id (unique FK), nama, no_hp, jabatan
 **ustadz_kelas**: ustadz_id, kelas_id (binaan; M:N)
 **kelas**: nama (unique), tingkat

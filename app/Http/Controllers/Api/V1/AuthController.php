@@ -6,9 +6,11 @@ use App\Exceptions\AuthenticationFailedException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ChangePasswordRequest;
 use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterWaliRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\AuthService;
+use App\Services\WaliRegistrationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -17,6 +19,19 @@ use Laravel\Sanctum\PersonalAccessToken;
 class AuthController extends Controller
 {
     public function __construct(private AuthService $authService) {}
+
+    public function registerWali(RegisterWaliRequest $request, WaliRegistrationService $registrationService): JsonResponse
+    {
+        $user = $registrationService->register(
+            $request->validated(),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return response()->json([
+            'data' => (new UserResource($user))->resolve($request),
+        ], 201);
+    }
 
     public function login(LoginRequest $request): JsonResponse
     {

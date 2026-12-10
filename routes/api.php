@@ -33,9 +33,12 @@ use App\Http\Controllers\Api\V1\WaliDisiplinController;
 use App\Http\Controllers\Api\V1\WaliKeuanganController;
 use App\Http\Controllers\Api\V1\WaliPerizinanController;
 use App\Http\Controllers\Api\V1\WaliUangSakuController;
+use App\Http\Middleware\EnsureLocalWaliRegistration;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+Route::post('/auth/register/wali', [AuthController::class, 'registerWali'])
+    ->middleware(['throttle:login', EnsureLocalWaliRegistration::class]);
 
 Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
     Route::post('/auth/refresh', [AuthController::class, 'refresh'])

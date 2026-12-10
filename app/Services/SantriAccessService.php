@@ -49,7 +49,10 @@ class SantriAccessService
         }
 
         return Wali::query()
-            ->where('user_id', $user->id)
+            ->where(function (Builder $query) use ($user): void {
+                $query->where('user_id', $user->id)
+                    ->orWhereHas('additionalAccounts', fn (Builder $accountsQuery) => $accountsQuery->whereKey($user->id));
+            })
             ->whereHas('santris', fn (Builder $query) => $query->whereKey($santriId))
             ->exists();
     }

@@ -22,10 +22,14 @@ class NotifyService
         ?int $refId,
     ): void {
         try {
-            $santri = Santri::query()->with('wali.user')->find($santriId);
-            $userId = $santri?->wali?->user?->id;
+            $santri = Santri::query()->with(['wali.user', 'wali.additionalAccounts'])->find($santriId);
+            $wali = $santri?->wali;
+            $waliUsers = collect([$wali?->user])
+                ->filter()
+                ->concat($wali?->additionalAccounts ?? collect())
+                ->unique('id');
 
-            if ($userId === null) {
+            if ($waliUsers->isEmpty()) {
                 Log::warning('Notifikasi wali diabaikan karena santri atau akun wali tidak ditemukan.', [
                     'santri_id' => $santriId,
                 ]);
@@ -33,47 +37,47 @@ class NotifyService
                 return;
             }
 
-            $notifikasi = Notifikasi::query()->firstOrCreate(
-                [
-                    'user_id' => $userId,
-                    'tipe' => $tipe,
-                    'ref_type' => $refType,
-                    'ref_id' => $refId,
-                ],
-                [
-                    'judul' => $judul,
-                    'isi' => $isi,
-                ],
-            );
-
-            if (! $notifikasi->wasRecentlyCreated) {
-                return;
-            }
-
-            try {
-                $this->auditService->log(
-                    null,
-                    'create',
-                    'notifikasi',
-                    $notifikasi->id,
-                    null,
+            foreach ($waliUsers as $waliUser) {
+                $notifikasi = Notifikasi::query()->firstOrCreate(
                     [
-                        'user_id' => $userId,
-                        'tipe' => $tipe->value,
+                        'user_id' => $waliUser->id,
+                        'tipe' => $tipe,
                         'ref_type' => $refType,
                         'ref_id' => $refId,
                     ],
-                    null,
-                    null,
+                    [
+                        'judul' => $judul,
+                        'isi' => $isi,
+                    ],
                 );
-            } catch (Throwable $exception) {
-                Log::warning('Gagal mencatat audit notifikasi.', [
-                    'notifikasi_id' => $notifikasi->id,
-                    'exception' => $exception->getMessage(),
-                ]);
-            }
 
-            $dispatchPush = function () use ($notifikasi): void {
+                if (! $notifikasi->wasRecentlyCreated) {
+                    continue;
+                }
+
+                try {
+                    $this->auditService->log(
+                        null,
+                        'create',
+                        'notifikasi',
+                        $notifikasi->id,
+                        null,
+                        [
+                            'user_id' => $waliUser->id,
+                            'tipe' => $tipe->value,
+                            'ref_type' => $refType,
+                            'ref_id' => $refId,
+                        ],
+                        null,
+                        null,
+                    );
+                } catch (Throwable $exception) {
+                    Log::warning('Gagal mencatat audit notifikasi.', [
+                        'notifikasi_id' => $notifikasi->id,
+                        'exception' => $exception->getMessage(),
+                    ]);
+                }
+
                 try {
                     SendNotifikasiPush::dispatch($notifikasi->id)->afterCommit();
                 } catch (Throwable $exception) {
@@ -82,9 +86,7 @@ class NotifyService
                         'exception' => $exception->getMessage(),
                     ]);
                 }
-            };
-
-            $dispatchPush();
+            }
         } catch (Throwable $exception) {
             Log::warning('Gagal membuat notifikasi wali.', [
                 'santri_id' => $santriId,

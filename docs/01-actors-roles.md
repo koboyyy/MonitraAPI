@@ -36,3 +36,4 @@ Catatan: `ustadz` dibatasi pada santri dalam kelas/asrama binaannya (`ustadz_kel
 Pada fase API, semua role memakai endpoint `/api/v1` yang sama dengan token Sanctum; pembatasan murni oleh role.
 Perizinan: penyetuju = ustadz (binaan) & kepala_pengasuhan (D-27); admin/pimpinan tidak menyetujui. Rapor mingguan memuat skor privat: hanya admin, ustadz, wali.
 Aturan: kombinasi yang tidak tertulis = **ditolak (403)**.
+Pendaftaran mandiri akun wali (FR-16) hanya tersedia pada lingkungan lokal dan tidak memberi akses ke santri di luar profil wali yang ditautkan.

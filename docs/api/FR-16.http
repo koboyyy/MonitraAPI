@@ -1,0 +1,55 @@
+@baseUrl = http://localhost:8000/api/v1
+
+### Daftar akun wali (tersedia hanya di APP_ENV=local)
+POST {{baseUrl}}/auth/register/wali
+Accept: application/json
+Content-Type: application/json
+
+{
+  "nama": "Sugiono",
+  "nis": "20260001",
+  "no_hp": "081234567890",
+  "email": "sugiono@example.test",
+  "password": "Password123",
+  "password_confirmation": "Password123"
+}
+
+### Respons 201
+# {
+#   "data": {
+#     "id": 20,
+#     "name": "Sugiono",
+#     "username": "wali-...",
+#     "email": "sugiono@example.test",
+#     "phone": "081234567890",
+#     "role": "wali",
+#     "is_active": true,
+#     "must_change_password": false,
+#     "last_login_at": null,
+#     "created_at": "2026-12-10T18:00:00+07:00"
+#   }
+# }
+
+### Respons 422: NIS tidak dapat diverifikasi
+# {
+#   "error": {
+#     "code": "VALIDATION_ERROR",
+#     "message": "Data yang dikirim tidak valid.",
+#     "details": [
+#       {
+#         "field": "nis",
+#         "message": "Data pendaftaran tidak dapat diverifikasi."
+#       }
+#     ]
+#   }
+# }
+
+### Login setelah pendaftaran
+POST {{baseUrl}}/auth/login
+Accept: application/json
+Content-Type: application/json
+
+{
+  "username": "sugiono@example.test",
+  "password": "Password123"
+}

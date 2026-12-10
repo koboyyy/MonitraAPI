@@ -36,7 +36,10 @@ class SantriService
     public function listForWali(array $filters, User $user): LengthAwarePaginator
     {
         $query = Santri::query()
-            ->whereHas('wali', fn (Builder $waliQuery) => $waliQuery->where('user_id', $user->id))
+            ->whereHas('wali', fn (Builder $waliQuery) => $waliQuery->where(function (Builder $accountQuery) use ($user): void {
+                $accountQuery->where('user_id', $user->id)
+                    ->orWhereHas('additionalAccounts', fn (Builder $accountsQuery) => $accountsQuery->whereKey($user->id));
+            }))
             ->with(['kelas:id,nama,tingkat', 'asrama:id,nama', 'wali:id,nama,no_hp']);
 
         return $this->applyFilters($query, $filters)
