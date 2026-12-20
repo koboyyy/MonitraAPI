@@ -9,6 +9,7 @@ use App\Services\SantriAccessService;
 use App\Services\StreakSantriService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class StreakController extends Controller
 {
@@ -29,6 +30,13 @@ class StreakController extends Controller
         );
 
         return response()->json(['data' => $data]);
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        return response()->json([
+            'data' => $this->streakService->ringkasanUntukPengurus($request->user()),
+        ]);
     }
 
     public function waliShow(StreakRequest $request, int $santri): JsonResponse

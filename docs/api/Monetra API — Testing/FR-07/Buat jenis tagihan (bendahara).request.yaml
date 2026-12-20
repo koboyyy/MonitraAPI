@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/jenis-tagihan"
+method: POST
+headers:
+  Authorization: Bearer {{bendahara_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"nama":"Kegiatan","nominal_default":50000,"periodik":false,"is_active":true}'
+order: 3000

@@ -1,0 +1,12 @@
+$kind: http-request
+name: Koreksi aktivitas (pencatat/kepala_pengasuhan sampai 7 hari; admin kapan saja)
+url: "{{base_url}}/api/v1/aktivitas/{{aktivitasId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{ustadz_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"ringkasan":"Setoran lancar dan tajwid membaik","detail":{"surah":2,"ayat_awal":1,"ayat_akhir":7,"nilai":95}}'
+order: 9000

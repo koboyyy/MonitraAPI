@@ -99,7 +99,6 @@ class UserService
      */
     public function resetPassword(User $user, int $actorId, ?string $ip, ?string $userAgent): array
     {
-        $this->ensureManagedUser($user);
         $before = ['must_change_password' => $user->must_change_password];
         $temporaryPassword = 'A'.random_int(0, 9).Str::random(12);
 

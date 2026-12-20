@@ -1,0 +1,11 @@
+name: Globals
+values:
+  - key: base_url
+    value: ''
+    enabled: true
+  - key: access_token
+    value: ''
+    enabled: true
+  - key: refresh_token
+    value: ''
+    enabled: true

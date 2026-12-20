@@ -95,7 +95,7 @@ it('buckets PembayaranService::rekapPenerimaan daily and monthly in PHP excludin
         ['periode_label' => '2026-12-01', 'jumlah_transaksi' => 2, 'total' => 450000],
     ])
         ->and($harian['total']['total'])->toBe(550000)
-        ->and($harian['total']['per_metode'])->toBe(['tunai' => 400000, 'transfer' => 150000])
+        ->and($harian['total']['per_metode'])->toBe(['tunai' => 400000, 'transfer' => 150000, 'qris' => 0])
         ->and($bulanan['baris'])->toBe([
             ['periode_label' => '2026-11', 'jumlah_transaksi' => 1, 'total' => 100000],
             ['periode_label' => '2026-12', 'jumlah_transaksi' => 2, 'total' => 450000],

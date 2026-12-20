@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/wali/santri/{{santriId}}/tagihan/{{tagihanId}}/qris"
+method: POST
+headers:
+  Authorization: Bearer {{wali_access_token}}
+  Idempotency-Key: demo-qris-{{tagihanId}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"jumlah":50000}'
+order: 24000

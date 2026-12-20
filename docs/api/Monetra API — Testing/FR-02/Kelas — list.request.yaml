@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/kelas?page=1&per_page=20"
+method: GET
+headers:
+  Authorization: Bearer {{staff_access_token}}
+  Accept: application/json
+examples: .resources/Kelas — list.resources/examples
+order: 23000

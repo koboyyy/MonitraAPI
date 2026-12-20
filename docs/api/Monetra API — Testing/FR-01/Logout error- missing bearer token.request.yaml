@@ -1,0 +1,7 @@
+$kind: http-request
+name: "Logout error: missing bearer token"
+url: "{{base_url}}/api/v1/auth/logout"
+method: POST
+headers:
+  Accept: application/json
+order: 6000

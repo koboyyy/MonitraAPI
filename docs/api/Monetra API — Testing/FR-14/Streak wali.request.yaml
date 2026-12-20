@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/wali/santri/1/streak?bulan=2026-12"
+method: GET
+headers:
+  Authorization: Bearer {{wali_access_token}}
+order: 1000

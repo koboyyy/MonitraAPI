@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/users/{{userId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{access_token}}
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Ustadz Ahmad Hidayat",
+      "phone": "08111111111"
+    }
+order: 17000

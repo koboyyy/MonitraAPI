@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/pembayaran/{{pembayaranId}}/bukti"
+method: GET
+headers:
+  Authorization: Bearer {{bendahara_access_token}}
+order: 15000

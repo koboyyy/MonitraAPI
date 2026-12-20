@@ -1,0 +1,246 @@
+$kind: http-example
+name: Dashboard — Ustadz (terbatas santri binaan)
+request:
+  url: "{{base_url}}/api/v1/dashboard"
+  method: GET
+  headers:
+    Authorization: Bearer {{ustadz_access_token}}
+    Accept: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Host: localhost:8000
+    Connection: close
+    X-Powered-By: PHP/8.4.28
+    Cache-Control: no-store, private
+    Date: Tue, 08 Dec 2026 09:16:18 GMT
+    Content-Type: application/json
+    X-RateLimit-Limit: "120"
+    X-RateLimit-Remaining: "119"
+    Vary: Origin
+    X-Content-Type-Options: nosniff
+    X-Frame-Options: DENY
+    Referrer-Policy: no-referrer
+    Permissions-Policy: camera=(), geolocation=(), microphone=()
+    Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "role": "ustadz",
+          "periode": {
+            "hari_ini": "2026-12-08",
+            "bulan_ini_dari": "2026-12-01",
+            "bulan_ini_sampai": "2026-12-31"
+          },
+          "kartu": {
+            "kegiatan_hari_ini": [
+              {
+                "id": 1,
+                "nama": "Shalat Subuh Berjamaah",
+                "kategori": "ibadah",
+                "jam_mulai": "04:30",
+                "jam_selesai": "05:00",
+                "wajib": true
+              },
+              {
+                "id": 2,
+                "nama": "Tahfidz Pagi",
+                "kategori": "tahfidz",
+                "jam_mulai": "05:30",
+                "jam_selesai": "06:30",
+                "wajib": true
+              },
+              {
+                "id": 4,
+                "nama": "Piket Asrama",
+                "kategori": "piket",
+                "jam_mulai": "16:00",
+                "jam_selesai": "16:30",
+                "wajib": true
+              },
+              {
+                "id": 3,
+                "nama": "Belajar Malam",
+                "kategori": "belajar",
+                "jam_mulai": "19:30",
+                "jam_selesai": "21:00",
+                "wajib": true
+              }
+            ],
+            "kehadiran_belum_diisi": [
+              {
+                "jenis_kegiatan_id": 1,
+                "nama": "Shalat Subuh Berjamaah",
+                "total_santri": 8,
+                "sudah_diisi": 3,
+                "belum_diisi": 5
+              },
+              {
+                "jenis_kegiatan_id": 2,
+                "nama": "Tahfidz Pagi",
+                "total_santri": 8,
+                "sudah_diisi": 0,
+                "belum_diisi": 8
+              },
+              {
+                "jenis_kegiatan_id": 4,
+                "nama": "Piket Asrama",
+                "total_santri": 8,
+                "sudah_diisi": 0,
+                "belum_diisi": 8
+              },
+              {
+                "jenis_kegiatan_id": 3,
+                "nama": "Belajar Malam",
+                "total_santri": 8,
+                "sudah_diisi": 0,
+                "belum_diisi": 8
+              }
+            ],
+            "santri_alpa_berulang": []
+          },
+          "grafik": {
+            "tren_kehadiran_30_hari": [
+              {
+                "tanggal": "2026-11-09",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-10",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-11",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-12",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-13",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-14",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-15",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-16",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-17",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-18",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-19",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-20",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-21",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-22",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-23",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-24",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-25",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-26",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-27",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-28",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-29",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-30",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-12-01",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-12-02",
+                "persen_hadir": 100
+              },
+              {
+                "tanggal": "2026-12-03",
+                "persen_hadir": 0
+              },
+              {
+                "tanggal": "2026-12-04",
+                "persen_hadir": 100
+              },
+              {
+                "tanggal": "2026-12-05",
+                "persen_hadir": 100
+              },
+              {
+                "tanggal": "2026-12-06",
+                "persen_hadir": 100
+              },
+              {
+                "tanggal": "2026-12-07",
+                "persen_hadir": 100
+              },
+              {
+                "tanggal": "2026-12-08",
+                "persen_hadir": 100
+              }
+            ],
+            "pelanggaran_per_kategori": [
+              {
+                "label": "ringan",
+                "nilai": 3
+              },
+              {
+                "label": "sedang",
+                "nilai": 3
+              },
+              {
+                "label": "berat",
+                "nilai": 0
+              }
+            ]
+          },
+          "diperbarui_pada": "2026-12-08T16:16:18+07:00"
+        }
+      }
+order: 2000

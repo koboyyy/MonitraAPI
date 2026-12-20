@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/pembayaran/{{pembayaranId}}/void"
+method: POST
+headers:
+  Authorization: Bearer {{bendahara_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"alasan":"Salah pencatatan"}'
+order: 13000

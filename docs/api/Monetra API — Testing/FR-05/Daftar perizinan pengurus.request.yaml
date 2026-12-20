@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/perizinan?status=menunggu&jenis=pulang&kelas_id=1&santri_id={{santriId}}&dari=2026-12-01&sampai=2026-12-31&page=1&per_page=20"
+method: GET
+headers:
+  Authorization: Bearer {{kepala_pengasuhan_access_token}}
+  Accept: application/json
+order: 1000

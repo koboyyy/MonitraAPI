@@ -1,0 +1,15 @@
+$kind: http-request
+name: "Set status error: administrator cannot disable own account"
+url: "{{base_url}}/api/v1/users/1/status"
+method: PATCH
+headers:
+  Authorization: Bearer {{access_token}}
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "is_active": false
+    }
+order: 22000

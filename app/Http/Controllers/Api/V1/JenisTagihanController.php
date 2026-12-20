@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateJenisTagihanRequest;
 use App\Http\Resources\JenisTagihanResource;
 use App\Services\JenisTagihanService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class JenisTagihanController extends Controller
 {
@@ -56,5 +57,17 @@ class JenisTagihanController extends Controller
         );
 
         return new JenisTagihanResource($updated);
+    }
+
+    public function destroy(Request $request, int $jenisTagihan): JenisTagihanResource
+    {
+        $deactivated = $this->jenisTagihanService->deactivate(
+            $this->jenisTagihanService->find($jenisTagihan),
+            (int) $request->user()->id,
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return new JenisTagihanResource($deactivated);
     }
 }

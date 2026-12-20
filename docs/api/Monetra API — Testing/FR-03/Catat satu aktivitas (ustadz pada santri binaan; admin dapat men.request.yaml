@@ -1,0 +1,12 @@
+$kind: http-request
+name: Catat satu aktivitas (ustadz pada santri binaan; admin dapat menjadi operator)
+url: "{{base_url}}/api/v1/aktivitas"
+method: POST
+headers:
+  Authorization: Bearer {{ustadz_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"santri_id":{{santriId}},"jenis_kegiatan_id":{{jenisKegiatanId_FR-03}},"tanggal":"2026-11-30","ringkasan":"Setoran lancar","detail":{"surah":2,"ayat_awal":1,"ayat_akhir":5,"nilai":90}}'
+order: 8000

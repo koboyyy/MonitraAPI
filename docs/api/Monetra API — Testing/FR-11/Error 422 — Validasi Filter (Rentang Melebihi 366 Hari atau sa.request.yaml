@@ -1,0 +1,8 @@
+$kind: http-request
+name: Error 422 — Validasi Filter (Rentang Melebihi 366 Hari atau sampai < dari)
+url: "{{base_url}}/api/v1/laporan/LP-01?dari=2026-12-15&sampai=2026-12-01"
+method: GET
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Accept: application/json
+order: 13000

@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: 6f92e0ad-d919-4ffa-80c9-5e6c86757cde
+
+localResources:
+  collections:
+    - ../docs/api/Monetra API — Testing

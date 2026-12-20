@@ -1,0 +1,8 @@
+$kind: http-request
+name: Audit log (admin/pimpinan)
+url: "{{base_url}}/api/v1/audit-log?aksi=export&per_page=20"
+method: GET
+headers:
+  Authorization: Bearer {{access_token}}
+  Accept: application/json
+order: 1000

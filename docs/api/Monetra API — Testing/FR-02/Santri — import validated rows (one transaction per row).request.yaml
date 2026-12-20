@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/santri/import"
+method: POST
+headers:
+  Authorization: Bearer {{admin_access_token}}
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src: ./santri.xlsx
+examples: .resources/Santri — import validated rows (one transaction per row).resources/examples
+order: 9000

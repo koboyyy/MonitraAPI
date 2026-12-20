@@ -1,0 +1,8 @@
+$kind: http-request
+name: Hapus pelanggaran (khusus kepala_pengasuhan; 409 jika sudah ada pembinaan)
+url: "{{base_url}}/api/v1/pelanggaran/{{pelanggaranId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{kepala_pengasuhan_access_token}}
+  Accept: application/json
+order: 10000

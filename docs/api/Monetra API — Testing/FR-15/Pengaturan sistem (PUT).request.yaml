@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/pengaturan/sistem"
+method: PUT
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"bobot_skor":{"ibadah":30,"kehadiran_harian":25,"tahfidz":20,"disiplin":25},"peringatan_dini":{"alpa_berturut_turut":3,"poin_pelanggaran":35,"penurunan_skor_dua_minggu":15,"keterlambatan_tagihan":7},"jadwal_rapor":{"hari":5,"jam":"16:00","pesan_pembuka":"Semoga rapor ini menjadi bekal untuk tumbuh lebih baik setiap minggu.","siapkan_jam_sebelum":24},"keuangan":{"termin_cicilan_maksimal":3,"pembulatan_infak":5000}}'
+order: 13000

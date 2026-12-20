@@ -170,12 +170,21 @@ it('AC-15.9 wali sees only sent reports for own santri and gets 404 for other ch
     $wali = Wali::factory()->for($waliUser)->create();
     $own = Santri::factory()->for($wali)->create();
     $other = Santri::factory()->create();
-    fr15Rapor($own, ['status' => StatusRaporMingguan::Terkirim, 'data' => ['santri' => ['nama' => 'Own']]]);
+    $ownRapor = fr15Rapor($own, [
+        'status' => StatusRaporMingguan::Terkirim,
+        'data' => ['santri' => ['nama' => 'Own']],
+    ]);
     fr15Rapor($other, ['status' => StatusRaporMingguan::Terkirim, 'data' => ['santri' => ['nama' => 'Other']]]);
 
-    $this->withToken(fr15Token($waliUser))
+    $archive = $this->withToken(fr15Token($waliUser))
         ->getJson("/api/v1/wali/santri/{$own->id}/rapor")
-        ->assertOk();
+        ->assertOk()
+        ->assertJsonPath('data.0.id', $ownRapor->id);
+
+    $this->withToken(fr15Token($waliUser))
+        ->getJson("/api/v1/wali/santri/{$own->id}/rapor/{$archive->json('data.0.id')}")
+        ->assertOk()
+        ->assertJsonPath('data.santri.nama', 'Own');
 
     $this->withToken(fr15Token($waliUser))
         ->getJson("/api/v1/wali/santri/{$other->id}/rapor")

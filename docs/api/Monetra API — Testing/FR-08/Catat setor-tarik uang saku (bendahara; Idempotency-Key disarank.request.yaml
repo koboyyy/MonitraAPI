@@ -1,0 +1,13 @@
+$kind: http-request
+name: Catat setor/tarik uang saku (bendahara; Idempotency-Key disarankan)
+url: "{{base_url}}/api/v1/uang-saku"
+method: POST
+headers:
+  Authorization: Bearer {{bendahara_access_token}}
+  Idempotency-Key: "{{idempotencyKey_FR-08}}"
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"santri_id":{{santriId}},"tipe":"setor","jumlah":50000,"tanggal":"2026-12-02","keterangan":"Setoran wali"}'
+order: 3000

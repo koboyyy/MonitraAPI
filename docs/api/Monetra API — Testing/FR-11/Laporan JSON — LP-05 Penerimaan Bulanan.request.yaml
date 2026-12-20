@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/laporan/LP-05?dari=2026-07-01&sampai=2026-12-31&kelompok=bulanan"
+method: GET
+headers:
+  Authorization: Bearer {{bendahara_access_token}}
+  Accept: application/json
+order: 3000

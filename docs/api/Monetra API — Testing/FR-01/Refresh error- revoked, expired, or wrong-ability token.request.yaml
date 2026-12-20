@@ -1,0 +1,8 @@
+$kind: http-request
+name: "Refresh error: revoked, expired, or wrong-ability token"
+url: "{{base_url}}/api/v1/auth/refresh"
+method: POST
+headers:
+  Authorization: Bearer {{access_token}}
+  Accept: application/json
+order: 4000

@@ -1,0 +1,8 @@
+$kind: http-request
+name: "Wali: daftar pembinaan anak (privasi: tanpa catatan dan petugas)"
+url: "{{base_url}}/api/v1/wali/santri/{{santriId}}/pembinaan?page=1&per_page=20"
+method: GET
+headers:
+  Authorization: Bearer {{wali_access_token}}
+  Accept: application/json
+order: 25000

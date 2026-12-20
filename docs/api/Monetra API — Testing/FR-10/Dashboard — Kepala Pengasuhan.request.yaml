@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/dashboard"
+method: GET
+headers:
+  Authorization: Bearer {{kepala_pengasuhan_access_token}}
+  Accept: application/json
+examples: .resources/Dashboard — Kepala Pengasuhan.resources/examples
+order: 2000

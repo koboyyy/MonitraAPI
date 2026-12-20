@@ -1,0 +1,11 @@
+$kind: http-request
+name: Ustadz — create account, class coaching and dormitory assignment
+url: "{{base_url}}/api/v1/ustadz"
+method: POST
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"nama":"Ustadz Baru","no_hp":"081234567891","jabatan":"Musyrif","kelas_ids":[1],"asrama_ids":[1]}'
+order: 20000

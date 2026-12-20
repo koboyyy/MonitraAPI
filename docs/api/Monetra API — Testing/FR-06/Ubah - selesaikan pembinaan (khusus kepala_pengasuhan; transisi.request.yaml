@@ -1,0 +1,12 @@
+$kind: http-request
+name: Ubah / selesaikan pembinaan (khusus kepala_pengasuhan; transisi satu arah ke selesai)
+url: "{{base_url}}/api/v1/pembinaan/{{pembinaanId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{kepala_pengasuhan_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"status":"selesai","catatan":"Santri memahami komitmen perbaikan."}'
+order: 14000

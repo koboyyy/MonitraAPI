@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/pengaturan/rapor"
+method: GET
+headers:
+  Authorization: Bearer {{admin_access_token}}
+order: 11000

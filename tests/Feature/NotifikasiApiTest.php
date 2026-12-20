@@ -371,8 +371,47 @@ it('AC-09.6 logout removes every device token owned by the wali', function () {
     $this->assertDatabaseMissing('device_token', ['user_id' => $waliUser->id]);
 });
 
-it('forbids staff roles from every wali notification and device-token endpoint', function (Role $role) {
+it('allows web staff to manage their own notifications while keeping device tokens mobile-only', function (Role $role) {
     $user = User::factory()->create(['role' => $role]);
+    $first = fr09Notifikasi($user);
+    fr09Notifikasi($user);
+    $token = fr09Token($user);
+
+    $this->withToken($token)->getJson('/api/v1/notifikasi')
+        ->assertOk()
+        ->assertJsonPath('meta.total', 2)
+        ->assertJsonFragment(['id' => $first->id]);
+    $this->withToken($token)->getJson('/api/v1/notifikasi/unread-count')
+        ->assertOk()
+        ->assertJsonPath('data.count', 2);
+    $this->withToken($token)->patchJson("/api/v1/notifikasi/{$first->id}/read")
+        ->assertOk()
+        ->assertJsonPath('data.is_read', true);
+    $this->withToken($token)->postJson('/api/v1/notifikasi/read-all')
+        ->assertOk()
+        ->assertJsonPath('data.updated', 1);
+    $this->assertDatabaseHas('notifikasi', [
+        'id' => $first->id,
+        'user_id' => $user->id,
+        'is_read' => true,
+    ]);
+
+    $this->withToken($token)->postJson('/api/v1/device-token', [
+        'token' => 'unauthorized-token',
+        'platform' => 'android',
+    ])->assertForbidden();
+    $this->withToken($token)->deleteJson('/api/v1/device-token', [
+        'token' => 'unauthorized-token',
+    ])->assertForbidden();
+})->with([
+    'admin' => Role::Admin,
+    'pimpinan' => Role::Pimpinan,
+    'bendahara' => Role::Bendahara,
+    'ustadz' => Role::Ustadz,
+]);
+
+it('forbids roles outside web notification access and the wali mobile app', function () {
+    $user = User::factory()->create(['role' => Role::KepalaPengasuhan]);
     $token = fr09Token($user);
 
     $this->withToken($token)->getJson('/api/v1/notifikasi')->assertForbidden();
@@ -386,10 +425,4 @@ it('forbids staff roles from every wali notification and device-token endpoint',
     $this->withToken($token)->deleteJson('/api/v1/device-token', [
         'token' => 'unauthorized-token',
     ])->assertForbidden();
-})->with([
-    'admin' => Role::Admin,
-    'pimpinan' => Role::Pimpinan,
-    'kepala_pengasuhan' => Role::KepalaPengasuhan,
-    'bendahara' => Role::Bendahara,
-    'ustadz' => Role::Ustadz,
-]);
+});

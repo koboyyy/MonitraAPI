@@ -1,0 +1,8 @@
+$kind: http-request
+name: Status backup (admin/pimpinan)
+url: "{{base_url}}/api/v1/sistem/status-backup"
+method: GET
+headers:
+  Authorization: Bearer {{access_token}}
+  Accept: application/json
+order: 2000

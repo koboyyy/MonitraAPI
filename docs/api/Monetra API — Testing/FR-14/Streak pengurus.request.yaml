@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/santri/1/streak?bulan=2026-12"
+method: GET
+headers:
+  Authorization: Bearer {{admin_access_token}}
+order: 2000

@@ -41,7 +41,7 @@ class UpdateTagihanRequest extends FormRequest
                 $tagihan = Tagihan::query()->find($this->integer('tagihan'));
 
                 if ($tagihan !== null
-                    && $this->integer('nominal') !== (int) $tagihan->nominal
+                    && $this->integer('nominal') !== (int) $tagihan->jenisTagihan->nominal_default
                     && blank($this->input('keterangan'))) {
                     $validator->errors()->add('keterangan', 'Keterangan wajib diisi saat nominal tagihan diubah.');
                 }

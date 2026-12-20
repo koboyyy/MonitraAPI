@@ -83,6 +83,35 @@ class JenisTagihanService
         });
     }
 
+    public function deactivate(
+        JenisTagihan $jenisTagihan,
+        int $actorId,
+        ?string $ip,
+        ?string $userAgent,
+    ): JenisTagihan {
+        return DB::transaction(function () use ($jenisTagihan, $actorId, $ip, $userAgent): JenisTagihan {
+            $before = $this->snapshot($jenisTagihan);
+
+            if (! $jenisTagihan->is_active) {
+                return $jenisTagihan->refresh();
+            }
+
+            $jenisTagihan->forceFill(['is_active' => false])->save();
+            $this->auditService->log(
+                $actorId,
+                'update',
+                'jenis_tagihan',
+                $jenisTagihan->id,
+                $before,
+                $this->snapshot($jenisTagihan),
+                $ip,
+                $userAgent,
+            );
+
+            return $jenisTagihan->refresh();
+        });
+    }
+
     /**
      * @return array<string, mixed>
      */

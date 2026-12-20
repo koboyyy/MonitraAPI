@@ -13,6 +13,12 @@ Katalog ini merangkum seluruh route API yang terdaftar di `routes/api.php`. Pref
 - Mutasi umumnya tercatat di audit log. Mutasi pembayaran dan uang saku memakai void, bukan hard delete.
 - Error mengikuti bentuk `{ "error": { "code": "...", "message": "...", "details": [...] } }`. Kode utama: `UNAUTHENTICATED` (401), `FORBIDDEN` (403), `NOT_FOUND` (404), `CONFLICT` (409), `VALIDATION_ERROR` (422), dan `RATE_LIMITED` (429).
 
+## Postman
+
+Impor [Monetra_API.postman_collection.json](../../postman/collections/Monetra_API.postman_collection.json) melalui **Import** di Postman, lalu atur variabel `base_url` (default `http://localhost:8000/api/v1`), `login_username`, dan `login_password`. Environment lokal tersedia di [Monetra_Local.postman_environment.json](../../postman/environments/Monetra_Local.postman_environment.json). Jalankan request **Login with username or email** untuk menyimpan access/refresh token; access token juga disimpan otomatis sesuai role akun. Untuk menguji endpoint dengan role berbeda, login dengan akun role tersebut. Sesuaikan ID contoh dengan data pada server pengujian.
+
+Koleksi ini mengemas request dari file `.http` di bawah. File `.http` tetap menjadi referensi utama untuk contoh respons dan validasi kontrak.
+
 ## Daftar Dokumentasi Request/Response
 
 | Fitur | Contoh REST Client |
@@ -25,9 +31,12 @@ Katalog ini merangkum seluruh route API yang terdaftar di `routes/api.php`. Pref
 | FR-06 Pelanggaran dan pembinaan | [FR-06.http](./FR-06.http) |
 | FR-07 Tagihan dan pembayaran | [FR-07.http](./FR-07.http) |
 | FR-08 Uang saku | [FR-08.http](./FR-08.http) |
-| FR-09 Notifikasi wali | [FR-09.http](./FR-09.http) |
+| FR-09 Notifikasi web dan wali | [FR-09.http](./FR-09.http) |
 | FR-10 Dashboard dan ringkasan santri | [FR-10.http](./FR-10.http) |
 | FR-11 Laporan dan ekspor | [FR-11.http](./FR-11.http) |
+| FR-12 Audit log, keamanan, dan backup | [FR-12.http](./FR-12.http) |
+| FR-14 Streak dan lencana | [FR-14.http](./FR-14.http) |
+| FR-15 Rapor mingguan | [FR-15.http](./FR-15.http) |
 
 ## FR-01 — Autentikasi, Pengguna, dan Hak Akses
 
@@ -163,6 +172,7 @@ Untuk masing-masing resource `/pelanggaran` dan `/pembinaan`:
 | `PUT` | `/ambang-poin/{ambang_poin}` | `admin` |
 | `DELETE` | `/ambang-poin/{ambang_poin}` | `admin` |
 | `GET` | `/santri/{santri}/poin` | `admin`, `pimpinan`, `kepala_pengasuhan`, `ustadz` |
+| `POST` | `/santri/{santri}/peringatan/tutup` | `kepala_pengasuhan` |
 | `GET` | `/santri/{santri}/riwayat-disiplin` | `admin`, `pimpinan`, `kepala_pengasuhan`, `ustadz` |
 | `GET` | `/disiplin/perlu-pembinaan` | `admin`, `pimpinan`, `kepala_pengasuhan`, `ustadz` |
 | `GET` | `/wali/santri/{santri}/pelanggaran` | `wali`, anak sendiri |
@@ -177,6 +187,7 @@ Untuk masing-masing resource `/pelanggaran` dan `/pembinaan`:
 | `GET` | `/jenis-tagihan/{jenis_tagihan}` | `bendahara`, `admin`, `pimpinan` |
 | `POST` | `/jenis-tagihan` | `bendahara` |
 | `PUT` | `/jenis-tagihan/{jenis_tagihan}` | `bendahara` |
+| `DELETE` | `/jenis-tagihan/{jenis_tagihan}` | `bendahara` (menonaktifkan, bukan menghapus) |
 | `GET` | `/tagihan` | `bendahara`, `admin`, `pimpinan` |
 | `GET` | `/tagihan/{tagihan}` | `bendahara`, `admin`, `pimpinan` |
 | `POST` | `/tagihan` | `bendahara` |
@@ -194,8 +205,11 @@ Untuk masing-masing resource `/pelanggaran` dan `/pembinaan`:
 | `GET` | `/wali/santri/{santri}/tunggakan` | `wali`, anak sendiri |
 | `GET` | `/wali/santri/{santri}/pembayaran/{pembayaran}/kuitansi` | `wali`, pembayaran anak sendiri |
 | `GET` | `/wali/santri/{santri}/pembayaran/{pembayaran}/bukti` | `wali`, pembayaran anak sendiri |
+| `POST` | `/wali/santri/{santri}/tagihan/{tagihan}/qris` | `wali`, tagihan anak sendiri (demo) |
+| `GET` | `/wali/santri/{santri}/qris/{qris}` | `wali`, anak sendiri |
+| `POST` | `/wali/santri/{santri}/qris/{qris}/simulasi-bayar` | `wali`, anak sendiri (demo) |
 
-Untuk pembayaran dan transaksi keuangan, `Idempotency-Key` disarankan; detail penggunaan dan format berkas privat tersedia di [FR-07.http](./FR-07.http).
+QRIS saat ini hanya mendukung mode demo dan tidak memindahkan dana nyata. Untuk pembayaran dan transaksi keuangan, `Idempotency-Key` disarankan; detail penggunaan dan format berkas privat tersedia di [FR-07.http](./FR-07.http).
 
 ## FR-08 — Uang Saku
 
@@ -210,18 +224,18 @@ Untuk pembayaran dan transaksi keuangan, `Idempotency-Key` disarankan; detail pe
 
 Transaksi uang saku tidak dihapus; pembatalan memakai endpoint `void` dan wajib menyertakan alasan.
 
-## FR-09 — Notifikasi Wali
+## FR-09 — Notifikasi
 
 | Method | Path | Role |
 |---|---|---|
-| `GET` | `/notifikasi` | `wali` |
-| `GET` | `/notifikasi/unread-count` | `wali` |
-| `PATCH` | `/notifikasi/{notifikasi}/read` | `wali`, notifikasi milik sendiri |
-| `POST` | `/notifikasi/read-all` | `wali` |
+| `GET` | `/notifikasi` | `admin`, `pimpinan`, `ustadz`, `bendahara`, `wali` |
+| `GET` | `/notifikasi/unread-count` | `admin`, `pimpinan`, `ustadz`, `bendahara`, `wali` |
+| `PATCH` | `/notifikasi/{notifikasi}/read` | `admin`, `pimpinan`, `ustadz`, `bendahara`, `wali`, notifikasi milik sendiri |
+| `POST` | `/notifikasi/read-all` | `admin`, `pimpinan`, `ustadz`, `bendahara`, `wali` |
 | `POST` | `/device-token` | `wali` |
 | `DELETE` | `/device-token` | `wali` |
 
-Logout pada FR-01 juga menghapus device token milik pengguna.
+Web menggunakan endpoint notifikasi sesuai akun yang sedang login untuk role `admin`, `pimpinan`, `ustadz`, dan `bendahara`. Wali mengakses endpoint yang sama melalui aplikasi mobile. Semua operasi hanya menampilkan atau mengubah notifikasi milik akun aktif. Endpoint device-token tetap khusus aplikasi mobile wali. Logout pada FR-01 juga menghapus device token milik pengguna.
 
 ## FR-10 — Dashboard dan Ringkasan Santri
 
@@ -229,9 +243,11 @@ Logout pada FR-01 juga menghapus device token milik pengguna.
 |---|---|---|
 | `GET` | `/dashboard` | `admin`, `pimpinan`, `kepala_pengasuhan`, `bendahara`, `ustadz` |
 | `GET` | `/santri/{santri}/ringkasan` | `admin`, `pimpinan`, `kepala_pengasuhan`, `bendahara`, `ustadz` |
+| `GET` | `/wali/santri` | `wali`, daftar anak sendiri |
+| `GET` | `/wali/santri/{santri}` | `wali`, anak sendiri |
 | `GET` | `/wali/santri/{santri}/ringkasan` | `wali`, anak sendiri |
 
-Bentuk kartu dashboard berbeda menurut role. Ringkasan santri menggabungkan data kehadiran, disiplin, perizinan, dan keuangan; varian wali hanya menampilkan data anak sendiri dan tidak menyertakan catatan pembinaan/nama petugas.
+Bentuk kartu dashboard berbeda menurut role. Wali mengambil daftar anak melalui `/wali/santri`, lalu dapat membaca profil dan ringkasan tiap anak. Ringkasan santri menggabungkan data kehadiran, disiplin, perizinan, dan keuangan; varian wali hanya menampilkan data anak sendiri dan tidak menyertakan catatan pembinaan/nama petugas.
 
 ## FR-11 — Laporan dan Ekspor
 
@@ -246,5 +262,37 @@ Kode laporan yang tersedia adalah LP-01 sampai LP-08. Format ekspor yang didukun
 
 ## FR-12 — Audit Log, Keamanan, dan Backup
 
-Belum ada endpoint FR-12 yang terdaftar pada `routes/api.php`. Fitur FR-12 masih berstatus belum dikerjakan; endpoint audit log/backup tidak boleh diasumsikan tersedia sampai kontraknya ditambahkan.
+| Method | Path | Role |
+|---|---|---|
+| `GET` | `/audit-log` | `admin`, `pimpinan` |
+| `GET` | `/sistem/status-backup` | `admin`, `pimpinan` |
+| `GET` | `/healthz` | Publik |
+
+## FR-14 — Streak dan Lencana
+
+| Method | Path | Role |
+|---|---|---|
+| `GET` | `/streak` | `admin`, `pimpinan`, `kepala_pengasuhan`, `ustadz` (santri aktif sesuai cakupan) |
+| `GET` | `/santri/{santri}/streak` | `admin`, `pimpinan`, `kepala_pengasuhan`, `ustadz` |
+| `GET` | `/wali/santri/{santri}/streak` | `wali`, anak sendiri |
+
+Konfigurasi kode kegiatan yang digunakan streak dilakukan melalui endpoint master `/jenis-kegiatan/{jenis_kegiatan}` (lihat FR-03).
+
+## FR-15 — Rapor Mingguan
+
+| Method | Path | Role |
+|---|---|---|
+| `GET` | `/rapor-mingguan` | `admin`, `ustadz` |
+| `GET` | `/rapor-mingguan/{rapor}` | `admin`, `ustadz` |
+| `GET` | `/rapor-mingguan/{rapor}/pdf` | `admin`, `ustadz` |
+| `PUT` | `/rapor-mingguan/{rapor}/catatan` | `ustadz` |
+| `POST` | `/rapor-mingguan/{rapor}/siap` | `ustadz` |
+| `POST` | `/rapor-mingguan/{rapor}/kirim` | `ustadz` |
+| `POST` | `/rapor-mingguan/{rapor}/kirim-ulang` | `ustadz` |
+| `GET`, `PUT` | `/pengaturan/rapor` | `admin` |
+| `GET` | `/pengaturan/sistem` | `admin`, `pimpinan` |
+| `PUT` | `/pengaturan/sistem` | `admin` |
+| `GET` | `/wali/santri/{santri}/rapor` | `wali`, anak sendiri |
+| `GET` | `/wali/santri/{santri}/rapor/{rapor}` | `wali`, rapor anak sendiri |
+| `GET` | `/wali/santri/{santri}/rapor/{rapor}/pdf` | `wali`, rapor anak sendiri |
 

@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/pembayaran/{{pembayaranId}}/kuitansi"
+method: GET
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Accept: application/pdf
+order: 14000

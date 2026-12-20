@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/laporan/LP-01/export?format=pdf&dari=2026-01-01&sampai=2026-12-31"
+method: GET
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Accept: application/json
+order: 14000

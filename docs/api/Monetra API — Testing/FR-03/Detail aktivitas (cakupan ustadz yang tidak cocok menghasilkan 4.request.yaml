@@ -1,0 +1,8 @@
+$kind: http-request
+name: Detail aktivitas (cakupan ustadz yang tidak cocok menghasilkan 404)
+url: "{{base_url}}/api/v1/aktivitas/{{aktivitasId}}"
+method: GET
+headers:
+  Authorization: Bearer {{ustadz_access_token}}
+  Accept: application/json
+order: 7000

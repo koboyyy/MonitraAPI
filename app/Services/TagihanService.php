@@ -14,6 +14,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +53,7 @@ class TagihanService
     {
         $query = Tagihan::query()
             ->where('santri_id', $santriId)
-            ->with(['jenisTagihan', 'pembayarans' => fn (Builder $builder) => $builder->latest('tgl_bayar')->latest('id')])
+            ->with(['jenisTagihan', 'pembayarans' => fn (HasMany $relation) => $relation->latest('tgl_bayar')->latest('id')])
             ->withSum(['pembayarans as pembayaran_non_void_sum' => fn (Builder $builder) => $builder->where('is_void', false)], 'jumlah');
 
         return $this->applyFilters($query, $filters)
@@ -276,7 +277,8 @@ class TagihanService
                 throw new ConflictException('Tagihan yang dibatalkan tidak dapat diubah.');
             }
 
-            if (isset($attributes['nominal']) && (int) $attributes['nominal'] !== (int) $tagihan->nominal) {
+            if (isset($attributes['nominal'])
+                && (int) $attributes['nominal'] !== (int) $tagihan->jenisTagihan->nominal_default) {
                 if (! isset($attributes['keterangan']) || trim((string) $attributes['keterangan']) === '') {
                     throw ValidationException::withMessages([
                         'keterangan' => 'Keterangan wajib diisi saat nominal tagihan diubah.',

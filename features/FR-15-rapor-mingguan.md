@@ -7,8 +7,8 @@ Prasyarat: FR-01..FR-12, FR-14.
 - 15.1 Periode = 7 hari berakhir pada tanggal terbit (D-21). Default terbit Jumat 16:00 Asia/Jakarta; dapat diatur admin.
 - 15.2 Status: `draf→siap_kirim→terkirim`. Draf dibuat otomatis untuk semua santri aktif `siapkan_jam_sebelum` jam (default 24) sebelum terbit. Draf & siap_kirim sama-sama dikirim otomatis pada jadwal. Saat terkirim isi DIBEKUKAN (snapshot JSON, `versi_skema=1`); rapor terkirim tidak dapat diubah.
 - 15.3 Catatan ustadz ≤300 karakter, teks polos (tag dibuang), hanya sebelum terkirim; menyimpan catatan → `siap_kirim`.
-- 15.4 Isi (satu struktur untuk pratinjau, wali, PDF): santri, periode, `pesan_pembuka`, `skor_karakter{tersedia,skor,kategori,perubahan_dari_minggu_lalu}`, `streak`, `kehadiran`, `disiplin{poin_minggu_ini,total_poin_tahun_ajaran,pelanggaran[],pembinaan_aktif}`, `tahfidz{jumlah_setoran,ringkasan[],rata_nilai}`, `tagihan{jumlah_belum_lunas,total_sisa,tunggakan,tagihan_terdekat,cicilan:null}`, `catatan_ustadz`, `saran_tindak_lanjut[1..3]`. Tanpa catatan pembinaan dan nama petugas.
-- 15.5 Skor karakter & cicilan belum ada → `SkorKarakterProvider` (bawaan `NullSkorKarakterProvider` → `tersedia:false`), `cicilan:null` (D-23). `KategoriSkor::dari`: 85-100 Sangat Baik, 70-84 Baik, 55-69 Cukup, 0-54 Perlu Pendampingan.
+- 15.4 Isi (satu struktur untuk pratinjau, wali, PDF): santri, periode, `pesan_pembuka`, `skor_karakter{tersedia,skor,kategori,perubahan_dari_minggu_lalu,pilar?}`. `pilar`, jika tersedia, berisi skor 0-100 untuk `ibadah_harian`, `kedisiplinan`, `tahfidz`, dan `kehadiran`. Bagian lain: `streak`, `kehadiran`, `disiplin{poin_minggu_ini,total_poin_tahun_ajaran,pelanggaran[],pembinaan_aktif}`, `tahfidz{jumlah_setoran,ringkasan[],rata_nilai}`, `tagihan{jumlah_belum_lunas,total_sisa,tunggakan,tagihan_terdekat,cicilan:null}`, `catatan_ustadz`, `saran_tindak_lanjut[1..3]`. Tanpa catatan pembinaan dan nama petugas.
+- 15.5 Skor karakter & cicilan belum ada → `SkorKarakterProvider` (bawaan `NullSkorKarakterProvider` → `tersedia:false`), `cicilan:null` (D-23). Development seeder memberi skor contoh untuk empat pilar hanya pada rapor demo Wali Dev 1; ini bukan implementasi perhitungan skor produksi. `KategoriSkor::dari`: 85-100 Sangat Baik, 70-84 Baik, 55-69 Cukup, 0-54 Perlu Pendampingan.
 - 15.6 `RaporBuilder` satu-satunya sumber isi; memanggil service sumber (rekap kehadiran, PoinService, aktivitas tahfidz, tagihan, StreakService), tanpa rumus baru.
 - 15.7 `SaranGenerator` deterministik, berprioritas: alpa ≥1; persen hadir <80; poin >0; tagihan jatuh tempo ≤7 hari/tunggakan; streak putus; mendekati lencana (≤3 hari); setoran 0; tanpa pemicu → apresiasi. Nada lembut, tanpa kata menakutkan.
 - 15.8 Kirim: transaksi per rapor → snapshot → `notify(RAPOR_MINGGUAN, ref rapor_mingguan)` afterCommit. Kirim ulang: hanya terkirim; tanpa rapor/notifikasi baru; reset `push_status` & dispatch ulang.
@@ -22,7 +22,7 @@ Prasyarat: FR-01..FR-12, FR-14.
 
 ## Endpoint
 - Pengurus (admin, ustadz scoped): `GET /rapor-mingguan?kelas_id&status&periode_selesai` (meta: jadwal_terbit, sisa_detik, jumlah per status), `GET /rapor-mingguan/{id}`, `PUT /rapor-mingguan/{id}/catatan`, `POST .../siap|kirim|kirim-ulang` (ustadz saja), `GET .../pdf`.
-- Wali (anak sendiri; draf & anak lain 404): `GET /wali/santri/{id}/rapor` (+ `rapor_berikutnya{jadwal_terbit}`), `GET .../rapor/{raporId}`, `GET .../rapor/{raporId}/pdf`.
+- Wali (anak sendiri; draf & anak lain 404): `GET /wali/santri/{id}/rapor` (+ `rapor_berikutnya{jadwal_terbit}`); each archive item includes top-level `id` (rapor ID) to use with `GET .../rapor/{raporId}` and `GET .../rapor/{raporId}/pdf`.
 - Admin: `GET|PUT /pengaturan/rapor`. Dokumentasi `docs/api/FR-15.http`.
 
 ## Acceptance Criteria

@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/asrama"
+method: POST
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"nama":"Asrama C","kapasitas":25,"musyrif_id":1}'
+order: 30000

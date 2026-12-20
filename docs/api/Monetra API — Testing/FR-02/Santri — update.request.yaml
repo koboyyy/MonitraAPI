@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/santri/{{santriId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"kelas_id":2,"status":"lulus"}'
+order: 4000

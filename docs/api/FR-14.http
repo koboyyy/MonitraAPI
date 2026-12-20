@@ -2,6 +2,14 @@
 GET {{base_url}}/api/v1/wali/santri/1/streak?bulan=2026-12
 Authorization: Bearer {{wali_token}}
 
+### Ringkasan streak seluruh santri aktif dalam cakupan pengurus
+GET {{base_url}}/api/v1/streak
+Authorization: Bearer {{admin_token}}
+
+# 200 — daftar tanpa paginasi; ustadz hanya mendapat santri dalam cakupannya.
+# {"data":[{"santri_id":1,"streak_sekarang":8,"streak_terpanjang":12,"status":"aktif","lencana":[{"ambang":7,"diraih_pada":"2026-12-10"}]}]}
+# Tanpa kegiatan subuh berkode aktif, status bernilai "belum_dikonfigurasi" dan lencana kosong.
+
 ### Streak pengurus
 GET {{base_url}}/api/v1/santri/1/streak?bulan=2026-12
 Authorization: Bearer {{admin_token}}

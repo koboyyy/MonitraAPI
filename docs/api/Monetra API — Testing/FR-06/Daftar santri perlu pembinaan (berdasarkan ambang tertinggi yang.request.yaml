@@ -1,0 +1,8 @@
+$kind: http-request
+name: Daftar santri perlu pembinaan (berdasarkan ambang tertinggi yang tercapai)
+url: "{{base_url}}/api/v1/disiplin/perlu-pembinaan?kelas_id=1&asrama_id=1"
+method: GET
+headers:
+  Authorization: Bearer {{kepala_pengasuhan_access_token}}
+  Accept: application/json
+order: 23000

@@ -1,0 +1,8 @@
+$kind: http-request
+name: Form kehadiran — santri dengan izin aktif otomatis berstatus izin
+url: "{{base_url}}/api/v1/kehadiran/form?jenis_kegiatan_id={{jenisKegiatanId}}&tanggal=2026-12-02&kelas_id=1"
+method: GET
+headers:
+  Authorization: Bearer {{ustadz_access_token}}
+  Accept: application/json
+order: 1000

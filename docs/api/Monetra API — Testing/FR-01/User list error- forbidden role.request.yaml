@@ -1,0 +1,8 @@
+$kind: http-request
+name: "User list error: forbidden role"
+url: "{{base_url}}/api/v1/users"
+method: GET
+headers:
+  Authorization: Bearer {{access_token}}
+  Accept: application/json
+order: 12000

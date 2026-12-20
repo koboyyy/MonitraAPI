@@ -14,6 +14,7 @@ use App\Models\Kelas;
 use App\Models\Notifikasi;
 use App\Models\Pelanggaran;
 use App\Models\Pembinaan;
+use App\Models\PenutupanPeringatan;
 use App\Models\Santri;
 use App\Models\User;
 use App\Models\Ustadz;
@@ -301,6 +302,158 @@ it('AC-06.3b clears flag after pembinaan on or after last violation and re-flags
         ->assertJsonPath('data.0.total_poin', 50);
 });
 
+it('AC-06.8 closes the warning separately from pembinaan and reopens it when points change', function () {
+    Carbon::setTestNow(Carbon::create(2026, 9, 15, 9, 0, 0, 'Asia/Jakarta'));
+
+    $kepala = fr06User(Role::KepalaPengasuhan);
+    $token = fr06Token($kepala);
+    $santriData = fr06Santri();
+    $santri = $santriData['santri'];
+    $ambang = AmbangPoin::factory()->create([
+        'poin_min' => 20,
+        'tindakan_disarankan' => 'Konseling',
+        'urutan' => 1,
+    ]);
+    $jenis = JenisPelanggaran::factory()->create(['poin' => 25]);
+    Pelanggaran::factory()->for($santri)->for($jenis, 'jenisPelanggaran')->create([
+        'tanggal' => '2026-09-10',
+        'poin' => 25,
+        'dicatat_oleh' => $kepala->id,
+    ]);
+
+    $planned = $this->withToken($token)->postJson('/api/v1/pembinaan', [
+        'santri_id' => $santri->id,
+        'jenis' => JenisPembinaan::Peringatan->value,
+        'tanggal' => '2026-09-10',
+        'status' => StatusPembinaan::Direncanakan->value,
+    ])->assertCreated();
+
+    expect($planned->json('data.status'))->toBe('direncanakan');
+
+    Auth::forgetGuards();
+    $this->withToken($token)->getJson("/api/v1/santri/{$santri->id}/poin?tahun_ajaran=2026")
+        ->assertOk()
+        ->assertJsonPath('data.total_poin', 25)
+        ->assertJsonPath('data.status_peringatan', 'aktif');
+
+    Auth::forgetGuards();
+    $closed = $this->withToken($token)
+        ->postJson("/api/v1/santri/{$santri->id}/peringatan/tutup?tahun_ajaran=2026")
+        ->assertOk()
+        ->assertJsonPath('data.total_poin', 25)
+        ->assertJsonPath('data.status_peringatan', 'ditutup')
+        ->assertJsonPath('data.perlu_pembinaan', false);
+
+    expect($closed->json('data.ambang_tercapai.id'))->toBe($ambang->id);
+
+    Auth::forgetGuards();
+    $this->withToken(fr06Token($santriData['wali']->user))
+        ->getJson("/api/v1/wali/santri/{$santri->id}/poin?tahun_ajaran=2026")
+        ->assertOk()
+        ->assertJsonPath('data.total_poin', 25)
+        ->assertJsonPath('data.status_peringatan', 'ditutup');
+
+    $closure = PenutupanPeringatan::query()
+        ->where('santri_id', $santri->id)
+        ->where('tahun_ajaran', 2026)
+        ->firstOrFail();
+
+    $this->assertDatabaseHas('penutupan_peringatan', [
+        'id' => $closure->id,
+        'poin_snapshot' => 25,
+        'ambang_poin_id' => $ambang->id,
+        'ditutup_oleh' => $kepala->id,
+    ]);
+    expect(AuditLog::query()
+        ->where('entitas', 'status_peringatan')
+        ->where('entitas_id', (string) $closure->id)
+        ->where('aksi', 'close')
+        ->count())->toBe(1);
+
+    $ambang->update(['poin_min' => 21]);
+
+    Auth::forgetGuards();
+    $this->withToken($token)->getJson("/api/v1/santri/{$santri->id}/poin?tahun_ajaran=2026")
+        ->assertOk()
+        ->assertJsonPath('data.total_poin', 25)
+        ->assertJsonPath('data.status_peringatan', 'aktif');
+
+    Auth::forgetGuards();
+    $this->withToken($token)
+        ->postJson("/api/v1/santri/{$santri->id}/peringatan/tutup?tahun_ajaran=2026")
+        ->assertOk()
+        ->assertJsonPath('data.status_peringatan', 'ditutup');
+
+    expect(AuditLog::query()
+        ->where('entitas', 'status_peringatan')
+        ->where('entitas_id', (string) $closure->id)
+        ->where('aksi', 'close')
+        ->count())->toBe(2);
+
+    Pelanggaran::factory()->for($santri)->for($jenis, 'jenisPelanggaran')->create([
+        'tanggal' => '2026-09-12',
+        'poin' => 5,
+        'dicatat_oleh' => $kepala->id,
+    ]);
+
+    Auth::forgetGuards();
+    $this->withToken($token)->getJson("/api/v1/santri/{$santri->id}/poin?tahun_ajaran=2026")
+        ->assertOk()
+        ->assertJsonPath('data.total_poin', 30)
+        ->assertJsonPath('data.status_peringatan', 'aktif');
+
+    Auth::forgetGuards();
+    $this->withToken($token)->getJson('/api/v1/disiplin/perlu-pembinaan')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.status_peringatan', 'aktif');
+});
+
+it('AC-06.8 returns 401 without authentication and 403 to roles that cannot close warnings', function () {
+    $admin = fr06User(Role::Admin);
+    $santri = fr06Santri()['santri'];
+    AmbangPoin::factory()->create([
+        'poin_min' => 20,
+        'tindakan_disarankan' => 'Konseling',
+        'urutan' => 1,
+    ]);
+    $jenis = JenisPelanggaran::factory()->create(['poin' => 25]);
+    Pelanggaran::factory()->for($santri)->for($jenis, 'jenisPelanggaran')->create([
+        'tanggal' => '2026-09-10',
+        'poin' => 25,
+    ]);
+    $url = "/api/v1/santri/{$santri->id}/peringatan/tutup?tahun_ajaran=2026";
+
+    $this->postJson($url)->assertUnauthorized();
+
+    Auth::forgetGuards();
+    $this->withToken(fr06Token($admin))->postJson($url)->assertForbidden();
+
+    expect(PenutupanPeringatan::query()->count())->toBe(0);
+});
+
+it('AC-06.8 returns 409 when points have not reached a warning threshold', function () {
+    $kepala = fr06User(Role::KepalaPengasuhan);
+    $santri = fr06Santri()['santri'];
+    AmbangPoin::factory()->create([
+        'poin_min' => 20,
+        'tindakan_disarankan' => 'Konseling',
+        'urutan' => 1,
+    ]);
+    $jenis = JenisPelanggaran::factory()->create(['poin' => 10]);
+    Pelanggaran::factory()->for($santri)->for($jenis, 'jenisPelanggaran')->create([
+        'tanggal' => '2026-09-10',
+        'poin' => 10,
+    ]);
+
+    $this->withToken(fr06Token($kepala))
+        ->postJson("/api/v1/santri/{$santri->id}/peringatan/tutup?tahun_ajaran=2026")
+        ->assertConflict()
+        ->assertJsonPath('error.message', 'Tidak ada peringatan aktif karena poin belum mencapai ambang.');
+
+    expect(PenutupanPeringatan::query()->count())->toBe(0);
+});
+
 it('AC-06.4 restricts ustadz to assigned santri and forbids ustadz PUT/DELETE', function () {
     Carbon::setTestNow(Carbon::create(2026, 9, 10, 9, 0, 0, 'Asia/Jakarta'));
 
@@ -545,6 +698,7 @@ it('AC-06.7 enforces wali ownership (404 on other santri), hides catatan & petug
         ->assertOk()
         ->assertJsonPath('data.total_poin', 20)
         ->assertJsonPath('data.tindakan_disarankan', 'Teguran lisan')
+        ->assertJsonPath('data.status_peringatan', 'aktif')
         ->assertJsonPath('data.perlu_pembinaan', false);
 
     // Other wali child -> 404

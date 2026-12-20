@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/asrama/{{asramaId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"kapasitas":35,"musyrif_id":null}'
+order: 31000

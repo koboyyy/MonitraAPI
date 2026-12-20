@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/dashboard"
+method: GET
+headers:
+  Authorization: Bearer {{ustadz_access_token}}
+  Accept: application/json
+examples: .resources/Dashboard — Ustadz (terbatas santri binaan).resources/examples
+order: 4000

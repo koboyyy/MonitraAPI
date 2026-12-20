@@ -1,0 +1,86 @@
+$kind: http-example
+request:
+  url: "{{base_url}}/api/v1/santri/import/template"
+  method: GET
+  headers:
+    Authorization: Bearer {{admin_access_token}}
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Host: localhost:8000
+    Connection: close
+    X-Powered-By: PHP/8.4.28
+    Cache-Control: no-store, private
+    Date: Tue, 08 Dec 2026 06:46:18 GMT
+    Last-Modified: Tue, 08 Dec 2026 06:46:18 GMT
+    Content-Disposition: attachment; filename=template-santri.xlsx
+    Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    Content-Length: "6208"
+    Accept-Ranges: bytes
+    X-RateLimit-Limit: "120"
+    X-RateLimit-Remaining: "118"
+    Vary: Origin
+    X-Content-Type-Options: nosniff
+    X-Frame-Options: DENY
+    Referrer-Policy: no-referrer
+    Permissions-Policy: camera=(), geolocation=(), microphone=()
+    Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+  body:
+    type: xml
+    content: "PK\x03\x04\x14\0\0\b\b\0�m�]G�D�Z\x01\0\0�\x04\0\0\x13\0\x04\0[Content_Types].xmlSV\0\0���N�0\x10E�|E�-J��@\b5��\x12*Q>`�'�UǶl���L����@�nbE�gr=��tW�d�>(k
+
+      6�r��\x11V*�,���)�cI�`$hk�`{\fl:�\x1a/�\x0eCBb\x13
+
+      V���9\x0f��\x1aBf\x1d\x1a�RZ_C�W��\x0e�
+
+      ��o���\vk\"���ƃM�/��Jb2\a\x1f��&\f�i\x1e�\r��(#?�<t]0pN+\x01�
+
+      �\e#QS[�J��b]�$km�\e\x17~\x12\x18�^c\x18�
+
+      �#�P!�Zg��<�\x12�:&�;r�2���y�C�\x19)�=�R����C�u��A�~�aK��\x13���ջ��K�ެY\r��\x1d:��޺�\t5�\0l��(SG���:�^��\x1eχ\x1f��Q��xH��&�v\x19>X?c���k�*�(_�����}�>���\vk�\x01PK\x03\x04\x14\0\0\b\b\0�m�]\x17�78�\0\0\0K\x02\0\0\v\0\x04\0_rels/.relsSV\0\0���j�0\f��{
+
+      �{���1F�^ʠ�2�\a�l�$���-}�y��\x05��Î��O��v�y\x1a�;�؋Ӱ.JP��޵\x1a^��\x03���Y\x1aű�3G�Ww�g\x1e)���>�\fqQC��D���b!�]�i$L��3���\f�2n��\x1e�o\x06T\v�:Z\r�h����[��4�ი��]��\x02yN�,ە\x0f�>�>\x0f�j
+
+      -'\rV�)�#��EF\x03^6��n���8q\"K��H��>_\x19ׄ����eƏ�<⇄�Ud�v��\rT�PK\x03\x04\x14\0\0\b\b\0�m�]�$�V�\0\0\0�\x02\0\0\x1a\0\x04\0xl/_rels/workbook.xml.relsSV\0\0���j�0\x10D��
+
+      ��ZvZJ)�s)�\\[�\x03���LlIh7m��U\eH\x1c\b�\a�Ĭؙ�H���8�OL�\a��*J\x10�M���\x14|4��g\x10��[=\x04�
+
+      &$��w�7\x1c4�\x1dr}$�M<)p��EJ2\x0eGME���M\eҨ9��ɨ�^w(We�$��\x03�\vO��
+
+      ��V �)��C��\x06_�9���J�$���/\x1a�:d\x05G]d\x1f���WK�s��s��<\x0e�[\f\x0f�V�tB��)?���\x16��0_!��!�\x19�4�E�ǩ\x19y���\x1fPK\x03\x04\x14\0\0\b\b\0�m�]ad���\x01\0\0E\x03\0\0\x10\0\x04\0docProps/app.xmlSV\0\0�SAn�0\x10��\x15\x02�1e�(
+
+      �b�:-rhP\x03v��ZYD(��n\x04��/%Ê��T�fg\a��T���\x15=&��Wb�(E�ބ��C%\x1e��o>��\x18|\r.x��\tI��\x0fj�B��\x16��\x0e�*�2ǵ�dZ�\x16��s�\t�\x03�e:��4��]0/\x1dz����$���k�o�d(Ύ��״\x0ef�GO�S�~Z}��Y\x03�\x0f�\x1f�I�B�ŷ�A�伩��\x0e�K�|ҥ��R�\f8�dc݀#T�P�\b�̶`\x13i��G�!\x15d�䩭D�\e\b�8��!Y�,βs1b\x17���\x15�3��LJN�\b��9�\x1f�r\x14dp-�S���#�-;���\x16\x12��x9O<f\x10�e|\x13��?���E�y�rB\x0f�ဃvB?��Ǹ\x0fw�x\x19�5�v-$��L�0\x11�>�M.���É�멤M\v�����mcx1O�_���E���P.���\x1f@�\x05PK\x03\x04\x14\0\0\b\b\0�m�]U�5\x1as\x01\0\0\x11\x03\0\0\x11\0\x04\0docProps/core.xmlSV\0\0��QO�0\x14���\x15��\x06
+
+      �̅0L�����3�Z��V\am�މ�{K�����\x139�ӯ�����i��\e��Z�I��$\x02ŵ�j9'���xF\"�L\tVk\x05sҁ#7�E�M���g�\rX��\"\x0fR��fNV�����\x154�%>����m��K����5[\x02��tJ\e@&\x182�\x03c3\x12�\x16)��4\e[\a��\x14jh@��Y��}\x16�6���\x1c$\e����ѝ9��\x1c�m�&�$D��\x19}z|\t��R�Uq U)x�-0ԶzUk�[\x15�\r��\a^�c�\x1c>��?%���4~\x1a)�k\x0e\x18\x10�\x1f�\x18��9o����\x03��4��Y\x1e��E6)��E6�L��4��8������aw��\x05J���\x16�\"z1�N�V\0\x18�\x18�>(�q+\r��X\x05���n��\x05\x1c\as\x14��5t���U����_��o�m7X��+�~\x01PK\x03\x04\x14\0\0\b\b\0�m�]s�{Y�\x05\0\0�\e\0\0\x13\0\x04\0xl/theme/theme1.xmlSV\0\0�YOo�6\x14��S\x10���l)u�:E��햦\r\x12�C��DK�)Q 餾\r�q��aݰˀ�v\x18�\x15h�]�O����\x01�
+
+      {�c���4i3lC�-������Q�z�A��!\x11��c9�\e\x16\"��\x03��\x1d��pp�m!�p\x12`�\x13ұfDZ�6?��7TDb��<�\e�cEJ�\e�-}���2OI\x02kc.b�`(B;\x10�\b���n6\x1akv�ib�\x04����xL}��\x19Kksμ��+Q2��8�s�:E�\r&N�#g��\x04:Ĭc���\x1f\r�\x03e!�������?��y�^\x101UC��\r�OIW\x12\x04�fN'�т�\x19��W�\x17��\x05�U\\�����\x05�\x1c�}\x1f,uV���t�<5P�ʻ��\x1an\x15��o��׻ݮ�^���xw\x05�n��[�
+
+      �]�U��[��Z\x05�-�k+����5���A\x11��d\x05��s\x11�\x05d��\r#�\r��|\x03,Q���
+
+      �D���\x18��b\0�<�X�\x04�YJ��\a\\\x0f�#Aq&\0o\x10��\x14S�\\��d!�\v����Q�!#��W�x��)z�����g�\x0f>~����O\x06�\e8\tu�}��7��?�~���f�����鯿|a\x06*\x1d��'�?{��������\x01�%�H�\x0fiL$�E��>��6�\02\x12�\x18F�V(p\x04H\x03���
+
+      ��\f3\x13�K�λ+�\0��ק�+�\x1eDb��\x01�\x13�\x15�.�˅ќ�L�n�4\t���T��c|h��;\x11��4��LM,{\x11���� �8$\tQ([�\x13B\fd�(��u���K>V�\x1eE]L�.\x19ґ2\x13ݠ1�efR\x10B]���]����~�\x1cV��\x10��X\x12Vq�u<U86j�c�#ob\x15��<�\t��p� �!a\x1c�\x03\"��涘U���P��a�e���\x14�NLț�s\x1d��'�\bǩQg�D:�C9�-��\x1eWF%x5C�1�\x01'��K�:_Zߡad� ��T�R��j>��\x18����J\x1d�䴲�(���e{\x0e߂C̔<'�u\x1d�X���4�#�\x15�+��
+
+      �.V�\\����,Ŷ�k�l���{L\x19;P3Fnʼ�K0/\x18�d>ȉ\x16}~\x1a�c)��\v\x05Ο���c���\b� ��%��d\x1dJ�r\t�\v��w~E�`s>���j�\a�tK�o.��P�Z\x19��
+
+      k]y;aN\x01<�4�3K�N�fkބ�A8{��5\vѰQ0#A����<,\x17\x1e\"\x19န1r��8�3���z�i��[o'�,A�Ź5�\v�Rc%J�j:��:BG����,��c����8\x05~2+U��I��Ui�k�����m�4j\r��H�T�XF\x05U�4\x1d�,�ozn懋1�P�ΦE����Z�'CK�c⫚��\\�SE�A\x14\x1c�\x11��}\fz���
+
+      ����9\x1f\b�P��x��/���k�2;0K#\\֤�\x16�\x02�?/t�G�zv��ohJ�\x02M��]S��\v\rn+ȯ^�\x06\b��=ڱ�P\x11�*�F�\x1f\bh\x1crY�\x17���TB,{���J\x0e�u��Q\x14�0R�4D�B�S� dO�v�������9���,ԕi�;\"��\r��]��P4�&�#r�ɠ٦�\x1a���p���t>��\aKA�yz\x11W+��Q��v*��m�-nzg>jS����\v
+
+      7\x15>[��C�\x0f�G��\x12�F��.�o19\x02�ۚq\x19���Z��]\x13�l>5g�j�}��7w�g�w����\x14���L>Z�3����m�\x1fM���{�\ap)����\0>��t�oPK\x03\x04\x14\0\0\b\b\0�m�],�.�\0\0\0�\x01\0\0\x14\0\x04\0xl/sharedStrings.xmlSV\0\0m��j�0\f��}
+
+      �{��\x1eJ)��P�'؞�ب����ZJ޾\x0e\x14
+
+      I��O�\fcO�)�O�\x1c2��x�B��1�������I+\x16�\x11b&��\x0f�>�;�,��\x12�ڋ�gc��1\x01\x1frAj�-�\x04��:\x19.\x15ad�()���{4\t\x02i5S���%�$������8
+
+      l�8k��O�\x04k�\x1d��p�\b)�\x1a
+
+      �\x022D�n�\x14�\x01�W kuq�\x04\x02�;����\x17İ\x01y�e�,aZq��\x1f�V��\x05PK\x03\x04\x14\0\0\b\b\0�m�]��3��\x01\0\0�\x03\0\0\r\0\x04\0xl/styles.xmlSV\0\0�SQ��0\x10~�\by�E\x17Zڢ\x1emA�C��m��QG7t�H2.k}\x13�.wp�����|3&��񢑝�yeM��30��\x19J��X��ę'i:��@�g���zWx�\x11�O\0Ă��%?\x11�_���\t��\x0fv\x04\x13vz봤@� ��@v>&i\x14�,�(�T�W��t�ɳ�N�J�qQ\x15�5���$TE��\x12�\x10�Þ��\v;aJ؄�����yd�E�\e���u�|Q6R�\x16�%�Ʃ(�TxY|hC!��:�$T�(���:\x10���<�րHqoD\x0fN����.aYB�ƺ.���D�T\x15\b=�\x04��S\\Ɏ\"n\x12Y\x1d@��`��hy�XA�m\x01�9^����ҳt+?�x�,��\x15��V�l\x12��{�����ҿ��/��?��smӄ$�4�\x06\\�\f�.&\x18l����\x06��6hbmsw\x16w-�T\x16ǣ�O�\x1a��?�I!)��)\x04�����5�&��T��^NHǛT�\r��NM�3�F�RgKkԂ��e���&��PK\x03\x04\x14\0\0\b\b\0�m�]F\x19�\x01\0\0�\x02\0\0\x0f\0\x04\0xl/workbook.xmlSV\0\0��Mo�0\x10���
+
+      �w�\x14�\x15�6[���J|Tt)go2iF�=�g����3v�P8���\x1d���,�\x1f�7;H�\x14\e{|T[\x03��\x0e�]cl֯�Z��b�<Eh�#�=_�Z�)�o���Gn� 2.���\x01��#\x1a!�MO)8Q��*\x1e\x13��\a\0\t�zS�gUp\x18�\\a���\x06�=�pI�\x14 �\\$�w���#�ղG\x0f��Bƍ�W\x17t�\ao�w,\x1f:\x14�\x1a{����#M��\t}\x16����V���NF��\\j3 �|��A��\"��O|�Ƶ�;ظmc\x15�����\x05ҥ\x13��h\x1a\vbI\x13X�cb��hJp��\x01��\\��\x01<��\x13%|�(�ߴ��?$绒����S)\b�����~��\x1a{Vk�\x1d2nѣ<6��=䭪\x17k�7;X\x13\v�L���J͕�z�\f\x17��t՝�\"��\x0ez��e��~���L��w�EQ΍ʹf}Aa�P�H��'�/��-~&7w�ߣ���?\a徇�X�\x02PK\x03\x04\x14\0\0\b\b\0�m�]��N��\x02\0\0\x17\x06\0\0\x18\0\x04\0xl/worksheets/sheet1.xmlSV\0\0�TMs�0\x10��Wht�����`2M�|4�$���Y�\x054�\x10��q��\x12���\a���COow�\x14_l� \eІ�jI�YH\tT��xU,����3J�eUƄ�`I��Ћ�K�*�fJ\0K��2KZZ[/���%Hff��
+
+      �\\i�,��\bL��e~�\x14�a\x18�\x04��v\f\v�\x0f��s��J����v$\x1a\x04�(ߔ�6\x03�6ۋ/Ӭ�R\a=#��\x0e��E�O|��Z\x19��Y�d/�s�����έ܏\b�)��M2ݧ.��[S\x1f ]��Ys����D����R��\x05�\x13�b�H��~�2�)�}�I'�j��\x15<ib\x1a���/A�\x16MF��3/J�\x12A\x12\a�}\x19��:?\x12\r��~�\x16��\x0f��/\x0e�\x19��e�\x17\x10�Z�<�3�Z�7\a�a
+
+      \rmJ��h�=�\x1at��\rt�g�^)q���\x05p���s��\x19~6p\x05B8\r��O/�C�;c�\x1e�]�I`�\x19�\x11\x16Ϲ����lNIߚ\a؀xv=\t�9T�rC�+fY\x12k�\x12ݵ�f��E��IN]�)Dz��&\t�`���\x1e�\x1cc�\x14�\x1ac�Sl5Ǝ�ط16�b�c�x�݌��)v;�N���\x18;�b����\x14����ј\0�9��ko�ye\x1fk�����.9\x13\x06��˼��=��Y\x01?�.8�\x11�#\x12�N)�ݰ�ڪگ�)Y+k�\x1c����EG��J�!�y�&5�A���'�4�w�?wKڻ\v��2w��\x10m�s��vn���<��\x0f\x1d���f��^K�\x1e����޽��?PK\x03\x04\x14\0\0\b\b\0�m�]�KR\"x\0\0\0�\0\0\0#\0\x04\0xl/worksheets/_rels/sheet1.xml.relsSV\0\0M�1\x0e\x02!\x10\0{_A��@\vc�q��\0�\x0f�p+\x10a!,1�{)-'��y����$\x16�p�\f(bW�����~ݟAIG�0\x15&\v_\x12X��|��}4\x12b\x155&,\x16B�����@\x19e*�x�gi\x19���uE�BO�h�I��\a��\aPK\x01\x02\x03\x06\x14\0\0\b\b\0�m�]G�D�Z\x01\0\0�\x04\0\0\x13\0\0\0\0\0\0\0\0\0 \0\0\0\0\0\0\0[Content_Types].xmlPK\x01\x02\x03\x06\x14\0\0\b\b\0�m�]\x17�78�\0\0\0K\x02\0\0\v\0\0\0\0\0\0\0\0\0 \0\0\0�\x01\0\0_rels/.relsPK\x01\x02\x03\x06\x14\0\0\b\b\0�m�]�$�V�\0\0\0�\x02\0\0\x1a\0\0\0\0\0\0\0\0\0 \0\0\0�\x02\0\0xl/_rels/workbook.xml.relsPK\x01\x02\x03\x06\x14\0\0\b\b\0�m�]ad���\x01\0\0E\x03\0\0\x10\0\0\0\0\0\0\0\0\0 \0\0\0�\x03\0\0docProps/app.xmlPK\x01\x02\x03\x06\x14\0\0\b\b\0�m�]U�5\x1as\x01\0\0\x11\x03\0\0\x11\0\0\0\0\0\0\0\0\0 \0\0\0�\x05\0\0docProps/core.xmlPK\x01\x02\x03\x06\x14\0\0\b\b\0�m�]s�{Y�\x05\0\0�\e\0\0\x13\0\0\0\0\0\0\0\0\0 \0\0\0(\a\0\0xl/theme/theme1.xmlPK\x01\x02\x03\x06\x14\0\0\b\b\0�m�],�.�\0\0\0�\x01\0\0\x14\0\0\0\0\0\0\0\0\0 \0\0\0\x18\r\0\0xl/sharedStrings.xmlPK\x01\x02\x03\x06\x14\0\0\b\b\0�m�]��3��\x01\0\0�\x03\0\0\r\0\0\0\0\0\0\0\0\0 \0\0\0!\x0e\0\0xl/styles.xmlPK\x01\x02\x03\x06\x14\0\0\b\b\0�m�]F\x19�\x01\0\0�\x02\0\0\x0f\0\0\0\0\0\0\0\0\0 \0\0\0\a\x10\0\0xl/workbook.xmlPK\x01\x02\x03\x06\x14\0\0\b\b\0�m�]��N��\x02\0\0\x17\x06\0\0\x18\0\0\0\0\0\0\0\0\0 \0\0\0�\x11\0\0xl/worksheets/sheet1.xmlPK\x01\x02\x03\x06\x14\0\0\b\b\0�m�]�KR\"x\0\0\0�\0\0\0#\0\0\0\0\0\0\0\0\0 \0\0\0�\x14\0\0xl/worksheets/_rels/sheet1.xml.relsPK\x05\x06\0\0\0\0\v\0\v\0�\x02\0\0Y\x15\0\0\0\0"
+order: 1000

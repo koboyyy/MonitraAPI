@@ -1,0 +1,12 @@
+$kind: http-request
+name: Catat pembinaan (ustadz dalam santriScope atau kepala_pengasuhan)
+url: "{{base_url}}/api/v1/pembinaan"
+method: POST
+headers:
+  Authorization: Bearer {{kepala_pengasuhan_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"santri_id":{{santriId}},"pelanggaran_id":{{pelanggaranId}},"jenis":"konseling","tanggal":"2026-09-10","catatan":"Konseling individual.","status":"direncanakan"}'
+order: 13000

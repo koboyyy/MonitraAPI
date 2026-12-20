@@ -1,0 +1,9 @@
+$kind: http-request
+name: Dashboard — Pimpinan / Admin
+url: "{{base_url}}/api/v1/dashboard"
+method: GET
+headers:
+  Authorization: Bearer {{pimpinan_access_token}}
+  Accept: application/json
+examples: .resources/Dashboard — Pimpinan - Admin.resources/examples
+order: 1000

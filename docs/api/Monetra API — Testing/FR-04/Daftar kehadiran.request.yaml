@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/kehadiran?santri_id={{santriId}}&jenis_kegiatan_id={{jenisKegiatanId}}&status=hadir&dari=2026-12-01&sampai=2026-12-31&page=1&per_page=20"
+method: GET
+headers:
+  Authorization: Bearer {{pimpinan_access_token}}
+  Accept: application/json
+order: 5000

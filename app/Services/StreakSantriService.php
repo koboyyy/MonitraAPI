@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Enums\StatusSantri;
 use App\Models\JenisKegiatan;
 use App\Models\Kehadiran;
 use App\Models\LencanaSantri;
 use App\Models\Santri;
 use App\Models\StreakSantri;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 
@@ -15,7 +17,109 @@ class StreakSantriService
     public function __construct(
         private StreakCalculator $calculator,
         private AuditService $auditService,
+        private SantriAccessService $santriAccessService,
     ) {}
+
+    /**
+     * @return array<int, array{
+     *     santri_id: int,
+     *     streak_sekarang: int,
+     *     streak_terpanjang: int,
+     *     status: string,
+     *     lencana: array<int, array{ambang: int, diraih_pada: ?string}>
+     * }>
+     */
+    public function ringkasanUntukPengurus(User $user): array
+    {
+        $santris = $this->santriAccessService->santriScope($user)
+            ->where('status', StatusSantri::Aktif)
+            ->orderBy('id')
+            ->get(['id', 'tgl_masuk']);
+
+        if ($santris->isEmpty()) {
+            return [];
+        }
+
+        $kind = JenisKegiatan::query()
+            ->where('kode_sistem', 'subuh_berjamaah')
+            ->where('is_active', true)
+            ->first();
+
+        if ($kind === null) {
+            return $santris->map(fn (Santri $santri): array => [
+                'santri_id' => (int) $santri->id,
+                'streak_sekarang' => 0,
+                'streak_terpanjang' => 0,
+                'status' => 'belum_dikonfigurasi',
+                'lencana' => [],
+            ])->all();
+        }
+
+        $today = Carbon::now('Asia/Jakarta')->startOfDay();
+        $lookback = (int) config('streak.lookback_hari', 800);
+        $awal = $today->copy()->subDays(max(0, $lookback - 1));
+        $santriIds = $santris->modelKeys();
+        $attendanceBySantri = Kehadiran::query()
+            ->whereIn('santri_id', $santriIds)
+            ->where('jenis_kegiatan_id', $kind->id)
+            ->whereDate('tanggal', '>=', $awal->toDateString())
+            ->whereDate('tanggal', '<=', $today->toDateString())
+            ->get(['santri_id', 'tanggal', 'status'])
+            ->groupBy('santri_id');
+        $existingStreaks = StreakSantri::query()->whereIn('santri_id', $santriIds)->get()->keyBy('santri_id');
+        $badgesBySantri = LencanaSantri::query()
+            ->whereIn('santri_id', $santriIds)
+            ->orderBy('ambang')
+            ->get(['santri_id', 'ambang', 'diraih_pada'])
+            ->groupBy('santri_id');
+
+        return $santris->map(function (Santri $santri) use (
+            $attendanceBySantri,
+            $badgesBySantri,
+            $existingStreaks,
+            $kind,
+            $awal,
+            $today,
+        ): array {
+            $fromSantri = $awal->copy()->max(Carbon::parse((string) $santri->tgl_masuk, 'Asia/Jakarta')->startOfDay());
+            $attendance = [];
+
+            foreach ($attendanceBySantri->get($santri->id, []) as $record) {
+                $attendance[$record->tanggal->toDateString()] = $record->status->value;
+            }
+
+            $result = $this->calculator::hitung(
+                array_map('intval', $kind->hari ?? []),
+                $attendance,
+                $santri->tgl_masuk,
+                $fromSantri,
+                $today,
+            );
+            $existing = $existingStreaks->get($santri->id);
+            $streakCount = (int) $result['streak_sekarang'];
+            $earnedBadges = $badgesBySantri->get($santri->id, collect())->keyBy('ambang');
+            $badges = collect([7, 14, 30, 60, 100])
+                ->filter(fn (int $threshold): bool => $streakCount >= $threshold || $earnedBadges->has($threshold))
+                ->map(fn (int $threshold): array => [
+                    'ambang' => $threshold,
+                    'diraih_pada' => $earnedBadges->get($threshold)?->diraih_pada?->toDateString()
+                        ?? ($result['tanggal_ambang'][$threshold] ?? null),
+                ])
+                ->values()
+                ->all();
+
+            return [
+                'santri_id' => (int) $santri->id,
+                'streak_sekarang' => $streakCount,
+                'streak_terpanjang' => max(
+                    (int) ($existing?->streak_terpanjang ?? 0),
+                    (int) $result['streak_terpanjang'],
+                ),
+                'status' => $result['status'],
+                'lencana' => $badges,
+            ];
+        })->all();
+    }
 
     public function hitungUlang(int $santriId): void
     {

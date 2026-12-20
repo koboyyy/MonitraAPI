@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/perizinan/{{perizinanId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{kepala_pengasuhan_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"alasan":"Keperluan keluarga diperbarui","selesai_pada":"2026-12-13 18:00:00"}'
+order: 4000

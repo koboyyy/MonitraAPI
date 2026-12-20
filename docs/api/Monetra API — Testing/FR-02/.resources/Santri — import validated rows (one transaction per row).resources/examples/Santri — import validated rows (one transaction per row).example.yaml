@@ -1,0 +1,43 @@
+$kind: http-example
+request:
+  url: "{{base_url}}/api/v1/santri/import"
+  method: POST
+  headers:
+    Authorization: Bearer {{admin_access_token}}
+  body:
+    type: formdata
+    content:
+      - type: file
+        key: file
+        src:
+          - /home/evo/Downloads/santri_terisi-v4.xlsx
+        disabled: false
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Host: localhost:8000
+    Connection: close
+    X-Powered-By: PHP/8.4.28
+    Cache-Control: no-store, private
+    Date: Tue, 08 Dec 2026 07:01:53 GMT
+    Content-Type: application/json
+    X-RateLimit-Limit: "20"
+    X-RateLimit-Remaining: "19"
+    Vary: Origin
+    X-Content-Type-Options: nosniff
+    X-Frame-Options: DENY
+    Referrer-Policy: no-referrer
+    Permissions-Policy: camera=(), geolocation=(), microphone=()
+    Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "imported": 15,
+          "failed": [],
+          "walis_created": []
+        }
+      }
+order: 1000

@@ -1,0 +1,12 @@
+$kind: http-request
+name: Tambah ambang poin (khusus admin; urutan otomatis mengikuti poin_min naik)
+url: "{{base_url}}/api/v1/ambang-poin"
+method: POST
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"poin_min":50,"tindakan_disarankan":"Peringatan tertulis dan konseling kepala pengasuhan"}'
+order: 18000

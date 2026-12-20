@@ -1,0 +1,15 @@
+$kind: http-request
+name: "Update user error: wali role is not editable"
+url: "{{base_url}}/api/v1/users/{{userId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{access_token}}
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "role": "wali"
+    }
+order: 18000

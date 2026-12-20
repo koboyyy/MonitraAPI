@@ -1,0 +1,12 @@
+$kind: http-request
+name: Setuju/tolak
+url: "{{base_url}}/api/v1/perizinan/{{perizinanId}}/setujui"
+method: POST
+headers:
+  Authorization: Bearer {{ustadz_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"catatan_keputusan":"Disetujui."}'
+order: 5000

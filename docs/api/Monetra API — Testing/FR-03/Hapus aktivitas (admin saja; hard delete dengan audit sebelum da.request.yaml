@@ -1,0 +1,8 @@
+$kind: http-request
+name: Hapus aktivitas (admin saja; hard delete dengan audit sebelum data dihapus)
+url: "{{base_url}}/api/v1/aktivitas/{{aktivitasId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Accept: application/json
+order: 10000

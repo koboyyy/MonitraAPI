@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/wali/santri/{{santriId}}/qris/{{qrisId}}/simulasi-bayar"
+method: POST
+headers:
+  Authorization: Bearer {{wali_access_token}}
+  Idempotency-Key: demo-qris-paid-{{qrisId}}
+  Accept: application/json
+order: 26000

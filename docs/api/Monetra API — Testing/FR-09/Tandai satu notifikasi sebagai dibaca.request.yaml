@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/notifikasi/{{notifikasiId}}/read"
+method: PATCH
+headers:
+  Authorization: Bearer {{wali_access_token}}
+  Accept: application/json
+order: 3000

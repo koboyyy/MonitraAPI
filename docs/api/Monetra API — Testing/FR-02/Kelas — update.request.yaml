@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/kelas/{{kelasId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"tingkat":"2"}'
+order: 26000

@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kontrak API QRIS Demo - FR-07</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fa;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #68738a;
+      --border: #dfe4ec;
+      --brand: #166534;
+      --brand-soft: #ecfdf3;
+      --post: #166534;
+      --get: #1d4ed8;
+      --code: #101828;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 24px;
+    }
+    header > div, main {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    h1 { margin: 0 0 6px; font-size: 28px; }
+    h2 { margin-top: 0; font-size: 20px; }
+    h3 { margin: 0 0 14px; }
+    p { margin: 8px 0; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    main { padding: 24px; }
+    .notice {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+    .endpoint {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .method {
+      display: inline-block;
+      min-width: 54px;
+      border-radius: 6px;
+      color: white;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 8px;
+    }
+    .method.post { background: var(--post); }
+    .method.get { background: var(--get); }
+    .path { font-size: 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    pre {
+      overflow-x: auto;
+      background: var(--code);
+      color: #dbeafe;
+      border-radius: 8px;
+      padding: 16px;
+      margin: 8px 0 0;
+      font-size: 13px;
+    }
+    .label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f8fafc; }
+    .ok { color: #166534; font-weight: 700; }
+    .error { color: #b42318; font-weight: 700; }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+      main, header { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Kontrak API QRIS Demo — FR-07</h1>
+      <p>Permintaan dan simulasi pembayaran QRIS bagi wali melalui REST API Monitra.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="notice">
+      <strong>Mode demo:</strong> QR ini tidak memindahkan uang nyata. Pembayaran berhasil hanya
+      disimulasikan melalui endpoint khusus dan menghasilkan data pembayaran, kuitansi, audit, serta notifikasi.
+    </div>
+
+    <section class="card">
+      <h2>Otentikasi dan konvensi</h2>
+      <p>Semua endpoint menggunakan <code>Bearer access token</code> role <strong>wali</strong>.</p>
+      <p>Prefix seluruh endpoint: <code>/api/v1</code>.</p>
+      <p>Wali hanya dapat mengakses santri yang menjadi anaknya. Akses lintas wali mengembalikan <code>404</code>.</p>
+      <p>Gunakan <code>Idempotency-Key</code> untuk operasi buat dan simulasi pembayaran agar request berulang tidak membuat transaksi ganda.</p>
+    </section>
+
+    <section class="card">
+      <h2>Konfigurasi</h2>
+      <pre>QRIS_MODE=demo
+QRIS_EXPIRES_MINUTES=30</pre>
+    </section>
+
+    <section class="card">
+      <div class="endpoint">
+        <span class="method post">POST</span>
+        <code class="path">/api/v1/wali/santri/{santriId}/tagihan/{tagihanId}/qris</code>
+      </div>
+      <h3>1. Buat permintaan pembayaran QRIS</h3>
+      <p class="label">Headers</p>
+      <pre>Authorization: Bearer {{waliAccessToken}}
+Idempotency-Key: demo-qris-{{tagihanId}}
+Content-Type: application/json
+Accept: application/json</pre>
+      <div class="grid">
+        <div>
+          <p class="label">Request body</p>
+          <pre>{
+  "jumlah": 50000
+}</pre>
+        </div>
+        <div>
+          <p class="label">Respons 201</p>
+          <pre>{
+  "data": {
+    "id": 1,
+    "reference": "DEMO-QRIS-ABC123DEF456",
+    "tagihan_id": 1,
+    "santri_id": 1,
+    "jumlah": 50000,
+    "status": "pending",
+    "mode": "demo",
+    "qr_payload": "DEMO|DEMO-QRIS-ABC123DEF456|50000|1",
+    "expires_at": "2026-12-17T22:21:00+07:00",
+    "paid_at": null,
+    "pembayaran_id": null,
+    "created_at": "2026-12-17T21:51:00+07:00"
+  }
+}</pre>
+        </div>
+      </div>
+      <p><span class="error">422</span> jumlah tidak valid atau melebihi sisa tagihan.</p>
+      <p><span class="error">404</span> santri atau tagihan bukan milik wali.</p>
+      <p><span class="error">409</span> tagihan dibatalkan atau mode demo tidak aktif.</p>
+    </section>
+
+    <section class="card">
+      <div class="endpoint">
+        <span class="method get">GET</span>
+        <code class="path">/api/v1/wali/santri/{santriId}/qris/{qrisId}</code>
+      </div>
+      <h3>2. Periksa status permintaan QRIS</h3>
+      <p class="label">Headers</p>
+      <pre>Authorization: Bearer {{waliAccessToken}}
+Accept: application/json</pre>
+      <p class="label">Respons 200</p>
+      <pre>{
+  "data": {
+    "id": 1,
+    "reference": "DEMO-QRIS-ABC123DEF456",
+    "tagihan_id": 1,
+    "santri_id": 1,
+    "jumlah": 50000,
+    "status": "pending",
+    "mode": "demo",
+    "qr_payload": "DEMO|DEMO-QRIS-ABC123DEF456|50000|1",
+    "expires_at": "2026-12-17T22:21:00+07:00",
+    "paid_at": null,
+    "pembayaran_id": null,
+    "created_at": "2026-12-17T21:51:00+07:00"
+  }
+}</pre>
+      <p><span class="error">404</span> permintaan tidak ditemukan atau bukan milik anak wali.</p>
+    </section>
+
+    <section class="card">
+      <div class="endpoint">
+        <span class="method post">POST</span>
+        <code class="path">/api/v1/wali/santri/{santriId}/qris/{qrisId}/simulasi-bayar</code>
+      </div>
+      <h3>3. Simulasikan pembayaran berhasil</h3>
+      <p class="label">Headers</p>
+      <pre>Authorization: Bearer {{waliAccessToken}}
+Idempotency-Key: demo-qris-paid-1
+Accept: application/json</pre>
+      <p class="label">Respons 200</p>
+      <pre>{
+  "data": {
+    "id": 1,
+    "reference": "DEMO-QRIS-ABC123DEF456",
+    "tagihan_id": 1,
+    "santri_id": 1,
+    "jumlah": 50000,
+    "status": "paid",
+    "mode": "demo",
+    "qr_payload": "DEMO|DEMO-QRIS-ABC123DEF456|50000|1",
+    "expires_at": "2026-12-17T22:21:00+07:00",
+    "paid_at": "2026-12-17T21:55:00+07:00",
+    "pembayaran_id": 1,
+    "created_at": "2026-12-17T21:51:00+07:00"
+  }
+}</pre>
+      <p><span class="error">409</span> permintaan sudah dibayar, kedaluwarsa, atau gagal.</p>
+    </section>
+
+    <section class="card">
+      <h2>Status permintaan QRIS</h2>
+      <table>
+        <thead>
+          <tr><th>Status</th><th>Arti</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>pending</code></td><td>Menunggu pembayaran/simulasi.</td></tr>
+          <tr><td><code>paid</code></td><td>Berhasil dan terhubung ke pembayaran final.</td></tr>
+          <tr><td><code>expired</code></td><td>Melewati waktu kedaluwarsa.</td></tr>
+          <tr><td><code>failed</code></td><td>Pembayaran tidak berhasil diselesaikan.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Efek setelah pembayaran berhasil</h2>
+      <ul>
+        <li><span class="ok">Tercatat</span> satu pembayaran dengan metode <code>qris</code>.</li>
+        <li><span class="ok">Dihasilkan</span> nomor kuitansi unik berbentuk <code>KW/YYYYMM/0001</code>.</li>
+        <li><span class="ok">Diperbarui</span> status tagihan menjadi <code>sebagian</code> atau <code>lunas</code>.</li>
+        <li><span class="ok">Tertulis</span> audit log untuk permintaan dan pembayaran QRIS.</li>
+        <li><span class="ok">Dikirim</span> notifikasi kepada wali.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Endpoint tindak lanjut</h2>
+      <table>
+        <tbody>
+          <tr>
+            <td><code>GET /api/v1/wali/santri/{santriId}/pembayaran</code></td>
+            <td>Daftar riwayat pembayaran anak.</td>
+          </tr>
+          <tr>
+            <td><code>GET /api/v1/wali/santri/{santriId}/tagihan</code></td>
+            <td>Daftar tagihan anak beserta status terbaru.</td>
+          </tr>
+          <tr>
+            <td><code>GET /api/v1/wali/santri/{santriId}/pembayaran/{pembayaranId}/kuitansi</code></td>
+            <td>Unduh kuitansi pembayaran dalam format PDF.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

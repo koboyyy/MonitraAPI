@@ -38,7 +38,7 @@ Accept: application/json
 {"nama":"Kegiatan","nominal_default":50000,"periodik":false,"is_active":true}
 
 # 201
-# {"data":{"id":2,"nama":"Kegiatan","nominal_default":50000,"periodik":false,"is_active":true}}
+# {"data":{"id":2,"nama":"Kegiatan","nominal_default":50000,"periodik":false,"is_active":true,"created_at":"2026-12-01T10:00:00+07:00","updated_at":"2026-12-01T10:00:00+07:00"}}
 # Error 422 — nama harus unik
 # {"error":{"code":"VALIDATION_ERROR","message":"Data yang diberikan tidak valid.","details":[{"field":"nama","message":"The nama has already been taken."}]}}
 
@@ -51,9 +51,18 @@ Accept: application/json
 {"nominal_default":160000}
 
 # 200
-# {"data":{"id":1,"nama":"SPP","nominal_default":160000,"periodik":true,"is_active":true}}
+# {"data":{"id":1,"nama":"SPP","nominal_default":160000,"periodik":true,"is_active":true,"created_at":"2026-12-01T10:00:00+07:00","updated_at":"2026-12-02T10:00:00+07:00"}}
 # Error 403 — role bukan bendahara
 # {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
+
+### Nonaktifkan jenis tagihan (bendahara)
+DELETE {{host}}/api/v1/jenis-tagihan/{{jenisTagihanId}}
+Authorization: Bearer {{bendaharaToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"nama":"SPP","nominal_default":150000,"periodik":true,"is_active":false,"created_at":"2026-12-01T10:00:00+07:00","updated_at":"2026-12-02T10:30:00+07:00"}}
+# Jenis tagihan dinonaktifkan; tidak di-hard delete agar riwayat tagihan tetap utuh.
 
 ### Daftar tagihan dengan filter
 GET {{host}}/api/v1/tagihan?santri_id={{santriId}}&kelas_id=1&periode=2026-12&status=sebagian&jenis_tagihan_id={{jenisTagihanId}}&page=1&per_page=20
@@ -242,6 +251,42 @@ Authorization: Bearer {{waliToken}}
 # 200 — stream berkas privat milik pembayaran anak
 # Error 404 — pembayaran bukan milik anak atau bukti tidak tersedia
 # {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Buat permintaan pembayaran QRIS demo (wali)
+POST {{host}}/api/v1/wali/santri/{{santriId}}/tagihan/{{tagihanId}}/qris
+Authorization: Bearer {{waliToken}}
+Idempotency-Key: demo-qris-{{tagihanId}}
+Content-Type: application/json
+Accept: application/json
+
+{"jumlah":50000}
+
+# 201
+# {"data":{"id":1,"reference":"DEMO-QRIS-ABC123DEF456","tagihan_id":1,"santri_id":1,"jumlah":50000,"status":"pending","mode":"demo","qr_payload":"DEMO|DEMO-QRIS-ABC123DEF456|50000|1","expires_at":"2026-12-17T22:21:00+07:00","paid_at":null,"pembayaran_id":null,"created_at":"2026-12-17T21:51:00+07:00"}}
+# QR ini hanya untuk demonstrasi lokal dan belum memindahkan dana nyata.
+# Error 422 — jumlah tidak valid atau melebihi sisa tagihan.
+# Error 404 — santri atau tagihan bukan milik wali.
+# Error 409 — tagihan dibatalkan atau mode demo tidak aktif.
+
+### Status permintaan QRIS demo (wali)
+GET {{host}}/api/v1/wali/santri/{{santriId}}/qris/1
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"reference":"DEMO-QRIS-ABC123DEF456","tagihan_id":1,"santri_id":1,"jumlah":50000,"status":"pending","mode":"demo","qr_payload":"DEMO|DEMO-QRIS-ABC123DEF456|50000|1","expires_at":"2026-12-17T22:21:00+07:00","paid_at":null,"pembayaran_id":null,"created_at":"2026-12-17T21:51:00+07:00"}}
+# Error 404 — permintaan tidak ditemukan atau bukan milik anak wali.
+
+### Simulasikan QRIS berhasil (demo)
+POST {{host}}/api/v1/wali/santri/{{santriId}}/qris/1/simulasi-bayar
+Authorization: Bearer {{waliToken}}
+Idempotency-Key: demo-qris-paid-1
+Accept: application/json
+
+# 200
+# {"data":{"id":1,"reference":"DEMO-QRIS-ABC123DEF456","tagihan_id":1,"santri_id":1,"jumlah":50000,"status":"paid","mode":"demo","qr_payload":"DEMO|DEMO-QRIS-ABC123DEF456|50000|1","expires_at":"2026-12-17T22:21:00+07:00","paid_at":"2026-12-17T21:55:00+07:00","pembayaran_id":1,"created_at":"2026-12-17T21:51:00+07:00"}}
+# Simulasi ini menghasilkan pembayaran metode "qris", memperbarui status tagihan, membuat kuitansi, menulis audit log, dan mengirim notifikasi.
+# Error 409 — permintaan sudah dibayar, kedaluwarsa, atau gagal.
 
 ### Ringkasan keuangan santri (integrasi FR-02)
 GET {{host}}/api/v1/santri/{{santriId}}/ringkasan

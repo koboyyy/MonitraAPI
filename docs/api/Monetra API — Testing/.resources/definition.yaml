@@ -1,0 +1,39 @@
+$kind: collection
+description: Koleksi Postman dari contoh request docs/api/FR-*.http. Atur base_url dan kredensial/token sesuai server pengujian. Login sukses menyimpan token otomatis berdasarkan role.
+variables:
+  base_url: http://localhost:8000
+  login_username: admin
+  login_password: admin123
+  access_token: ""
+  refresh_token: ""
+  admin_access_token: ""
+  pimpinan_access_token: ""
+  kepala_pengasuhan_access_token: ""
+  bendahara_access_token: ""
+  ustadz_access_token: ""
+  wali_access_token: ""
+  staff_access_token: ""
+  kepala_access_token: ""
+  userId: "1"
+  santriId: "1"
+  waliId: "1"
+  ustadzId: "1"
+  kelasId: "1"
+  asramaId: "1"
+  jenisKegiatanId_FR-03: "2"
+  aktivitasId: "1"
+  jenisKegiatanId: "1"
+  kehadiranId: "1"
+  perizinanId: "1"
+  jenisPelanggaranId: "1"
+  pelanggaranId: "1"
+  pembinaanId: "1"
+  ambangPoinId: "1"
+  idempotencyKey_FR-07: 550e8400-e29b-41d4-a716-446655440000
+  jenisTagihanId: "1"
+  tagihanId: "1"
+  qrisId: "1"
+  pembayaranId: "1"
+  idempotencyKey_FR-08: 550e8400-e29b-41d4-a716-446655440008
+  transaksiId: "1"
+  notifikasiId: "1"

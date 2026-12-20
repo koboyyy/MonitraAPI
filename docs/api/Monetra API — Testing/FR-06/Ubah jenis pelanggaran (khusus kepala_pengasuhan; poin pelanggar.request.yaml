@@ -1,0 +1,12 @@
+$kind: http-request
+name: Ubah jenis pelanggaran (khusus kepala_pengasuhan; poin pelanggaran lama tidak berubah)
+url: "{{base_url}}/api/v1/jenis-pelanggaran/{{jenisPelanggaranId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{kepala_pengasuhan_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"poin":10,"is_active":true}'
+order: 4000

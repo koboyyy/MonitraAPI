@@ -1,0 +1,8 @@
+$kind: http-request
+name: Ekspor PDF — LP-01 / LP-06
+url: "{{base_url}}/api/v1/laporan/LP-06/export?format=pdf&per_tanggal=2026-12-10"
+method: GET
+headers:
+  Authorization: Bearer {{bendahara_access_token}}
+  Accept: application/pdf
+order: 5000

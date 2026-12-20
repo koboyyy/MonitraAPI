@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/pelanggaran?santri_id={{santriId}}&kelas_id=1&kategori=ringan&dari=2026-07-01&sampai=2026-09-30&page=1&per_page=20"
+method: GET
+headers:
+  Authorization: Bearer {{kepala_pengasuhan_access_token}}
+  Accept: application/json
+order: 6000

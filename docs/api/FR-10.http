@@ -180,7 +180,15 @@ Accept: application/json
 # 200
 # {
 #   "data": {
-#     "profil": {"id": 1, "nis": "20260001", "nama": "Ahmad", "status": "aktif", "kelas": {"id": 1, "nama": "Kelas 1A", "tingkat": "1"}, "asrama": {"id": 1, "nama": "Asrama A"}},
+#     "profil": {
+#       "id": 1, "nis": "20260001", "nama": "Ahmad", "jenis_kelamin": "L",
+#       "tempat_lahir": "Bengkalis", "tgl_lahir": "2010-03-12", "alamat": "Bengkalis",
+#       "kelas_id": 1, "kelas": {"id": 1, "nama": "Kelas 1A", "tingkat": "1"},
+#       "asrama_id": 1, "asrama": {"id": 1, "nama": "Asrama A"},
+#       "wali_id": 1, "wali": {"id": 1, "nama": "Bapak Ahmad", "no_hp": "081234567890"},
+#       "tgl_masuk": "2025-07-15", "status": "aktif", "foto_path": null,
+#       "created_at": "2025-07-15T08:00:00+07:00", "updated_at": "2026-12-10T08:00:00+07:00"
+#     },
 #     "ringkasan": {
 #       "kehadiran": {"hadir": 24, "terlambat": 2, "izin": 1, "sakit": 0, "alpa": 1, "total_sesi_dicatat": 28, "total_menit_terlambat": 15, "persen_hadir": 92.9, "persentase": 92.9, "persen_hadir_30_hari": 92.9},
 #       "pelanggaran": {"jumlah": 1, "jumlah_pelanggaran": 1, "total_poin": 10, "perlu_pembinaan": false},
@@ -192,7 +200,67 @@ Accept: application/json
 # Error 404 — santri tidak ditemukan atau di luar santriScope ustadz
 # {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
 
-### Ringkasan Anak — Wali (memuat 3 notifikasi_terbaru, tanpa catatan pembinaan/nama petugas)
+### Dashboard Wali — Daftar Anak
+# Dashboard wali dirangkai dari daftar anak dan ringkasan terpisah untuk setiap anak.
+# Endpoint ini hanya mengembalikan santri yang terhubung ke akun wali yang sedang login.
+GET {{host}}/api/v1/wali/santri?page=1&per_page=20
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200
+# {
+#   "data": [
+#     {
+#       "id": 1,
+#       "nis": "20260001",
+#       "nama": "Ahmad",
+#       "jenis_kelamin": "L",
+#       "tempat_lahir": "Bengkalis",
+#       "tgl_lahir": "2010-03-12",
+#       "alamat": "Bengkalis",
+#       "kelas_id": 1,
+#       "kelas": {"id": 1, "nama": "Kelas 1A", "tingkat": "1"},
+#       "asrama_id": 1,
+#       "asrama": {"id": 1, "nama": "Asrama A"},
+#       "wali_id": 1,
+#       "wali": {"id": 1, "nama": "Bapak Ahmad", "no_hp": "081234567890"},
+#       "tgl_masuk": "2025-07-15",
+#       "status": "aktif",
+#       "foto_path": null,
+#       "created_at": "2025-07-15T08:00:00+07:00",
+#       "updated_at": "2026-12-10T08:00:00+07:00"
+#     },
+#     {
+#       "id": 2,
+#       "nis": "20260002",
+#       "nama": "Fatimah",
+#       "jenis_kelamin": "P",
+#       "tempat_lahir": "Bengkalis",
+#       "tgl_lahir": "2011-06-20",
+#       "alamat": "Bengkalis",
+#       "kelas_id": 2,
+#       "kelas": {"id": 2, "nama": "Kelas 1B", "tingkat": "1"},
+#       "asrama_id": 2,
+#       "asrama": {"id": 2, "nama": "Asrama B"},
+#       "wali_id": 1,
+#       "wali": {"id": 1, "nama": "Bapak Ahmad", "no_hp": "081234567890"},
+#       "tgl_masuk": "2025-07-15",
+#       "status": "aktif",
+#       "foto_path": null,
+#       "created_at": "2025-07-15T08:00:00+07:00",
+#       "updated_at": "2026-12-10T08:00:00+07:00"
+#     }
+#   ],
+#   "meta": {"page": 1, "per_page": 20, "total": 2}
+# }
+#
+# Untuk setiap anak pada data, ambil ringkasan dengan GET /api/v1/wali/santri/{id}/ringkasan.
+# Daftar dipaginasi; gunakan meta.total dan lanjutkan page berikutnya bila masih ada anak.
+
+### Dashboard Wali — Ringkasan per Anak
+# Memuat persentase kehadiran 30 hari, total poin, izin aktif, tagihan belum lunas,
+# saldo uang saku, status streak, dan maksimal 3 notifikasi terbaru.
+# Panggil endpoint ini untuk setiap ID anak pada daftar di atas; setiap respons hanya berisi satu anak.
 GET {{host}}/api/v1/wali/santri/{{santriId}}/ringkasan
 Authorization: Bearer {{waliToken}}
 Accept: application/json
@@ -200,12 +268,21 @@ Accept: application/json
 # 200
 # {
 #   "data": {
-#     "profil": {"id": 1, "nis": "20260001", "nama": "Ahmad", "status": "aktif", "kelas": {"id": 1, "nama": "Kelas 1A", "tingkat": "1"}, "asrama": {"id": 1, "nama": "Asrama A"}},
+#     "profil": {
+#       "id": 1, "nis": "20260001", "nama": "Ahmad", "jenis_kelamin": "L",
+#       "tempat_lahir": "Bengkalis", "tgl_lahir": "2010-03-12", "alamat": "Bengkalis",
+#       "kelas_id": 1, "kelas": {"id": 1, "nama": "Kelas 1A", "tingkat": "1"},
+#       "asrama_id": 1, "asrama": {"id": 1, "nama": "Asrama A"},
+#       "wali_id": 1, "wali": {"id": 1, "nama": "Bapak Ahmad", "no_hp": "081234567890"},
+#       "tgl_masuk": "2025-07-15", "status": "aktif", "foto_path": null,
+#       "created_at": "2025-07-15T08:00:00+07:00", "updated_at": "2026-12-10T08:00:00+07:00"
+#     },
 #     "ringkasan": {
 #       "kehadiran": {"hadir": 24, "terlambat": 2, "izin": 1, "sakit": 0, "alpa": 1, "total_sesi_dicatat": 28, "total_menit_terlambat": 15, "persen_hadir": 92.9, "persentase": 92.9, "persen_hadir_30_hari": 92.9},
 #       "pelanggaran": {"jumlah": 1, "jumlah_pelanggaran": 1, "total_poin": 10, "perlu_pembinaan": false},
 #       "perizinan": {"berjalan": 0, "izin_aktif": 0, "terlambat_kembali": 0, "terbaru": {"status": "kembali"}},
 #       "keuangan": {"jumlah_tagihan": 1, "total_tagihan": 500000, "total_terbayar": 200000, "sisa_tagihan": 300000, "total_tunggakan": 300000, "jumlah_tunggakan": 1, "saldo_uang_saku": 125000, "tagihan_belum_lunas": {"jumlah": 1, "total_sisa": 300000}, "tunggakan": {"jumlah": 1, "total_sisa": 300000}},
+#       "streak": {"streak_sekarang": 5, "streak_terpanjang": 12, "status": "aktif", "tanggal_mulai_streak": "2026-12-06", "keterangan": "Streak subuh berjamaah sedang berjalan.", "pesan": "Streak subuh berjamaah sedang berjalan."},
 #       "notifikasi_terbaru": [
 #         {"id": 10, "tipe": "pembayaran_diterima", "judul": "Pembayaran diterima", "isi": "Pembayaran Rp 200.000 untuk Ahmad telah dicatat.", "ref_type": "pembayaran", "ref_id": 5, "is_read": false, "read_at": null, "push_status": "sent", "created_at": "2026-12-10T09:15:00+07:00"}
 #       ]
@@ -213,4 +290,14 @@ Accept: application/json
 #   }
 # }
 # Error 404 — santri milik wali lain atau tidak ditemukan
+# {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Profil satu anak wali
+GET {{host}}/api/v1/wali/santri/{{santriId}}
+Authorization: Bearer {{waliToken}}
+Accept: application/json
+
+# 200 — bentuk data mengikuti SantriResource.
+# {"data":{"id":1,"nis":"20260001","nama":"Ahmad","jenis_kelamin":"L","tempat_lahir":"Bengkalis","tgl_lahir":"2010-03-12","alamat":"Bengkalis","kelas_id":1,"kelas":{"id":1,"nama":"Kelas 1A","tingkat":"1"},"asrama_id":1,"asrama":{"id":1,"nama":"Asrama A"},"wali_id":1,"wali":{"id":1,"nama":"Bapak Ahmad","no_hp":"081234567890"},"tgl_masuk":"2025-07-15","status":"aktif","foto_path":null,"created_at":"2025-07-15T08:00:00+07:00","updated_at":"2026-12-10T08:00:00+07:00"}}
+# Error 404 — santri bukan anak wali
 # {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}

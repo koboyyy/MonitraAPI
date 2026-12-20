@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\V1\RaporMingguanController;
 use App\Http\Controllers\Api\V1\SantriController;
 use App\Http\Controllers\Api\V1\SistemController;
 use App\Http\Controllers\Api\V1\StreakController;
+use App\Http\Controllers\Api\V1\SystemSettingsController;
 use App\Http\Controllers\Api\V1\TagihanController;
 use App\Http\Controllers\Api\V1\TunggakanController;
 use App\Http\Controllers\Api\V1\UangSakuController;
@@ -150,6 +151,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
         });
 
         Route::middleware('role:kepala_pengasuhan')->group(function (): void {
+            Route::post('/santri/{santri}/peringatan/tutup', [DisiplinController::class, 'tutupPeringatan'])
+                ->whereNumber('santri');
             Route::post('/jenis-pelanggaran', [JenisPelanggaranController::class, 'store']);
             Route::put('/jenis-pelanggaran/{jenis_pelanggaran}', [JenisPelanggaranController::class, 'update'])
                 ->whereNumber('jenis_pelanggaran');
@@ -236,6 +239,8 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
             Route::post('/jenis-tagihan', [JenisTagihanController::class, 'store']);
             Route::put('/jenis-tagihan/{jenis_tagihan}', [JenisTagihanController::class, 'update'])
                 ->whereNumber('jenis_tagihan');
+            Route::delete('/jenis-tagihan/{jenis_tagihan}', [JenisTagihanController::class, 'destroy'])
+                ->whereNumber('jenis_tagihan');
 
             Route::post('/tagihan', [TagihanController::class, 'store']);
             Route::post('/tagihan/massal', [TagihanController::class, 'massal']);
@@ -284,6 +289,7 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
         });
 
         Route::middleware('role:admin,pimpinan,kepala_pengasuhan,ustadz')->group(function (): void {
+            Route::get('/streak', [StreakController::class, 'index']);
             Route::get('/santri/{santri}/streak', [StreakController::class, 'show'])
                 ->whereNumber('santri');
         });
@@ -310,14 +316,22 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
         Route::middleware('role:admin')->group(function (): void {
             Route::get('/pengaturan/rapor', [RaporMingguanController::class, 'settingShow']);
             Route::put('/pengaturan/rapor', [RaporMingguanController::class, 'settingUpdate']);
+            Route::put('/pengaturan/sistem', [SystemSettingsController::class, 'update']);
         });
 
-        Route::middleware('role:wali')->group(function (): void {
+        Route::middleware('role:admin,pimpinan')->group(function (): void {
+            Route::get('/pengaturan/sistem', [SystemSettingsController::class, 'show']);
+        });
+
+        Route::middleware('role:admin,pimpinan,ustadz,bendahara,wali')->group(function (): void {
             Route::get('/notifikasi', [NotifikasiController::class, 'index']);
             Route::get('/notifikasi/unread-count', [NotifikasiController::class, 'unreadCount']);
             Route::patch('/notifikasi/{notifikasi}/read', [NotifikasiController::class, 'markRead'])
                 ->whereNumber('notifikasi');
             Route::post('/notifikasi/read-all', [NotifikasiController::class, 'markAllRead']);
+        });
+
+        Route::middleware('role:wali')->group(function (): void {
             Route::post('/device-token', [DeviceTokenController::class, 'store']);
             Route::delete('/device-token', [DeviceTokenController::class, 'destroy']);
 
@@ -339,6 +353,14 @@ Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
             Route::post('/wali/santri/{santri}/perizinan', [WaliPerizinanController::class, 'store'])
                 ->middleware(['idempotent', 'throttle:10,1'])
                 ->whereNumber('santri');
+            Route::post('/wali/santri/{santri}/tagihan/{tagihan}/qris', [WaliKeuanganController::class, 'buatQris'])
+                ->middleware(['idempotent', 'throttle:10,1'])
+                ->whereNumber(['santri', 'tagihan']);
+            Route::get('/wali/santri/{santri}/qris/{qris}', [WaliKeuanganController::class, 'statusQris'])
+                ->whereNumber(['santri', 'qris']);
+            Route::post('/wali/santri/{santri}/qris/{qris}/simulasi-bayar', [WaliKeuanganController::class, 'simulasiBayarQris'])
+                ->middleware(['idempotent', 'throttle:10,1'])
+                ->whereNumber(['santri', 'qris']);
             Route::get('/wali/santri/{santri}/perizinan/{perizinan}', [WaliPerizinanController::class, 'show'])
                 ->whereNumber(['santri', 'perizinan']);
             Route::put('/wali/santri/{santri}/perizinan/{perizinan}', [WaliPerizinanController::class, 'update'])

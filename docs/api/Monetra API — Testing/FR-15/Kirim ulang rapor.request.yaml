@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/rapor-mingguan/1/kirim-ulang"
+method: POST
+headers:
+  Authorization: Bearer {{ustadz_access_token}}
+order: 6000

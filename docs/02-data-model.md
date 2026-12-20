@@ -50,10 +50,12 @@ erDiagram
 **pelanggaran**: santri_id, jenis_pelanggaran_id, tanggal, deskripsi, poin (salinan saat dicatat), dicatat_oleh
 **ambang_poin**: poin_min, tindakan_disarankan, urutan
 **pembinaan**: santri_id, pelanggaran_id (null), jenis (teguran|peringatan|konseling|panggilan_wali|skorsing|lainnya), tanggal, catatan, petugas_id, status (direncanakan|selesai)
+**penutupan_peringatan**: santri_id, tahun_ajaran, poin_snapshot, ambang_poin_id, poin_min_snapshot, tindakan_snapshot, ditutup_oleh, ditutup_pada — unique(santri_id, tahun_ajaran); keberadaan record menandai status `ditutup` selama poin dan seluruh snapshot ambang masih sesuai
 
 **jenis_tagihan**: nama, nominal_default, periodik (bool), is_active
 **tagihan**: santri_id, jenis_tagihan_id, periode (CHAR(7) `YYYY-MM`, null), nominal, jatuh_tempo, status (belum|sebagian|lunas|dibatalkan), keterangan, dibuat_oleh — unique(santri_id, jenis_tagihan_id, periode) bila periodik
 **pembayaran**: tagihan_id, no_kuitansi (unique, `KW/YYYYMM/0001`), tgl_bayar, jumlah, metode (tunai|transfer), bukti_path (null), dicatat_oleh, is_void, void_reason, void_by, void_at
+**pembayaran_qris**: tagihan_id, santri_id, user_id, reference (unik), jumlah, status (pending|paid|expired|failed), qr_payload, expires_at, paid_at (null), pembayaran_id (null, unik)
 **uang_saku_transaksi**: santri_id, tipe (setor|tarik), jumlah, saldo_setelah, tanggal, keterangan, dicatat_oleh, is_void, void_reason
 
 **notifikasi**: user_id (wali), tipe, judul, isi, ref_type, ref_id, is_read, read_at, push_status (pending|sent|failed|skipped)

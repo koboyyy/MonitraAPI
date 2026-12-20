@@ -29,12 +29,53 @@ use App\Models\User;
 use App\Models\Ustadz;
 use App\Models\Wali;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
+use RuntimeException;
 
 class DevelopmentDataSeeder extends Seeder
 {
     public function run(): void
     {
+        $password = config('app.admin.password');
+
+        if (! is_string($password) || $password === '') {
+            if (app()->environment('testing')) {
+                $password = 'SeedTest!2026';
+            } else {
+                throw new RuntimeException('Atur ADMIN_PASSWORD sebelum menjalankan seeder pengembangan.');
+            }
+        }
+
+        foreach ([
+            ['name' => 'Administrator Dev', 'username' => 'dev-admin', 'role' => Role::Admin],
+            [
+                'name' => 'Ahmad Fauzi',
+                'username' => 'ahmad-fauzi',
+                'legacy_username' => 'dev-pimpinan',
+                'role' => Role::Pimpinan,
+            ],
+            ['name' => 'Kepala Pengasuhan Dev', 'username' => 'dev-kepala-pengasuhan', 'role' => Role::KepalaPengasuhan],
+            [
+                'name' => 'Siti Aminah',
+                'username' => 'siti-aminah',
+                'legacy_username' => 'dev-bendahara',
+                'role' => Role::Bendahara,
+            ],
+        ] as $account) {
+            $this->seedUser(
+                [$account['username'], $account['legacy_username'] ?? $account['username']],
+                [
+                    'name' => $account['name'],
+                    'username' => $account['username'],
+                    'password' => $password,
+                    'role' => $account['role'],
+                    'is_active' => true,
+                    'must_change_password' => false,
+                    'failed_login_count' => 0,
+                    'locked_until' => null,
+                ],
+            );
+        }
+
         foreach ([
             ['nama' => 'SPP', 'nominal_default' => 150000, 'periodik' => true],
             ['nama' => 'Daftar Ulang', 'nominal_default' => 500000, 'periodik' => false],
@@ -56,22 +97,40 @@ class DevelopmentDataSeeder extends Seeder
         ];
         $ustadzs = [];
 
-        foreach (range(1, 3) as $number) {
-            $phone = sprintf('08120000000%d', $number);
-            $user = User::query()->firstOrCreate(
-                ['username' => $phone],
+        foreach ([
+            [
+                'name' => 'Muhammad Rizki',
+                'username' => 'muhammad-rizki',
+                'phone' => '081200000001',
+            ],
+            [
+                'name' => 'Abdul Rahman',
+                'username' => 'abdul-rahman',
+                'phone' => '081200000002',
+            ],
+            [
+                'name' => 'Ahmad Fauzan',
+                'username' => 'ahmad-fauzan',
+                'phone' => '081200000003',
+            ],
+        ] as $account) {
+            $user = $this->seedUser(
+                [$account['username'], $account['phone']],
                 [
-                    'name' => "Ustadz Dev {$number}",
-                    'phone' => $phone,
-                    'password' => Str::random(32),
+                    'name' => $account['name'],
+                    'username' => $account['username'],
+                    'phone' => $account['phone'],
+                    'password' => $password,
                     'role' => Role::Ustadz,
                     'is_active' => true,
-                    'must_change_password' => true,
+                    'must_change_password' => false,
+                    'failed_login_count' => 0,
+                    'locked_until' => null,
                 ],
             );
-            $ustadzs[] = Ustadz::query()->firstOrCreate(
+            $ustadzs[] = Ustadz::query()->updateOrCreate(
                 ['user_id' => $user->id],
-                ['nama' => "Ustadz Dev {$number}", 'no_hp' => $phone, 'jabatan' => 'Musyrif'],
+                ['nama' => $account['name'], 'no_hp' => $account['phone'], 'jabatan' => 'Musyrif'],
             );
         }
 
@@ -91,24 +150,33 @@ class DevelopmentDataSeeder extends Seeder
 
         $walis = [];
 
-        foreach (range(1, 5) as $number) {
-            $phone = sprintf('08130000000%d', $number);
-            $user = User::query()->firstOrCreate(
-                ['username' => $phone],
+        foreach ([
+            ['name' => 'Budi Santoso', 'username' => 'budi-santoso', 'phone' => '081300000001'],
+            ['name' => 'Siti Rahmawati', 'username' => 'siti-rahmawati', 'phone' => '081300000002'],
+            ['name' => 'Andi Pratama', 'username' => 'andi-pratama', 'phone' => '081300000003'],
+            ['name' => 'Dewi Lestari', 'username' => 'dewi-lestari', 'phone' => '081300000004'],
+            ['name' => 'Rudi Hermawan', 'username' => 'rudi-hermawan', 'phone' => '081300000005'],
+        ] as $index => $account) {
+            $user = $this->seedUser(
+                [$account['username'], $account['phone']],
                 [
-                    'name' => "Wali Dev {$number}",
-                    'phone' => $phone,
-                    'password' => Str::random(32),
+                    'name' => $account['name'],
+                    'username' => $account['username'],
+                    'email' => 'wali.dev.'.($index + 1).'@example.test',
+                    'phone' => $account['phone'],
+                    'password' => $password,
                     'role' => Role::Wali,
                     'is_active' => true,
-                    'must_change_password' => true,
+                    'must_change_password' => false,
+                    'failed_login_count' => 0,
+                    'locked_until' => null,
                 ],
             );
-            $walis[] = Wali::query()->firstOrCreate(
+            $walis[] = Wali::query()->updateOrCreate(
                 ['user_id' => $user->id],
                 [
-                    'nama' => "Wali Dev {$number}",
-                    'no_hp' => $phone,
+                    'nama' => $account['name'],
+                    'no_hp' => $account['phone'],
                     'alamat' => 'Bengkalis',
                     'pekerjaan' => 'Wiraswasta',
                 ],
@@ -134,7 +202,15 @@ class DevelopmentDataSeeder extends Seeder
             );
         }
 
-        foreach (Santri::query()->orderBy('id')->limit(3)->get() as $santri) {
+        $exampleSantris = Santri::query()
+            ->whereIn('nis', array_map(
+                static fn (int $number): string => sprintf('DEV-2026-%03d', $number),
+                range(1, 8),
+            ))
+            ->orderBy('nis')
+            ->get();
+
+        foreach ($exampleSantris->take(3) as $santri) {
             if ($santri->uangSakuTransaksis()->exists()) {
                 continue;
             }
@@ -212,7 +288,7 @@ class DevelopmentDataSeeder extends Seeder
             );
         }
 
-        foreach (Santri::query()->orderBy('id')->limit(3)->get() as $santri) {
+        foreach ($exampleSantris->take(3) as $santri) {
             if ($santri->aktivitas()->exists()) {
                 continue;
             }
@@ -234,7 +310,7 @@ class DevelopmentDataSeeder extends Seeder
             }
         }
 
-        foreach (Santri::query()->orderBy('id')->limit(3)->get() as $santri) {
+        foreach ($exampleSantris->take(3) as $santri) {
             foreach (range(0, 6) as $daysAgo) {
                 $status = match ($daysAgo) {
                     2 => StatusKehadiran::Terlambat,
@@ -270,7 +346,7 @@ class DevelopmentDataSeeder extends Seeder
         ];
 
         foreach ($examplePermits as $index => [$status, $startOffset, $returnOffset, $departureOffset, $actualOffset]) {
-            $santri = Santri::query()->orderBy('id')->skip($index)->first();
+            $santri = $exampleSantris->get($index);
 
             if ($santri === null) {
                 break;
@@ -349,7 +425,7 @@ class DevelopmentDataSeeder extends Seeder
             );
         }
 
-        foreach (Santri::query()->orderBy('id')->limit(3)->get() as $index => $santri) {
+        foreach ($exampleSantris->take(3) as $index => $santri) {
             if (! $santri->pelanggarans()->exists()) {
                 $firstJenis = $jenisPelanggarans[$index % 3];
                 $secondJenis = $jenisPelanggarans[3];
@@ -385,5 +461,32 @@ class DevelopmentDataSeeder extends Seeder
                 }
             }
         }
+
+        $this->call(RaporMingguanSeeder::class);
+        $this->call(WaliDev1DemoDataSeeder::class);
+    }
+
+    /**
+     * @param  list<string>  $usernames
+     * @param array{
+     *     name:string,
+     *     username:string,
+     *     password:string,
+     *     role:Role,
+     *     is_active:bool,
+     *     must_change_password:bool,
+     *     failed_login_count:int,
+     *     locked_until:null,
+     *     email?:string,
+     *     phone?:string
+     * } $attributes
+     */
+    private function seedUser(array $usernames, array $attributes): User
+    {
+        $user = User::query()->whereIn('username', $usernames)->first() ?? new User;
+        $user->fill($attributes);
+        $user->save();
+
+        return $user;
     }
 }

@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/tagihan/massal"
+method: POST
+headers:
+  Authorization: Bearer {{bendahara_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"kelas_id":1,"jenis_tagihan_id":{{jenisTagihanId}},"periode":"2026-12","jatuh_tempo":"2026-12-10"}'
+order: 9000

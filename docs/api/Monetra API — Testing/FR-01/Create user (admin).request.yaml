@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/users"
+method: POST
+headers:
+  Authorization: Bearer {{access_token}}
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Ustadz Ahmad",
+      "username": "ustadz.ahmad",
+      "email": "ahmad@example.test",
+      "phone": "08123456789",
+      "password": "PasswordAwal123",
+      "role": "ustadz"
+    }
+order: 13000

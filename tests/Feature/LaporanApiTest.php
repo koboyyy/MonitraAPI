@@ -220,7 +220,8 @@ it('AC-11.1 computes exact report totals matching manual calculations across LP-
     $lp05->assertJsonPath('data.total.total', 300000)
         ->assertJsonPath('data.total.jumlah_transaksi', 2)
         ->assertJsonPath('data.total.per_metode.tunai', 200000)
-        ->assertJsonPath('data.total.per_metode.transfer', 100000);
+        ->assertJsonPath('data.total.per_metode.transfer', 100000)
+        ->assertJsonPath('data.total.per_metode.qris', 0);
 
     // Assert LP-06 (sisa = (500k - 300k) + 400k = 600k)
     Auth::forgetGuards();

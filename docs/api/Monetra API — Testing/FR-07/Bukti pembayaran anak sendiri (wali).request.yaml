@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/wali/santri/{{santriId}}/pembayaran/{{pembayaranId}}/bukti"
+method: GET
+headers:
+  Authorization: Bearer {{wali_access_token}}
+order: 21000

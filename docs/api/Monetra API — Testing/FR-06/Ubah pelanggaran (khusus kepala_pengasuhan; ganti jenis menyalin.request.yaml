@@ -1,0 +1,12 @@
+$kind: http-request
+name: Ubah pelanggaran (khusus kepala_pengasuhan; ganti jenis menyalin ulang poin)
+url: "{{base_url}}/api/v1/pelanggaran/{{pelanggaranId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{kepala_pengasuhan_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"deskripsi":"Keterangan diperbarui."}'
+order: 9000

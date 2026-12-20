@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/laporan/LP-05/export?format=xlsx&dari=2026-12-01&sampai=2026-12-31"
+method: GET
+headers:
+  Authorization: Bearer {{bendahara_access_token}}
+  Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+order: 6000

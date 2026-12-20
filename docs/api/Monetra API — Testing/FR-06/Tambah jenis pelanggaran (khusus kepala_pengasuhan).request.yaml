@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/jenis-pelanggaran"
+method: POST
+headers:
+  Authorization: Bearer {{kepala_pengasuhan_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"nama":"Keluar Komplek Tanpa Izin","kategori":"sedang","poin":25,"is_active":true}'
+order: 3000

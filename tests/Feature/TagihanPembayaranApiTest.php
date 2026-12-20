@@ -6,6 +6,7 @@ use App\Models\JenisTagihan;
 use App\Models\Kelas;
 use App\Models\Notifikasi;
 use App\Models\Pembayaran;
+use App\Models\PembayaranQris;
 use App\Models\Santri;
 use App\Models\Tagihan;
 use App\Models\User;
@@ -50,6 +51,147 @@ function fr07Bill(array $attributes = []): array
 
     return [$santri, $jenis, $tagihan];
 }
+
+it('returns a wali santri tagihan list with payment totals', function () {
+    $waliUser = fr07User(Role::Wali);
+    $wali = Wali::factory()->for($waliUser)->create();
+    $santri = Santri::factory()->for($wali)->create();
+    $jenis = JenisTagihan::factory()->create();
+    $tagihan = Tagihan::factory()->for($santri)->for($jenis, 'jenisTagihan')->create([
+        'nominal' => 10000,
+        'status' => 'belum',
+    ]);
+
+    $this->withToken(fr07Token($waliUser))
+        ->getJson("/api/v1/wali/santri/{$santri->id}/tagihan?page=1&per_page=100")
+        ->assertOk()
+        ->assertJsonPath('data.0.id', $tagihan->id)
+        ->assertJsonPath('data.0.nominal', 10000)
+        ->assertJsonPath('data.0.total_terbayar', 0)
+        ->assertJsonPath('data.0.sisa', 10000)
+        ->assertJsonPath('data.0.status', 'belum');
+});
+
+it('allows an owning wali to create and simulate a demo QRIS payment', function () {
+    config(['qris.mode' => 'demo']);
+    $waliUser = fr07User(Role::Wali);
+    $wali = Wali::factory()->for($waliUser)->create();
+    $santri = Santri::factory()->for($wali)->create();
+    $jenis = JenisTagihan::factory()->create();
+    $tagihan = Tagihan::factory()->for($santri)->for($jenis, 'jenisTagihan')->create([
+        'nominal' => 1000,
+        'status' => 'belum',
+    ]);
+    $token = fr07Token($waliUser);
+
+    $create = $this->withToken($token)
+        ->postJson("/api/v1/wali/santri/{$santri->id}/tagihan/{$tagihan->id}/qris", [
+            'jumlah' => 400,
+        ])
+        ->assertCreated()
+        ->assertJsonPath('data.status', 'pending')
+        ->assertJsonPath('data.jumlah', 400)
+        ->assertJsonPath('data.mode', 'demo');
+
+    $qrisId = $create->json('data.id');
+    $qris = PembayaranQris::query()->findOrFail($qrisId);
+    expect($qris->reference)->toStartWith('DEMO-QRIS-')
+        ->and($qris->qr_payload)->toContain('DEMO');
+
+    $this->withToken($token)
+        ->getJson("/api/v1/wali/santri/{$santri->id}/qris/{$qrisId}")
+        ->assertOk()
+        ->assertJsonPath('data.status', 'pending');
+
+    $this->withToken($token)
+        ->postJson("/api/v1/wali/santri/{$santri->id}/qris/{$qrisId}/simulasi-bayar")
+        ->assertOk()
+        ->assertJsonPath('data.status', 'paid')
+        ->assertJsonPath('data.pembayaran_id', fn ($value) => is_int($value));
+
+    $this->withToken($token)
+        ->getJson("/api/v1/wali/santri/{$santri->id}/qris/{$qrisId}")
+        ->assertOk()
+        ->assertJsonPath('data.status', 'paid');
+
+    expect($tagihan->fresh()->status->value)->toBe('sebagian')
+        ->and(Pembayaran::query()->where('tagihan_id', $tagihan->id)->where('metode', 'qris')->count())->toBe(1)
+        ->and(PembayaranQris::query()->findOrFail($qrisId)->pembayaran_id)->not->toBeNull();
+
+    $this->assertDatabaseHas('audit_log', [
+        'entitas' => 'pembayaran_qris',
+        'entitas_id' => (string) $qrisId,
+        'aksi' => 'create',
+    ]);
+});
+
+it('protects demo QRIS from overpayment and cross-wali access', function () {
+    config(['qris.mode' => 'demo']);
+    $ownedUser = fr07User(Role::Wali);
+    $ownedWali = Wali::factory()->for($ownedUser)->create();
+    $ownedSantri = Santri::factory()->for($ownedWali)->create();
+    $jenis = JenisTagihan::factory()->create();
+    $ownedTagihan = Tagihan::factory()->for($ownedSantri)->for($jenis, 'jenisTagihan')->create([
+        'nominal' => 100,
+        'status' => 'belum',
+    ]);
+    $foreignSantri = Santri::factory()->create();
+    $foreignTagihan = Tagihan::factory()->for($foreignSantri)->for($jenis, 'jenisTagihan')->create([
+        'nominal' => 100,
+        'status' => 'belum',
+    ]);
+
+    $this->withToken(fr07Token($ownedUser))
+        ->postJson("/api/v1/wali/santri/{$ownedSantri->id}/tagihan/{$ownedTagihan->id}/qris", [
+            'jumlah' => 101,
+        ])
+        ->assertUnprocessable();
+
+    $this->withToken(fr07Token($ownedUser))
+        ->postJson("/api/v1/wali/santri/{$foreignSantri->id}/tagihan/{$foreignTagihan->id}/qris", [
+            'jumlah' => 50,
+        ])
+        ->assertNotFound();
+
+    $foreignCreate = PembayaranQris::query()->create([
+        'tagihan_id' => $foreignTagihan->id,
+        'santri_id' => $foreignSantri->id,
+        'user_id' => fr07User(Role::Wali)->id,
+        'reference' => 'DEMO-QRIS-FOREIGN',
+        'jumlah' => 50,
+        'status' => 'pending',
+        'qr_payload' => 'DEMO|DEMO-QRIS-FOREIGN|50',
+        'expires_at' => now()->addMinutes(30),
+    ]);
+
+    $this->withToken(fr07Token($ownedUser))
+        ->getJson("/api/v1/wali/santri/{$foreignSantri->id}/qris/{$foreignCreate->id}")
+        ->assertNotFound();
+});
+
+it('deactivates a bill type through DELETE and requires bendahara role', function () {
+    $bendahara = fr07User();
+    $jenis = JenisTagihan::factory()->create(['is_active' => true]);
+
+    $this->withToken(fr07Token($bendahara))
+        ->deleteJson("/api/v1/jenis-tagihan/{$jenis->id}")
+        ->assertOk()
+        ->assertJsonPath('data.is_active', false);
+
+    expect($jenis->fresh()->is_active)->toBeFalse();
+    $this->assertDatabaseHas('audit_log', [
+        'aksi' => 'update',
+        'entitas' => 'jenis_tagihan',
+        'entitas_id' => (string) $jenis->id,
+    ]);
+
+    $admin = fr07User(Role::Admin);
+    $jenisActive = JenisTagihan::factory()->create(['is_active' => true]);
+    Auth::forgetGuards();
+    $this->withToken(fr07Token($admin))
+        ->deleteJson("/api/v1/jenis-tagihan/{$jenisActive->id}")
+        ->assertForbidden();
+});
 
 it('AC-07.1 creates mass bills for 200 active santri in under five seconds and reports duplicate periodic bills', function () {
     $bendahara = fr07User();
@@ -135,6 +277,12 @@ it('AC-07.8 creates and updates bill types and requires a reason for a bill amou
         'keterangan' => 'Keringanan tambahan',
     ])->assertOk()
         ->assertJsonPath('data.nominal', 65000);
+
+    Auth::forgetGuards();
+    $this->withToken($token)->putJson("/api/v1/tagihan/{$tagihanId}", [
+        'nominal' => 80000,
+    ])->assertOk()
+        ->assertJsonPath('data.nominal', 80000);
 
     Auth::forgetGuards();
     $this->withToken($token)->getJson("/api/v1/tagihan/{$tagihanId}")

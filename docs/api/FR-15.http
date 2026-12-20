@@ -34,6 +34,7 @@ Authorization: Bearer {{admin_token}}
 ### Arsip rapor wali
 GET {{base_url}}/api/v1/wali/santri/1/rapor
 Authorization: Bearer {{wali_token}}
+# Setiap item data memiliki `id` rapor; gunakan ID ini pada endpoint detail/PDF di bawah.
 
 ### Detail rapor wali
 GET {{base_url}}/api/v1/wali/santri/1/rapor/1
@@ -47,6 +48,9 @@ Authorization: Bearer {{wali_token}}
 GET {{base_url}}/api/v1/pengaturan/rapor
 Authorization: Bearer {{admin_token}}
 
+# 200
+# {"data":{"hari":5,"jam":"16:00","pesan_pembuka":"Semoga rapor ini menjadi bekal untuk tumbuh lebih baik setiap minggu.","siapkan_jam_sebelum":24}}
+
 PUT {{base_url}}/api/v1/pengaturan/rapor
 Authorization: Bearer {{admin_token}}
 Content-Type: application/json
@@ -57,3 +61,46 @@ Content-Type: application/json
   "pesan_pembuka": "Semoga rapor ini menjadi bekal untuk tumbuh lebih baik setiap minggu.",
   "siapkan_jam_sebelum": 24
 }
+
+# 200 — respons berisi nilai pengaturan yang tersimpan dengan bentuk yang sama seperti GET.
+# {"data":{"hari":5,"jam":"16:00","pesan_pembuka":"Semoga rapor ini menjadi bekal untuk tumbuh lebih baik setiap minggu.","siapkan_jam_sebelum":24}}
+
+### Pengaturan sistem
+GET {{base_url}}/api/v1/pengaturan/sistem
+Authorization: Bearer {{admin_token}}
+
+# 200 — admin dan pimpinan dapat membaca pengaturan sistem.
+# {"data":{"bobot_skor":{"ibadah":30,"kehadiran_harian":25,"tahfidz":20,"disiplin":25},"peringatan_dini":{"alpa_berturut_turut":3,"poin_pelanggaran":35,"penurunan_skor_dua_minggu":15,"keterlambatan_tagihan":7},"jadwal_rapor":{"hari":5,"jam":"16:00","pesan_pembuka":"Semoga rapor ini menjadi bekal untuk tumbuh lebih baik setiap minggu.","siapkan_jam_sebelum":24},"keuangan":{"termin_cicilan_maksimal":3,"pembulatan_infak":5000}}}
+
+PUT {{base_url}}/api/v1/pengaturan/sistem
+Authorization: Bearer {{admin_token}}
+Content-Type: application/json
+
+{
+  "bobot_skor": {
+    "ibadah": 30,
+    "kehadiran_harian": 25,
+    "tahfidz": 20,
+    "disiplin": 25
+  },
+  "peringatan_dini": {
+    "alpa_berturut_turut": 3,
+    "poin_pelanggaran": 35,
+    "penurunan_skor_dua_minggu": 15,
+    "keterlambatan_tagihan": 7
+  },
+  "jadwal_rapor": {
+    "hari": 5,
+    "jam": "16:00",
+    "pesan_pembuka": "Semoga rapor ini menjadi bekal untuk tumbuh lebih baik setiap minggu.",
+    "siapkan_jam_sebelum": 24
+  },
+  "keuangan": {
+    "termin_cicilan_maksimal": 3,
+    "pembulatan_infak": 5000
+  }
+}
+
+# 200 — data berisi pengaturan yang tersimpan dengan bentuk yang sama seperti GET.
+# {"data":{"bobot_skor":{"ibadah":30,"kehadiran_harian":25,"tahfidz":20,"disiplin":25},"peringatan_dini":{"alpa_berturut_turut":3,"poin_pelanggaran":35,"penurunan_skor_dua_minggu":15,"keterlambatan_tagihan":7},"jadwal_rapor":{"hari":5,"jam":"16:00","pesan_pembuka":"Semoga rapor ini menjadi bekal untuk tumbuh lebih baik setiap minggu.","siapkan_jam_sebelum":24},"keuangan":{"termin_cicilan_maksimal":3,"pembulatan_infak":5000}}}
+# 403 — role selain admin tidak dapat mengubah pengaturan sistem.

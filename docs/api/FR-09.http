@@ -1,45 +1,48 @@
 @host = http://localhost
+@staffToken = {{staff_access_token}}
 @waliToken = {{wali_access_token}}
 @notifikasiId = 1
 
-### Daftar notifikasi wali
+### Daftar notifikasi web untuk staf atau mobile untuk wali
 GET {{host}}/api/v1/notifikasi?page=1&per_page=20&belum_dibaca=1
-Authorization: Bearer {{waliToken}}
+Authorization: Bearer {{staffToken}}
 Accept: application/json
 
 # 200
 # {"data":[{"id":1,"tipe":"kehadiran_alpa","judul":"Santri alpa","isi":"Ahmad tercatat alpa pada kegiatan wajib.","ref_type":"kehadiran","ref_id":41,"is_read":false,"read_at":null,"push_status":"pending","created_at":"2026-12-01T10:00:00+07:00"}],"meta":{"page":1,"per_page":20,"total":1}}
-# Error 403 — role bukan wali
+# Role web: admin, pimpinan, ustadz, bendahara. Role mobile: wali.
+# Data hanya berisi notifikasi milik akun aktif.
+# Error 403 — role tidak diizinkan
 # {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
 
-### Jumlah notifikasi belum dibaca
+### Jumlah notifikasi belum dibaca untuk akun aktif
 GET {{host}}/api/v1/notifikasi/unread-count
-Authorization: Bearer {{waliToken}}
+Authorization: Bearer {{staffToken}}
 Accept: application/json
 
 # 200
 # {"data":{"count":1}}
-# Error 403 — role bukan wali
+# Error 403 — role tidak diizinkan
 # {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
 
-### Tandai satu notifikasi sebagai dibaca
+### Tandai notifikasi milik akun aktif sebagai dibaca
 PATCH {{host}}/api/v1/notifikasi/{{notifikasiId}}/read
-Authorization: Bearer {{waliToken}}
+Authorization: Bearer {{staffToken}}
 Accept: application/json
 
 # 200
 # {"data":{"id":1,"tipe":"kehadiran_alpa","judul":"Santri alpa","isi":"Ahmad tercatat alpa pada kegiatan wajib.","ref_type":"kehadiran","ref_id":41,"is_read":true,"read_at":"2026-12-01T10:05:00+07:00","push_status":"pending","created_at":"2026-12-01T10:00:00+07:00"}}
-# Error 404 — notifikasi tidak ada atau milik wali lain
+# Error 404 — notifikasi tidak ada atau bukan milik akun aktif
 # {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
 
-### Tandai semua notifikasi sebagai dibaca
+### Tandai semua notifikasi milik akun aktif sebagai dibaca
 POST {{host}}/api/v1/notifikasi/read-all
-Authorization: Bearer {{waliToken}}
+Authorization: Bearer {{staffToken}}
 Accept: application/json
 
 # 200
 # {"data":{"updated":2}}
-# Error 403 — role bukan wali
+# Error 403 — role tidak diizinkan
 # {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
 
 ### Daftarkan atau pindahkan token perangkat
@@ -52,7 +55,7 @@ Accept: application/json
 
 # 201 untuk token baru; 200 untuk token yang sudah terdaftar
 # {"data":{"registered":true}}
-# Error 403 — role bukan wali
+# Error 403 — endpoint ini khusus aplikasi mobile wali
 # {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
 
 ### Hapus token perangkat milik akun ini
@@ -65,7 +68,7 @@ Accept: application/json
 
 # 200
 # {"data":{"deleted":true}}
-# Error 403 — role bukan wali
+# Error 403 — endpoint ini khusus aplikasi mobile wali
 # {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
 
 ### Push dan retry

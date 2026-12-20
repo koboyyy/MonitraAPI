@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/laporan/LP-99"
+method: GET
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Accept: application/json
+order: 12000

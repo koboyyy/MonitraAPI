@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/wali/{{waliId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Accept: application/json
+examples: .resources/Wali — delete (only when no santri is linked).resources/examples
+order: 14000

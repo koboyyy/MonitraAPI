@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/rapor-mingguan/1/catatan"
+method: PUT
+headers:
+  Authorization: Bearer {{ustadz_access_token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "catatan_ustadz": "Terus tingkatkan kehadiran dan setoran tahfidz."
+    }
+order: 3000

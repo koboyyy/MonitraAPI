@@ -1,0 +1,8 @@
+$kind: http-request
+name: Kelas — delete (only when no santri or coaching relation remains)
+url: "{{base_url}}/api/v1/kelas/{{kelasId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Accept: application/json
+order: 27000

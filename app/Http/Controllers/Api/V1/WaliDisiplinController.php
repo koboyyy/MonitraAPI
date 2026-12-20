@@ -79,6 +79,7 @@ class WaliDisiplinController extends Controller
                     ? null
                     : AmbangPoinResource::make($summary['ambang_tercapai'])->resolve($request),
                 'tindakan_disarankan' => $summary['tindakan_disarankan'],
+                'status_peringatan' => $summary['status_peringatan'],
                 'perlu_pembinaan' => $summary['perlu_pembinaan'],
             ],
         ]);

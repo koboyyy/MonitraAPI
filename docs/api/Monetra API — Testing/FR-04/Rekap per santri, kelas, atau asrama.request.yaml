@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/kehadiran/rekap?kelas_id=1&dari=2026-12-01&sampai=2026-12-31&jenis_kegiatan_id={{jenisKegiatanId}}"
+method: GET
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Accept: application/json
+order: 7000

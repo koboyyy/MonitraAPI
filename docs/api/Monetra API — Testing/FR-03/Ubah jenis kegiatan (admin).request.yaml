@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/jenis-kegiatan/{{jenisKegiatanId_FR-03}}"
+method: PUT
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"nama":"Tahfidz Pagi Intensif","jam_mulai":"05:15","jam_selesai":"06:15"}'
+order: 4000

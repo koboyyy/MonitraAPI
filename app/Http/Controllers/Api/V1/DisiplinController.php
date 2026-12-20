@@ -32,20 +32,22 @@ class DisiplinController extends Controller
             $tahunAjaran !== null ? (int) $tahunAjaran : null,
         );
 
-        return response()->json([
-            'data' => [
-                'santri_id' => $summary['santri_id'],
-                'tahun_ajaran' => $summary['tahun_ajaran'],
-                'periode' => $summary['periode'],
-                'total_poin' => $summary['total_poin'],
-                'jumlah_pelanggaran' => $summary['jumlah_pelanggaran'],
-                'ambang_tercapai' => $summary['ambang_tercapai'] === null
-                    ? null
-                    : AmbangPoinResource::make($summary['ambang_tercapai'])->resolve($request),
-                'tindakan_disarankan' => $summary['tindakan_disarankan'],
-                'perlu_pembinaan' => $summary['perlu_pembinaan'],
-            ],
-        ]);
+        return response()->json(['data' => $this->poinData($summary, $request)]);
+    }
+
+    public function tutupPeringatan(SantriPoinRequest $request, int $santri): JsonResponse
+    {
+        $santriModel = $this->santriService->find($santri, $request->user());
+        $tahunAjaran = $request->validated('tahun_ajaran');
+        $summary = $this->poinService->tutupPeringatan(
+            (int) $santriModel->id,
+            $tahunAjaran !== null ? (int) $tahunAjaran : null,
+            $request->user(),
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return response()->json(['data' => $this->poinData($summary, $request)]);
     }
 
     public function riwayatDisiplin(Request $request, int $santri): JsonResponse
@@ -99,6 +101,7 @@ class DisiplinController extends Controller
                 'total_poin' => $row['total_poin'],
                 'ambang_tercapai' => AmbangPoinResource::make($row['ambang_tercapai'])->resolve($request),
                 'tindakan_disarankan' => $row['tindakan_disarankan'],
+                'status_peringatan' => $row['status_peringatan'],
                 'pelanggaran_terakhir' => [
                     'id' => $terakhir->id,
                     'tanggal' => $terakhir->tanggal?->toDateString(),
@@ -113,5 +116,26 @@ class DisiplinController extends Controller
         }, $rows);
 
         return response()->json(['data' => $data]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $summary
+     * @return array<string, mixed>
+     */
+    private function poinData(array $summary, Request $request): array
+    {
+        return [
+            'santri_id' => $summary['santri_id'],
+            'tahun_ajaran' => $summary['tahun_ajaran'],
+            'periode' => $summary['periode'],
+            'total_poin' => $summary['total_poin'],
+            'jumlah_pelanggaran' => $summary['jumlah_pelanggaran'],
+            'ambang_tercapai' => $summary['ambang_tercapai'] === null
+                ? null
+                : AmbangPoinResource::make($summary['ambang_tercapai'])->resolve($request),
+            'tindakan_disarankan' => $summary['tindakan_disarankan'],
+            'status_peringatan' => $summary['status_peringatan'],
+            'perlu_pembinaan' => $summary['perlu_pembinaan'],
+        ];
     }
 }

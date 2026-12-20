@@ -1,0 +1,8 @@
+$kind: http-request
+name: Ringkasan Anak — Wali (memuat 3 notifikasi_terbaru, tanpa catatan pembinaan/nama petugas)
+url: "{{base_url}}/api/v1/wali/santri/{{santriId}}/ringkasan"
+method: GET
+headers:
+  Authorization: Bearer {{wali_access_token}}
+  Accept: application/json
+order: 6000

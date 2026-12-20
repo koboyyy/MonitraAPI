@@ -1,0 +1,8 @@
+$kind: http-request
+name: Asrama — delete (only when no santri or musyrif relation remains)
+url: "{{base_url}}/api/v1/asrama/{{asramaId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Accept: application/json
+order: 32000

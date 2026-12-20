@@ -1,0 +1,36 @@
+$kind: http-example
+request:
+  url: "{{base_url}}/api/v1/wali/{{waliId}}"
+  method: DELETE
+  headers:
+    Authorization: Bearer {{admin_access_token}}
+    Accept: application/json
+response:
+  statusCode: 409
+  statusText: Conflict
+  headers:
+    Host: localhost:8000
+    Connection: close
+    X-Powered-By: PHP/8.4.28
+    Cache-Control: no-store, private
+    Date: Tue, 08 Dec 2026 07:11:20 GMT
+    Content-Type: application/json
+    X-RateLimit-Limit: "120"
+    X-RateLimit-Remaining: "118"
+    Vary: Origin
+    X-Content-Type-Options: nosniff
+    X-Frame-Options: DENY
+    Referrer-Policy: no-referrer
+    Permissions-Policy: camera=(), geolocation=(), microphone=()
+    Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+  body:
+    type: json
+    content: |-
+      {
+        "error": {
+          "code": "CONFLICT",
+          "message": "Wali tidak dapat dihapus karena masih memiliki santri.",
+          "details": []
+        }
+      }
+order: 1000

@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/kelas"
+method: POST
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"nama":"Kelas C","tingkat":"3"}'
+order: 25000

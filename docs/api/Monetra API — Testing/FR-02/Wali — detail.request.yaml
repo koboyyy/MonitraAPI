@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/wali/{{waliId}}"
+method: GET
+headers:
+  Authorization: Bearer {{staff_access_token}}
+  Accept: application/json
+examples: .resources/Wali — detail.resources/examples
+order: 11000

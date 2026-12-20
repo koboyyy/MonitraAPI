@@ -1,0 +1,273 @@
+$kind: http-example
+request:
+  url: "{{base_url}}/api/v1/dashboard"
+  method: GET
+  headers:
+    Authorization: Bearer {{kepala_pengasuhan_access_token}}
+    Accept: application/json
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Host: localhost:8000
+    Connection: close
+    X-Powered-By: PHP/8.4.28
+    Cache-Control: no-store, private
+    Date: Tue, 08 Dec 2026 09:46:32 GMT
+    Content-Type: application/json
+    X-RateLimit-Limit: "120"
+    X-RateLimit-Remaining: "119"
+    Vary: Origin
+    X-Content-Type-Options: nosniff
+    X-Frame-Options: DENY
+    Referrer-Policy: no-referrer
+    Permissions-Policy: camera=(), geolocation=(), microphone=()
+    Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+  body:
+    type: json
+    content: |-
+      {
+        "data": {
+          "role": "kepala_pengasuhan",
+          "periode": {
+            "hari_ini": "2026-12-08",
+            "bulan_ini_dari": "2026-12-01",
+            "bulan_ini_sampai": "2026-12-31"
+          },
+          "kartu": {
+            "izin_menunggu_persetujuan": 1,
+            "izin_aktif": 4,
+            "izin_terlambat_kembali": 0,
+            "perlu_pembinaan": 1,
+            "pelanggaran_terbaru": [
+              {
+                "id": 6,
+                "santri": {
+                  "id": 3,
+                  "nis": "DEV-2026-003",
+                  "nama": "Santri Dev 3"
+                },
+                "jenis": {
+                  "id": 4,
+                  "nama": "Keluar Komplek Tanpa Izin",
+                  "kategori": "sedang",
+                  "poin": 25
+                },
+                "tanggal": "2026-12-07"
+              },
+              {
+                "id": 4,
+                "santri": {
+                  "id": 2,
+                  "nis": "DEV-2026-002",
+                  "nama": "Santri Dev 2"
+                },
+                "jenis": {
+                  "id": 4,
+                  "nama": "Keluar Komplek Tanpa Izin",
+                  "kategori": "sedang",
+                  "poin": 25
+                },
+                "tanggal": "2026-12-07"
+              },
+              {
+                "id": 2,
+                "santri": {
+                  "id": 1,
+                  "nis": "DEV-2026-001",
+                  "nama": "Santri Dev 1"
+                },
+                "jenis": {
+                  "id": 4,
+                  "nama": "Keluar Komplek Tanpa Izin",
+                  "kategori": "sedang",
+                  "poin": 25
+                },
+                "tanggal": "2026-12-07"
+              },
+              {
+                "id": 5,
+                "santri": {
+                  "id": 3,
+                  "nis": "DEV-2026-003",
+                  "nama": "Santri Dev 3"
+                },
+                "jenis": {
+                  "id": 3,
+                  "nama": "Tidak Membawa Perlengkapan Belajar",
+                  "kategori": "ringan",
+                  "poin": 10
+                },
+                "tanggal": "2026-12-05"
+              },
+              {
+                "id": 3,
+                "santri": {
+                  "id": 2,
+                  "nis": "DEV-2026-002",
+                  "nama": "Santri Dev 2"
+                },
+                "jenis": {
+                  "id": 2,
+                  "nama": "Tidak Mengikuti Piket Asrama",
+                  "kategori": "ringan",
+                  "poin": 5
+                },
+                "tanggal": "2026-12-05"
+              }
+            ],
+            "perlu_pembinaan_teratas": [
+              {
+                "santri": {
+                  "id": 3,
+                  "nis": "DEV-2026-003",
+                  "nama": "Santri Dev 3",
+                  "kelas": "Kelas 1"
+                },
+                "total_poin": 35,
+                "tindakan_disarankan": "Teguran lisan dan pembinaan musyrif"
+              }
+            ]
+          },
+          "grafik": {
+            "tren_kehadiran_30_hari": [
+              {
+                "tanggal": "2026-11-09",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-10",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-11",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-12",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-13",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-14",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-15",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-16",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-17",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-18",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-19",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-20",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-21",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-22",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-23",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-24",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-25",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-26",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-27",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-28",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-29",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-11-30",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-12-01",
+                "persen_hadir": null
+              },
+              {
+                "tanggal": "2026-12-02",
+                "persen_hadir": 100
+              },
+              {
+                "tanggal": "2026-12-03",
+                "persen_hadir": 0
+              },
+              {
+                "tanggal": "2026-12-04",
+                "persen_hadir": 100
+              },
+              {
+                "tanggal": "2026-12-05",
+                "persen_hadir": 100
+              },
+              {
+                "tanggal": "2026-12-06",
+                "persen_hadir": 100
+              },
+              {
+                "tanggal": "2026-12-07",
+                "persen_hadir": 100
+              },
+              {
+                "tanggal": "2026-12-08",
+                "persen_hadir": 100
+              }
+            ],
+            "pelanggaran_per_kategori": [
+              {
+                "label": "ringan",
+                "nilai": 3
+              },
+              {
+                "label": "sedang",
+                "nilai": 3
+              },
+              {
+                "label": "berat",
+                "nilai": 0
+              }
+            ]
+          },
+          "diperbarui_pada": "2026-12-08T16:46:32+07:00"
+        }
+      }
+order: 1000

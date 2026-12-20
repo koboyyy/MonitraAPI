@@ -1,0 +1,8 @@
+$kind: http-request
+name: "Wali: total poin dan ambang santri"
+url: "{{base_url}}/api/v1/wali/santri/{{santriId}}/poin"
+method: GET
+headers:
+  Authorization: Bearer {{wali_access_token}}
+  Accept: application/json
+order: 26000

@@ -1,0 +1,8 @@
+$kind: http-request
+name: "User details error: missing user"
+url: "{{base_url}}/api/v1/users/999999"
+method: GET
+headers:
+  Authorization: Bearer {{access_token}}
+  Accept: application/json
+order: 16000

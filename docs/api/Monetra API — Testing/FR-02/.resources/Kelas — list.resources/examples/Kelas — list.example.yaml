@@ -1,0 +1,55 @@
+$kind: http-example
+request:
+  url: "{{base_url}}/api/v1/kelas?page=1&per_page=20"
+  method: GET
+  headers:
+    Authorization: Bearer {{staff_access_token}}
+    Accept: application/json
+  queryParams:
+    page: "1"
+    per_page: "20"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Host: localhost:8000
+    Connection: close
+    X-Powered-By: PHP/8.4.28
+    Cache-Control: no-store, private
+    Date: Tue, 08 Dec 2026 06:57:15 GMT
+    Content-Type: application/json
+    X-RateLimit-Limit: "120"
+    X-RateLimit-Remaining: "119"
+    Vary: Origin
+    X-Content-Type-Options: nosniff
+    X-Frame-Options: DENY
+    Referrer-Policy: no-referrer
+    Permissions-Policy: camera=(), geolocation=(), microphone=()
+    Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 1,
+            "nama": "Kelas 1",
+            "tingkat": "1",
+            "created_at": "2026-12-08T09:05:34+07:00",
+            "updated_at": "2026-12-08T09:05:34+07:00"
+          },
+          {
+            "id": 2,
+            "nama": "Kelas 2",
+            "tingkat": "2",
+            "created_at": "2026-12-08T09:05:34+07:00",
+            "updated_at": "2026-12-08T09:05:34+07:00"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "per_page": 20,
+          "total": 2
+        }
+      }
+order: 1000

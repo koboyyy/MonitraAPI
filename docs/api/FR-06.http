@@ -230,9 +230,23 @@ Authorization: Bearer {{headToken}}
 Accept: application/json
 
 # 200
-# {"data":{"santri_id":1,"tahun_ajaran":2026,"periode":{"mulai":"2026-07-01","selesai":"2027-06-30"},"total_poin":30,"jumlah_pelanggaran":2,"ambang_tercapai":{"id":1,"poin_min":25,"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","urutan":1,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:00:00+07:00"},"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","perlu_pembinaan":true}}
+# {"data":{"santri_id":1,"tahun_ajaran":2026,"periode":{"mulai":"2026-07-01","selesai":"2027-06-30"},"total_poin":30,"jumlah_pelanggaran":2,"ambang_tercapai":{"id":1,"poin_min":25,"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","urutan":1,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:00:00+07:00"},"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","status_peringatan":"aktif","perlu_pembinaan":true}}
 # Error 404 — santri tidak ada atau di luar santriScope ustadz
 # {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}
+
+### Tutup status peringatan (khusus kepala_pengasuhan; tidak mengubah poin)
+POST {{host}}/api/v1/santri/{{santriId}}/peringatan/tutup?tahun_ajaran=2026
+Authorization: Bearer {{headToken}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+# 200 — penutupan tersimpan; total poin dan ambang tetap
+# {"data":{"santri_id":1,"tahun_ajaran":2026,"periode":{"mulai":"2026-07-01","selesai":"2027-06-30"},"total_poin":30,"jumlah_pelanggaran":2,"ambang_tercapai":{"id":1,"poin_min":25,"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","urutan":1,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:00:00+07:00"},"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","status_peringatan":"ditutup","perlu_pembinaan":false}}
+# Error 409 — poin belum mencapai ambang untuk tahun ajaran tersebut
+# {"error":{"code":"CONFLICT","message":"Tidak ada peringatan aktif karena poin belum mencapai ambang.","details":[]}}
+# Perubahan total poin atau ambang membuka kembali status; mencatat pembinaan berstatus direncanakan tidak menutupnya.
 
 ### Riwayat disiplin gabungan santri (urut tanggal desc)
 GET {{host}}/api/v1/santri/{{santriId}}/riwayat-disiplin
@@ -250,7 +264,7 @@ Authorization: Bearer {{headToken}}
 Accept: application/json
 
 # 200
-# {"data":[{"santri":{"id":1,"nis":"DEV-2026-001","nama":"Santri Dev 1","kelas":{"id":1,"nama":"Kelas 1"},"asrama":{"id":1,"nama":"Asrama A"}},"total_poin":30,"ambang_tercapai":{"id":1,"poin_min":25,"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","urutan":1,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:00:00+07:00"},"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","pelanggaran_terakhir":{"id":2,"tanggal":"2026-09-10","poin":25,"jenis_pelanggaran":{"id":4,"nama":"Keluar Komplek Tanpa Izin","kategori":"sedang"}}}]}
+# {"data":[{"santri":{"id":1,"nis":"DEV-2026-001","nama":"Santri Dev 1","kelas":{"id":1,"nama":"Kelas 1"},"asrama":{"id":1,"nama":"Asrama A"}},"total_poin":30,"ambang_tercapai":{"id":1,"poin_min":25,"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","urutan":1,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:00:00+07:00"},"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","status_peringatan":"aktif","pelanggaran_terakhir":{"id":2,"tanggal":"2026-09-10","poin":25,"jenis_pelanggaran":{"id":4,"nama":"Keluar Komplek Tanpa Izin","kategori":"sedang"}}}]}
 # Error 403 — bendahara atau wali
 # {"error":{"code":"FORBIDDEN","message":"Akses ditolak.","details":[]}}
 
@@ -280,6 +294,6 @@ Authorization: Bearer {{waliToken}}
 Accept: application/json
 
 # 200
-# {"data":{"santri_id":1,"tahun_ajaran":2026,"periode":{"mulai":"2026-07-01","selesai":"2027-06-30"},"total_poin":30,"jumlah_pelanggaran":2,"ambang_tercapai":{"id":1,"poin_min":25,"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","urutan":1,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:00:00+07:00"},"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","perlu_pembinaan":true}}
+# {"data":{"santri_id":1,"tahun_ajaran":2026,"periode":{"mulai":"2026-07-01","selesai":"2027-06-30"},"total_poin":30,"jumlah_pelanggaran":2,"ambang_tercapai":{"id":1,"poin_min":25,"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","urutan":1,"created_at":"2026-09-01T08:00:00+07:00","updated_at":"2026-09-01T08:00:00+07:00"},"tindakan_disarankan":"Teguran lisan dan pembinaan musyrif","status_peringatan":"aktif","perlu_pembinaan":true}}
 # Error 404 — santri milik wali lain
 # {"error":{"code":"NOT_FOUND","message":"Data tidak ditemukan.","details":[]}}

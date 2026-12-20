@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/rapor-mingguan?kelas_id=1&status=terkirim&periode_selesai=2026-12-11"
+method: GET
+headers:
+  Authorization: Bearer {{admin_access_token}}
+order: 1000

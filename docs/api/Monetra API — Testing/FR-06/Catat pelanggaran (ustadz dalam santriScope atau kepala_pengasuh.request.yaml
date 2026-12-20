@@ -1,0 +1,12 @@
+$kind: http-request
+name: Catat pelanggaran (ustadz dalam santriScope atau kepala_pengasuhan; menyalin poin master)
+url: "{{base_url}}/api/v1/pelanggaran"
+method: POST
+headers:
+  Authorization: Bearer {{ustadz_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"santri_id":{{santriId}},"jenis_pelanggaran_id":{{jenisPelanggaranId}},"tanggal":"2026-09-10","deskripsi":"Terlambat masuk masjid 15 menit."}'
+order: 8000

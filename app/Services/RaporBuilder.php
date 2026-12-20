@@ -91,6 +91,13 @@ class RaporBuilder
             $skorKarakter['skor'] = $nilaiSkor;
             $skorKarakter['kategori'] = KategoriSkor::dari($nilaiSkor)->value;
             $skorKarakter['perubahan_dari_minggu_lalu'] = (int) ($skor['perubahan_dari_minggu_lalu'] ?? 0);
+
+            if (isset($skor['pilar'])) {
+                $skorKarakter['pilar'] = array_map(
+                    fn (int $nilai): int => max(0, min(100, $nilai)),
+                    $skor['pilar'],
+                );
+            }
         }
 
         $setting = $this->settingService->get();

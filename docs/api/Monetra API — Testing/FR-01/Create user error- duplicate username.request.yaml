@@ -1,0 +1,18 @@
+$kind: http-request
+name: "Create user error: duplicate username"
+url: "{{base_url}}/api/v1/users"
+method: POST
+headers:
+  Authorization: Bearer {{access_token}}
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Ustadz Baru",
+      "username": "ustadz.ahmad",
+      "password": "PasswordAwal123",
+      "role": "ustadz"
+    }
+order: 14000

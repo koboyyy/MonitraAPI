@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/santri/import/template"
+method: GET
+headers:
+  Authorization: Bearer {{admin_access_token}}
+examples: .resources/Santri — download XLSX import template.resources/examples
+order: 7000

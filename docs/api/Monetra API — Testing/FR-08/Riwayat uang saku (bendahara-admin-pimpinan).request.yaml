@@ -1,0 +1,8 @@
+$kind: http-request
+name: Riwayat uang saku (bendahara/admin/pimpinan)
+url: "{{base_url}}/api/v1/uang-saku?santri_id={{santriId}}&dari=2026-12-01&sampai=2026-12-31&tipe=setor&page=1&per_page=20"
+method: GET
+headers:
+  Authorization: Bearer {{bendahara_access_token}}
+  Accept: application/json
+order: 1000

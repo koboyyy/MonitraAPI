@@ -1,0 +1,8 @@
+$kind: http-request
+name: "{{base_url}}/api/v1/auth/me"
+description: ""
+url: "{{base_url}}/api/v1/auth/me"
+method: GET
+headers:
+  Authorization: Bearer {{access_token}}
+order: 7000

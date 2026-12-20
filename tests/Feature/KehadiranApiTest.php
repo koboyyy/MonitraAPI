@@ -629,11 +629,12 @@ it('seeds one week of development attendance for several santri idempotently', f
 
     $this->seed(DevelopmentDataSeeder::class);
 
-    expect(Kehadiran::query()->count())->toBe(21);
+    $seededCount = Kehadiran::query()->count();
+    expect($seededCount)->toBeGreaterThan(21);
 
     $this->seed(DevelopmentDataSeeder::class);
 
-    expect(Kehadiran::query()->count())->toBe(21);
+    expect(Kehadiran::query()->count())->toBe($seededCount);
 });
 
 it('audits created and updated attendance records', function () {

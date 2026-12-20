@@ -109,7 +109,10 @@ class RaporMingguanController extends Controller
         $result = $this->raporService->waliArsip($santri, $request->user());
 
         return response()->json([
-            'data' => $result['rapors']->getCollection()->map(fn (RaporMingguan $rapor): array => $rapor->data)->all(),
+            'data' => $result['rapors']->getCollection()->map(fn (RaporMingguan $rapor): array => [
+                ...$rapor->data,
+                'id' => (int) $rapor->id,
+            ])->all(),
             'meta' => [
                 'page' => $result['rapors']->currentPage(),
                 'per_page' => $result['rapors']->perPage(),

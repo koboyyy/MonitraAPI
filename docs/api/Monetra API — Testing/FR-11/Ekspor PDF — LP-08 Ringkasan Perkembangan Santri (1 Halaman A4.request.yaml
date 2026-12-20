@@ -1,0 +1,8 @@
+$kind: http-request
+name: Ekspor PDF — LP-08 Ringkasan Perkembangan Santri (1 Halaman A4)
+url: "{{base_url}}/api/v1/laporan/LP-08/export?santri_id={{santriId}}&format=pdf&dari=2026-12-01&sampai=2026-12-31"
+method: GET
+headers:
+  Authorization: Bearer {{kepala_pengasuhan_access_token}}
+  Accept: application/pdf
+order: 7000

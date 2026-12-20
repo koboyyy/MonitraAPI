@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/perizinan/{{perizinanId}}/berangkat"
+method: POST
+headers:
+  Authorization: Bearer {{kepala_pengasuhan_access_token}}
+  Accept: application/json
+order: 6000

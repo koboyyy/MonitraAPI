@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/tagihan/{{tagihanId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{bendahara_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"nominal":145000,"keterangan":"Keringanan diperbarui"}'
+order: 8000

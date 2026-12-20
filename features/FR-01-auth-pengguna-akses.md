@@ -3,7 +3,7 @@ Fase: API saja · Prioritas: Must · Iterasi 1 · Aktor: semua · Rujukan: docs/
 
 ## Requirements
 - 01.1 Login username/email + password. Laravel Sanctum: access token 15 mnt (ability `access`) + refresh token 7 hari (ability `refresh`, dirotasi setiap dipakai, dicabut saat logout).
-- 01.2 Admin CRUD pengguna non-wali. Akun wali dibuat otomatis oleh FR-02 dengan password awal acak, `must_change_password=true`.
+- 01.2 Admin CRUD pengguna non-wali. Akun wali dibuat otomatis oleh FR-02 dengan password awal acak, `must_change_password=true`; admin juga dapat mereset password akun wali.
 - 01.3 Role: admin, pimpinan, kepala_pengasuhan, bendahara, ustadz, wali. Penegakan lewat middleware `requireRole(...)` sesuai matriks docs/01.
 - 01.4 Pengguna dapat ganti password; admin dapat reset password.
 - 01.5 Nonaktifkan pengguna → tidak bisa login dan token yang ada ditolak.

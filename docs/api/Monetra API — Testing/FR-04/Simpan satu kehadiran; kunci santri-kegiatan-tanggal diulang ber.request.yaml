@@ -1,0 +1,20 @@
+$kind: http-request
+name: Simpan satu kehadiran; kunci santri/kegiatan/tanggal diulang berarti koreksi
+url: "{{base_url}}/api/v1/kehadiran"
+method: POST
+headers:
+  Authorization: Bearer {{ustadz_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "santri_id": {{santriId}},
+      "jenis_kegiatan_id": {{jenisKegiatanId}},
+      "tanggal": "2026-12-02",
+      "status": "alpa",
+      "menit_terlambat": 0,
+      "catatan": "Tidak hadir tanpa keterangan"
+    }
+order: 3000

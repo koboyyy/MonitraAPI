@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/jenis-kegiatan"
+method: POST
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"nama":"Pramuka","kategori":"ekskul","hari":[6],"jam_mulai":"15:00","jam_selesai":"17:00","wajib":false,"is_active":true}'
+order: 3000

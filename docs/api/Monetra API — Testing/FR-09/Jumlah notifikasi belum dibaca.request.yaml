@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/notifikasi/unread-count"
+method: GET
+headers:
+  Authorization: Bearer {{wali_access_token}}
+  Accept: application/json
+order: 2000

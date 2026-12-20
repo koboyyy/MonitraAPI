@@ -40,3 +40,4 @@ Agen memakai kolom **Default** sampai pertanyaan dijawab.
 | D-34 | Notifikasi ke ustadz/kepala untuk pengajuan baru? | Belum (butuh Pusat Notifikasi web) | Ditunda |
 | D-35 | Payment gateway untuk SPP/donasi (brief) vs manual (SRS)? | Tetap manual sampai diputuskan; FR-13 belum ditulis | Terbuka |
 | D-36 | Verifikasi pendaftaran mandiri wali? | Tanpa verifikasi hanya pada `local`; sebelum lingkungan lain dibuka perlu persetujuan pengurus | Default FR-16 |
+| D-37 | Cakupan penutupan status peringatan? | Disimpan per santri/tahun ajaran dan snapshot total poin + ambang; tetap ditutup selama keduanya sama, aktif kembali jika berubah. Tidak mengubah data poin. | Default FR-06 |

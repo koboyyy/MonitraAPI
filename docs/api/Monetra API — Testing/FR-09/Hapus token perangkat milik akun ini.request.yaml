@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/device-token"
+method: DELETE
+headers:
+  Authorization: Bearer {{wali_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"token":"<fcm-device-token>"}'
+order: 6000

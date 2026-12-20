@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/aktivitas/bulk"
+method: POST
+headers:
+  Authorization: Bearer {{ustadz_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"jenis_kegiatan_id":{{jenisKegiatanId_FR-03}},"tanggal":"2026-11-30","items":[{"santri_id":1,"ringkasan":"Setoran lancar","detail":{"surah":2,"ayat_awal":1,"ayat_akhir":5,"nilai":90}},{"santri_id":2,"ringkasan":"Setoran perlu diulang","detail":{"surah":2,"ayat_awal":1,"ayat_akhir":3}}]}'
+order: 11000

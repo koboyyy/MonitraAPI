@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/users/{{userId}}/status"
+method: PATCH
+headers:
+  Authorization: Bearer {{access_token}}
+  Accept: application/json
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "is_active": false
+    }
+order: 21000

@@ -1,0 +1,105 @@
+$kind: http-example
+name: List users (admin, pimpinan)
+request:
+  url: "{{base_url}}/api/v1/users?q=wali&role=wali&is_active=1&page=1&per_page=20"
+  method: GET
+  headers:
+    Authorization: Bearer {{access_token}}
+    Accept: application/json
+  queryParams:
+    q: wali
+    role: wali
+    is_active: "1"
+    page: "1"
+    per_page: "20"
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    Host: localhost:8000
+    Connection: close
+    X-Powered-By: PHP/8.4.28
+    Cache-Control: no-store, private
+    Date: Tue, 08 Dec 2026 08:47:38 GMT
+    Content-Type: application/json
+    X-RateLimit-Limit: "120"
+    X-RateLimit-Remaining: "118"
+    Vary: Origin
+    X-Content-Type-Options: nosniff
+    X-Frame-Options: DENY
+    Referrer-Policy: no-referrer
+    Permissions-Policy: camera=(), geolocation=(), microphone=()
+    Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+  body:
+    type: json
+    content: |-
+      {
+        "data": [
+          {
+            "id": 9,
+            "name": "Wali Dev 5",
+            "username": "081300000005",
+            "email": null,
+            "phone": "081300000005",
+            "role": "wali",
+            "is_active": true,
+            "must_change_password": true,
+            "last_login_at": null,
+            "created_at": "2026-12-08T15:34:18+07:00"
+          },
+          {
+            "id": 8,
+            "name": "Wali Dev 4",
+            "username": "081300000004",
+            "email": null,
+            "phone": "081300000004",
+            "role": "wali",
+            "is_active": true,
+            "must_change_password": true,
+            "last_login_at": null,
+            "created_at": "2026-12-08T15:34:18+07:00"
+          },
+          {
+            "id": 7,
+            "name": "Wali Dev 3",
+            "username": "081300000003",
+            "email": null,
+            "phone": "081300000003",
+            "role": "wali",
+            "is_active": true,
+            "must_change_password": true,
+            "last_login_at": null,
+            "created_at": "2026-12-08T15:34:18+07:00"
+          },
+          {
+            "id": 6,
+            "name": "Wali Dev 2",
+            "username": "081300000002",
+            "email": null,
+            "phone": "081300000002",
+            "role": "wali",
+            "is_active": true,
+            "must_change_password": true,
+            "last_login_at": null,
+            "created_at": "2026-12-08T15:34:17+07:00"
+          },
+          {
+            "id": 5,
+            "name": "Wali Dev 1",
+            "username": "081300000001",
+            "email": null,
+            "phone": "081300000001",
+            "role": "wali",
+            "is_active": true,
+            "must_change_password": true,
+            "last_login_at": null,
+            "created_at": "2026-12-08T15:34:17+07:00"
+          }
+        ],
+        "meta": {
+          "page": 1,
+          "per_page": 20,
+          "total": 5
+        }
+      }
+order: 2000

@@ -1,0 +1,8 @@
+$kind: http-request
+name: Hapus jenis kegiatan (admin); yang sudah dipakai dinonaktifkan, yang belum dipakai dihapus
+url: "{{base_url}}/api/v1/jenis-kegiatan/{{jenisKegiatanId_FR-03}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Accept: application/json
+order: 5000

@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/ustadz/{{ustadzId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Accept: application/json
+order: 22000

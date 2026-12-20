@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/santri/import?preview=1"
+method: POST
+headers:
+  Authorization: Bearer {{admin_access_token}}
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src: ./santri.xlsx
+order: 8000

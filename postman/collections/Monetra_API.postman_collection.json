@@ -1,0 +1,4473 @@
+{
+  "info": {
+    "_postman_id": "4d503944-560f-4eaf-919a-b5f0538ab7f6",
+    "name": "Monetra API - All Requests",
+    "description": "Semua 197 request API. Nama request diawali ID FR agar dapat dicari/dikelompokkan tanpa subfolder bertingkat.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "login_username",
+      "value": "admin",
+      "type": "string"
+    },
+    {
+      "key": "login_password",
+      "value": "GantiPasswordAwal123",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pimpinan_access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "kepala_pengasuhan_access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bendahara_access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ustadz_access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "wali_access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "staff_access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "kepala_access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "santriId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "waliId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "ustadzId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "kelasId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "asramaId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "jenisKegiatanId_FR-03",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "aktivitasId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "jenisKegiatanId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "kehadiranId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "perizinanId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "jenisPelanggaranId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "pelanggaranId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "pembinaanId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "ambangPoinId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "jenisTagihanId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "tagihanId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "qrisId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "pembayaranId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "transaksiId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "notifikasiId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "raporId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "kode",
+      "value": "LP-01",
+      "type": "string"
+    },
+    {
+      "key": "idempotencyKey_FR-07",
+      "value": "550e8400-e29b-41d4-a716-446655440000",
+      "type": "string"
+    },
+    {
+      "key": "idempotencyKey_FR-08",
+      "value": "550e8400-e29b-41d4-a716-446655440008",
+      "type": "string"
+    },
+    {
+      "key": "idempotencyKey",
+      "value": "550e8400-e29b-41d4-a716-446655440000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Semua Request (kelompok berdasarkan ID FR di nama)",
+      "item": [
+        {
+          "name": "[FR-01] Login with username or email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{login_username}}\",\n  \"password\": \"{{login_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().data || {};",
+                  "  if (data.access_token) pm.collectionVariables.set(\"access_token\", data.access_token);",
+                  "  if (data.refresh_token) pm.collectionVariables.set(\"refresh_token\", data.refresh_token);",
+                  "  const role = data.user && data.user.role;",
+                  "  if (role && data.access_token) pm.collectionVariables.set(role + \"_access_token\", data.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[FR-01] Login error: wrong credentials",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\"username\": \"admin\",\n\"password\": \"salah\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Rotate refresh token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{refresh_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/refresh"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Refresh error: revoked, expired, or wrong-ability token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/refresh"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Logout current token pair",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/logout"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Logout error: missing bearer token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/logout"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Get current user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/me"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Current user error: missing bearer token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/me"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Change password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\"current_password\": \"PasswordLama123\",\n\"password\": \"PasswordBaru456\",\n\"password_confirmation\": \"PasswordBaru456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Change password error: weak password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\"current_password\": \"PasswordLama123\",\n\"password\": \"abcdefgh\",\n\"password_confirmation\": \"abcdefgh\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] List users (admin, pimpinan)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users?q=ustadz&role=ustadz&is_active=1&page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] User list error: forbidden role",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Create user (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\"name\": \"Ustadz Ahmad\",\n\"username\": \"ustadz.ahmad\",\n\"email\": \"ahmad@example.test\",\n\"phone\": \"08123456789\",\n\"password\": \"PasswordAwal123\",\n\"role\": \"ustadz\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Create user error: duplicate username",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\"name\": \"Ustadz Baru\",\n\"username\": \"ustadz.ahmad\",\n\"password\": \"PasswordAwal123\",\n\"role\": \"ustadz\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Get user details (admin, pimpinan)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users/{{userId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] User details error: missing user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users/999999"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Update user (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users/{{userId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\"name\": \"Ustadz Ahmad Hidayat\",\n\"phone\": \"08111111111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Update user error: wali role is not editable",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users/{{userId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\"role\": \"wali\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Reset user password (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users/{{userId}}/reset-password"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Reset password error: missing user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users/999999/reset-password"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Set user status (admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users/{{userId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-01] Set status error: administrator cannot disable own account",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/users/1/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\"is_active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Santri — list, filter, search, pagination, and sort",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{staff_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/santri?q=ahmad&kelas_id=1&asrama_id=1&status=aktif&page=1&per_page=20&sort=-nama"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Santri — detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{staff_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/santri/{{santriId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Santri — create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/santri",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nis\":\"20260002\",\"nama\":\"Siti\",\"jenis_kelamin\":\"P\",\"tempat_lahir\":\"Bengkalis\",\"tgl_lahir\":\"2010-02-01\",\"alamat\":\"Bengkalis\",\"kelas_id\":1,\"asrama_id\":1,\"wali_id\":1,\"tgl_masuk\":\"2025-07-01\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Santri — update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/santri/{{santriId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kelas_id\":2,\"status\":\"lulus\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Santri — archive (DELETE changes status to keluar; it does not hard-delete)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/santri/{{santriId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Santri — ringkasan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{staff_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/santri/{{santriId}}/ringkasan"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Santri — download XLSX import template",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/santri/import/template"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Santri — import preview (no rows are persisted)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data"
+              }
+            ],
+            "url": "{{base_url}}/santri/import?preview=1"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Santri — import validated rows (one transaction per row)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data"
+              }
+            ],
+            "url": "{{base_url}}/santri/import"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Wali — list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{staff_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali?page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Wali — detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{staff_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/{{waliId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Wali — create (password_awal is returned once and never stored in plaintext or audit)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama\":\"Wali Baru\",\"no_hp\":\"081234567890\",\"alamat\":\"Bengkalis\",\"pekerjaan\":\"Petani\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Wali — update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/{{waliId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama\":\"Wali Ahmad Diubah\",\"pekerjaan\":\"Guru\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Wali — delete (only when no santri is linked)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/{{waliId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Wali — list my children",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri?page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Wali — own child detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Wali — own child summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/ringkasan"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Ustadz — list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{staff_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ustadz?page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Ustadz — detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{staff_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ustadz/{{ustadzId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Ustadz — create account, class coaching and dormitory assignment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ustadz",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama\":\"Ustadz Baru\",\"no_hp\":\"081234567891\",\"jabatan\":\"Musyrif\",\"kelas_ids\":[1],\"asrama_ids\":[1]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Ustadz — update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ustadz/{{ustadzId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"jabatan\":\"Pembina\",\"kelas_ids\":[2],\"asrama_ids\":[]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Ustadz — delete (only when no assignments remain)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ustadz/{{ustadzId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Kelas — list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{staff_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kelas?page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Kelas — detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{staff_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kelas/{{kelasId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Kelas — create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kelas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama\":\"Kelas C\",\"tingkat\":\"3\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Kelas — update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kelas/{{kelasId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tingkat\":\"2\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Kelas — delete (only when no santri or coaching relation remains)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kelas/{{kelasId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Asrama — list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{staff_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/asrama?page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Asrama — detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{staff_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/asrama/{{asramaId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Asrama — create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/asrama",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama\":\"Asrama C\",\"kapasitas\":25,\"musyrif_id\":1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Asrama — update",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/asrama/{{asramaId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kapasitas\":35,\"musyrif_id\":null}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-02] Asrama — delete (only when no santri or musyrif relation remains)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/asrama/{{asramaId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-03] Daftar jenis kegiatan (staf pengurus; dapat difilter)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-kegiatan?aktif=1&kategori=tahfidz&page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-03] Detail jenis kegiatan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-kegiatan/{{jenisKegiatanId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-03] Buat jenis kegiatan (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-kegiatan",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama\":\"Pramuka\",\"kategori\":\"ekskul\",\"hari\":[6],\"jam_mulai\":\"15:00\",\"jam_selesai\":\"17:00\",\"wajib\":false,\"is_active\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-03] Ubah jenis kegiatan (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-kegiatan/{{jenisKegiatanId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama\":\"Tahfidz Pagi Intensif\",\"jam_mulai\":\"05:15\",\"jam_selesai\":\"06:15\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-03] Hapus jenis kegiatan (admin); yang sudah dipakai dinonaktifkan, yang belum dipakai dihapus",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-kegiatan/{{jenisKegiatanId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-03] Daftar aktivitas (admin, pimpinan, kepala_pengasuhan, ustadz; hasil ustadz dibatasi santri binaan)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/aktivitas?santri_id={{santriId}}&kelas_id=1&jenis_kegiatan_id={{jenisKegiatanId}}&kategori=tahfidz&dari=2026-11-01&sampai=2026-11-30&page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-03] Detail aktivitas (cakupan ustadz yang tidak cocok menghasilkan 404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/aktivitas/{{aktivitasId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-03] Catat satu aktivitas (ustadz pada santri binaan; admin dapat menjadi operator)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/aktivitas",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"santri_id\":{{santriId}},\"jenis_kegiatan_id\":{{jenisKegiatanId}},\"tanggal\":\"2026-11-30\",\"ringkasan\":\"Setoran lancar\",\"detail\":{\"surah\":2,\"ayat_awal\":1,\"ayat_akhir\":5,\"nilai\":90}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-03] Koreksi aktivitas (pencatat/kepala_pengasuhan sampai 7 hari; admin kapan saja)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/aktivitas/{{aktivitasId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ringkasan\":\"Setoran lancar dan tajwid membaik\",\"detail\":{\"surah\":2,\"ayat_awal\":1,\"ayat_akhir\":7,\"nilai\":95}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-03] Hapus aktivitas (admin saja; hard delete dengan audit sebelum data dihapus)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/aktivitas/{{aktivitasId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-03] Catat aktivitas massal secara atomik (maksimal 100 items)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/aktivitas/bulk",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"jenis_kegiatan_id\":{{jenisKegiatanId}},\"tanggal\":\"2026-11-30\",\"items\":[{\"santri_id\":1,\"ringkasan\":\"Setoran lancar\",\"detail\":{\"surah\":2,\"ayat_awal\":1,\"ayat_akhir\":5,\"nilai\":90}},{\"santri_id\":2,\"ringkasan\":\"Setoran perlu diulang\",\"detail\":{\"surah\":2,\"ayat_awal\":1,\"ayat_akhir\":3}}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-03] Linimasa aktivitas anak sendiri (wali)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/aktivitas?kategori=tahfidz&dari=2026-11-01&sampai=2026-11-30&page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-04] Form kehadiran — santri dengan izin aktif otomatis berstatus izin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kehadiran/form?jenis_kegiatan_id={{jenisKegiatanId}}&tanggal=2026-12-02&kelas_id=1"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-04] Simpan massal — seluruh item dalam satu transaksi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kehadiran/bulk",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\"jenis_kegiatan_id\": {{jenisKegiatanId}},\n\"tanggal\": \"2026-12-02\",\n\"items\": [\n{\"santri_id\": 1, \"status\": \"hadir\", \"menit_terlambat\": 0, \"catatan\": null},\n{\"santri_id\": 2, \"status\": \"terlambat\", \"menit_terlambat\": 8, \"catatan\": \"Tiba setelah kegiatan dimulai\"}\n]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-04] Simpan satu kehadiran; kunci santri/kegiatan/tanggal diulang berarti koreksi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kehadiran",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\"santri_id\": {{santriId}},\n\"jenis_kegiatan_id\": {{jenisKegiatanId}},\n\"tanggal\": \"2026-12-02\",\n\"status\": \"alpa\",\n\"menit_terlambat\": 0,\n\"catatan\": \"Tidak hadir tanpa keterangan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-04] Koreksi kehadiran — tidak ada endpoint hapus",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kehadiran/{{kehadiranId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"hadir\",\"catatan\":\"Koreksi setelah konfirmasi\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-04] Daftar kehadiran",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pimpinan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kehadiran?santri_id={{santriId}}&jenis_kegiatan_id={{jenisKegiatanId}}&status=hadir&dari=2026-12-01&sampai=2026-12-31&page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-04] Detail kehadiran",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pimpinan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kehadiran/{{kehadiranId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-04] Rekap per santri, kelas, atau asrama",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/kehadiran/rekap?kelas_id=1&dari=2026-12-01&sampai=2026-12-31&jenis_kegiatan_id={{jenisKegiatanId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-04] Rekap bulanan dan daftar harian wali (anak sendiri)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/kehadiran?bulan=2026-12"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Daftar perizinan pengurus",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/perizinan?status=menunggu&jenis=pulang&kelas_id=1&santri_id={{santriId}}&dari=2026-12-01&sampai=2026-12-31&page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Detail dan lampiran — GET",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/perizinan/{{perizinanId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Detail dan lampiran — GET",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "url": "{{base_url}}/perizinan/{{perizinanId}}/lampiran"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Ajukan atas nama wali (admin/kepala/ustadz)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "fr05-admin-create-1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/perizinan",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"santri_id\":{{santriId}},\"jenis\":\"pulang\",\"alasan\":\"Keperluan keluarga\",\"mulai_pada\":\"2026-12-10 08:00:00\",\"selesai_pada\":\"2026-12-12 18:00:00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Ubah hanya saat menunggu",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/perizinan/{{perizinanId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alasan\":\"Keperluan keluarga diperbarui\",\"selesai_pada\":\"2026-12-13 18:00:00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Setuju/tolak — POST",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/perizinan/{{perizinanId}}/setujui",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"catatan_keputusan\":\"Disetujui.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Setuju/tolak — POST",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/perizinan/{{perizinanId}}/tolak",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"catatan_keputusan\":\"Jadwal tidak memungkinkan.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Berangkat, kembali, batalkan — POST",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/perizinan/{{perizinanId}}/berangkat"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Berangkat, kembali, batalkan — POST",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/perizinan/{{perizinanId}}/kembali",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kembali_aktual\":\"2026-12-13 18:00:00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Berangkat, kembali, batalkan — POST",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/perizinan/{{perizinanId}}/batalkan",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alasan_pembatalan\":\"Keluarga membatalkan kunjungan.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Daftar dan CRUD wali untuk anak sendiri — GET",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/perizinan?status=menunggu&page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Daftar dan CRUD wali untuk anak sendiri — POST",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "fr05-wali-create-1"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/perizinan",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"jenis\":\"keluar\",\"alasan\":\"Berobat\",\"mulai_pada\":\"2026-12-10 08:00:00\",\"selesai_pada\":\"2026-12-10 18:00:00\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Daftar dan CRUD wali untuk anak sendiri — GET",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/perizinan/{{perizinanId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Daftar dan CRUD wali untuk anak sendiri — PUT",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/perizinan/{{perizinanId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alasan\":\"Berobat ke rumah sakit\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-05] Daftar dan CRUD wali untuk anak sendiri — DELETE",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/perizinan/{{perizinanId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Daftar master jenis pelanggaran",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-pelanggaran?aktif=1&kategori=ringan&page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Detail jenis pelanggaran",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-pelanggaran/{{jenisPelanggaranId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Tambah jenis pelanggaran (khusus kepala_pengasuhan)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-pelanggaran",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama\":\"Keluar Komplek Tanpa Izin\",\"kategori\":\"sedang\",\"poin\":25,\"is_active\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Ubah jenis pelanggaran (khusus kepala_pengasuhan; poin pelanggaran lama tidak berubah)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-pelanggaran/{{jenisPelanggaranId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"poin\":10,\"is_active\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Hapus atau nonaktifkan jenis pelanggaran (nonaktif bila sudah dipakai pelanggaran)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-pelanggaran/{{jenisPelanggaranId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Daftar pelanggaran (ustadz dibatasi santriScope)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pelanggaran?santri_id={{santriId}}&kelas_id=1&kategori=ringan&dari=2026-07-01&sampai=2026-09-30&page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Detail pelanggaran (404 jika di luar santriScope ustadz)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pelanggaran/{{pelanggaranId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Catat pelanggaran (ustadz dalam santriScope atau kepala_pengasuhan; menyalin poin master)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pelanggaran",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"santri_id\":{{santriId}},\"jenis_pelanggaran_id\":{{jenisPelanggaranId}},\"tanggal\":\"2026-09-10\",\"deskripsi\":\"Terlambat masuk masjid 15 menit.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Ubah pelanggaran (khusus kepala_pengasuhan; ganti jenis menyalin ulang poin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pelanggaran/{{pelanggaranId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"deskripsi\":\"Keterangan diperbarui.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Hapus pelanggaran (khusus kepala_pengasuhan; 409 jika sudah ada pembinaan)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pelanggaran/{{pelanggaranId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Daftar pembinaan (ustadz dibatasi santriScope)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pembinaan?santri_id={{santriId}}&status=direncanakan&page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Detail pembinaan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pembinaan/{{pembinaanId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Catat pembinaan (ustadz dalam santriScope atau kepala_pengasuhan)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pembinaan",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"santri_id\":{{santriId}},\"pelanggaran_id\":{{pelanggaranId}},\"jenis\":\"konseling\",\"tanggal\":\"2026-09-10\",\"catatan\":\"Konseling individual.\",\"status\":\"direncanakan\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Ubah / selesaikan pembinaan (khusus kepala_pengasuhan; transisi satu arah ke selesai)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pembinaan/{{pembinaanId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"selesai\",\"catatan\":\"Santri memahami komitmen perbaikan.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Hapus pembinaan (khusus kepala_pengasuhan)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pembinaan/{{pembinaanId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Daftar ambang poin (admin, pimpinan, kepala_pengasuhan)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ambang-poin?page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Detail ambang poin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ambang-poin/{{ambangPoinId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Tambah ambang poin (khusus admin; urutan otomatis mengikuti poin_min naik)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ambang-poin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"poin_min\":50,\"tindakan_disarankan\":\"Peringatan tertulis dan konseling kepala pengasuhan\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Ubah ambang poin (khusus admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ambang-poin/{{ambangPoinId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"poin_min\":30}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Hapus ambang poin (khusus admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ambang-poin/{{ambangPoinId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Ringkasan poin santri per tahun ajaran",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/santri/{{santriId}}/poin?tahun_ajaran=2026"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Riwayat disiplin gabungan santri (urut tanggal desc)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/santri/{{santriId}}/riwayat-disiplin"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Daftar santri perlu pembinaan (berdasarkan ambang tertinggi yang tercapai)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/disiplin/perlu-pembinaan?kelas_id=1&asrama_id=1"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Wali: daftar pelanggaran anak (tanpa dicatat_oleh/pencatat)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/pelanggaran?page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Wali: daftar pembinaan anak (privasi: tanpa catatan dan petugas)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/pembinaan?page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Wali: total poin dan ambang santri",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/poin"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Daftar jenis tagihan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-tagihan?page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Detail jenis tagihan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-tagihan/{{jenisTagihanId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Buat jenis tagihan (bendahara)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-tagihan",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nama\":\"Kegiatan\",\"nominal_default\":50000,\"periodik\":false,\"is_active\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Ubah jenis tagihan (bendahara)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-tagihan/{{jenisTagihanId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nominal_default\":160000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Daftar tagihan dengan filter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/tagihan?santri_id={{santriId}}&kelas_id=1&periode=2026-12&status=sebagian&jenis_tagihan_id={{jenisTagihanId}}&page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Detail tagihan dan riwayat pembayaran",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/tagihan/{{tagihanId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Buat tagihan satuan (nominal override wajib berketerangan)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/tagihan",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"santri_id\":{{santriId}},\"jenis_tagihan_id\":{{jenisTagihanId}},\"periode\":\"2026-12\",\"nominal\":140000,\"jatuh_tempo\":\"2026-12-10\",\"keterangan\":\"Keringanan disetujui\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Ubah tagihan (override nominal wajib berketerangan)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/tagihan/{{tagihanId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"nominal\":145000,\"keterangan\":\"Keringanan diperbarui\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Buat tagihan massal untuk satu kelas atau semua santri aktif",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/tagihan/massal",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kelas_id\":1,\"jenis_tagihan_id\":{{jenisTagihanId}},\"periode\":\"2026-12\",\"jatuh_tempo\":\"2026-12-10\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Batalkan tagihan tanpa pembayaran non-void",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/tagihan/{{tagihanId}}/batal",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alasan\":\"Tagihan tidak jadi ditagihkan\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Catat pembayaran cicilan (selalu kirim Idempotency-Key)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/tagihan/{{tagihanId}}/pembayaran",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"tgl_bayar\":\"2026-12-01\",\"jumlah\":50000,\"metode\":\"transfer\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Detail pembayaran",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pembayaran/{{pembayaranId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Void pembayaran (bendahara; baris dan kuitansi tetap)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pembayaran/{{pembayaranId}}/void",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alasan\":\"Salah pencatatan\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Unduh kuitansi PDF (staff berwenang)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "url": "{{base_url}}/pembayaran/{{pembayaranId}}/kuitansi"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Unduh bukti pembayaran (file privat, staff berwenang)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/pembayaran/{{pembayaranId}}/bukti"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Daftar tunggakan dan total sisa semua hasil yang cocok",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pimpinan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/tunggakan?kelas_id=1&periode=2026-12&jenis_tagihan_id={{jenisTagihanId}}&page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Tagihan anak sendiri (wali)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/tagihan?page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Riwayat pembayaran anak sendiri (wali)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/pembayaran?page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Tunggakan anak sendiri (wali)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/tunggakan?page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Kuitansi pembayaran anak sendiri (wali)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/pembayaran/{{pembayaranId}}/kuitansi"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Bukti pembayaran anak sendiri (wali)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/pembayaran/{{pembayaranId}}/bukti"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Ringkasan keuangan santri (integrasi FR-02)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/santri/{{santriId}}/ringkasan"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-08] Riwayat uang saku (bendahara/admin/pimpinan)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/uang-saku?santri_id={{santriId}}&dari=2026-12-01&sampai=2026-12-31&tipe=setor&page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-08] Saldo uang saku terkini (bendahara/admin/pimpinan)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pimpinan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/uang-saku/saldo?santri_id={{santriId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-08] Catat setor/tarik uang saku (bendahara; Idempotency-Key disarankan)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/uang-saku",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"santri_id\":{{santriId}},\"tipe\":\"setor\",\"jumlah\":50000,\"tanggal\":\"2026-12-02\",\"keterangan\":\"Setoran wali\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-08] Ubah keterangan transaksi (bendahara; nominal tidak dapat diubah)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/uang-saku/{{transaksiId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"keterangan\":\"Keterangan diperbarui\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-08] Batalkan transaksi (bendahara; baris tetap tersimpan)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/uang-saku/{{transaksiId}}/void",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alasan\":\"Transaksi tercatat dua kali\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-08] Riwayat dan saldo anak sendiri (wali)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/uang-saku?page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-08] Saldo uang saku di ringkasan santri",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/santri/{{santriId}}/ringkasan"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-09] Daftar notifikasi wali",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/notifikasi?page=1&per_page=20&belum_dibaca=1"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-09] Jumlah notifikasi belum dibaca",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/notifikasi/unread-count"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-09] Tandai satu notifikasi sebagai dibaca",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/notifikasi/{{notifikasiId}}/read"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-09] Tandai semua notifikasi sebagai dibaca",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/notifikasi/read-all"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-09] Daftarkan atau pindahkan token perangkat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/device-token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"token\":\"<fcm-device-token>\",\"platform\":\"android\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-09] Hapus token perangkat milik akun ini",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/device-token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"token\":\"<fcm-device-token>\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-10] Dashboard — Pimpinan / Admin",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pimpinan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-10] Dashboard — Kepala Pengasuhan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-10] Dashboard — Bendahara",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-10] Dashboard — Ustadz (terbatas santri binaan)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-10] Ringkasan Santri — Pengurus",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pimpinan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/santri/{{santriId}}/ringkasan"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-10] Ringkasan Anak — Wali (memuat 3 notifikasi_terbaru, tanpa catatan pembinaan/nama petugas)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/ringkasan"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-11] Daftar Laporan Sesuai Role",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/laporan"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-11] Laporan JSON — LP-01 Rekap Kehadiran (Pimpinan / Admin / Kepala Pengasuhan / Ustadz)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pimpinan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/laporan/LP-01?dari=2026-12-01&sampai=2026-12-31&page=1&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-11] Laporan JSON — LP-05 Penerimaan Bulanan",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/laporan/LP-05?dari=2026-07-01&sampai=2026-12-31&kelompok=bulanan"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-11] Laporan JSON — LP-06 Tunggakan Per Tanggal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/laporan/LP-06?per_tanggal=2026-12-10"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-11] Ekspor PDF — LP-01 / LP-06",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "url": "{{base_url}}/laporan/LP-06/export?format=pdf&per_tanggal=2026-12-10"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-11] Ekspor XLSX — LP-05",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              }
+            ],
+            "url": "{{base_url}}/laporan/LP-05/export?format=xlsx&dari=2026-12-01&sampai=2026-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-11] Ekspor PDF — LP-08 Ringkasan Perkembangan Santri (1 Halaman A4)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "url": "{{base_url}}/laporan/LP-08/export?santri_id={{santriId}}&format=pdf&dari=2026-12-01&sampai=2026-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-11] Ekspor XLSX — LP-08 Ringkasan Perkembangan Santri",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              }
+            ],
+            "url": "{{base_url}}/laporan/LP-08/export?santri_id={{santriId}}&format=xlsx&dari=2026-12-01&sampai=2026-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-11] Ekspor PDF — Varian Wali LP-08 (Anak Sendiri, Tanpa Catatan Pembinaan & Nama Petugas)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/pdf"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/ringkasan/export?format=pdf&dari=2026-12-01&sampai=2026-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-11] Ekspor XLSX — Varian Wali LP-08",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/ringkasan/export?format=xlsx&dari=2026-12-01&sampai=2026-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-11] Error 403 — Role Tidak Diizinkan (Bendahara mengakses LP-01)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/laporan/LP-01"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-11] Error 404 — Kode Laporan Tidak Dikenal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/laporan/LP-99"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-11] Error 422 — Validasi Filter (Rentang Melebihi 366 Hari atau sampai < dari)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/laporan/LP-01?dari=2026-12-15&sampai=2026-12-01"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-11] Error 422 — Laporan Melebihi Batas Baris Ekspor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/laporan/LP-01/export?format=pdf&dari=2026-01-01&sampai=2026-12-31"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-12] Audit log (admin/pimpinan)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/audit-log?aksi=export&per_page=20"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-12] Status backup (admin/pimpinan)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/sistem/status-backup"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-12] Health (tanpa auth)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "/healthz"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-14] Streak wali",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/1/streak?bulan=2026-12"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-14] Streak pengurus",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/santri/1/streak?bulan=2026-12"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-14] Pengaturan kode kegiatan subuh (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-kegiatan/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\"kode_sistem\": \"subuh_berjamaah\",\n\"hari\": [0, 1, 2, 3, 4, 5, 6]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-15] Daftar rapor pengurus",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/rapor-mingguan?kelas_id=1&status=terkirim&periode_selesai=2026-12-11"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-15] Pratinjau rapor",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/rapor-mingguan/1"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-15] Simpan catatan ustadz",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/rapor-mingguan/1/catatan",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\"catatan_ustadz\": \"Terus tingkatkan kehadiran dan setoran tahfidz.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-15] Tandai siap kirim",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/rapor-mingguan/1/siap"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-15] Kirim rapor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/rapor-mingguan/1/kirim"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-15] Kirim ulang rapor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ustadz_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/rapor-mingguan/1/kirim-ulang"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-15] Unduh PDF rapor pengurus",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/rapor-mingguan/1/pdf"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-15] Arsip rapor wali",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/1/rapor"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-15] Detail rapor wali",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/1/rapor/1"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-15] PDF rapor wali",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/1/rapor/1/pdf"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-15] Pengaturan rapor — GET",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/pengaturan/rapor"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-15] Pengaturan rapor — PUT",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pengaturan/rapor",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n\"hari\": 5,\n\"jam\": \"16:00\",\n\"pesan_pembuka\": \"Semoga rapor ini menjadi bekal untuk tumbuh lebih baik setiap minggu.\",\n\"siapkan_jam_sebelum\": 24\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-06] Tutup peringatan santri",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kepala_pengasuhan_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/santri/{{santriId}}/peringatan/tutup"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Nonaktifkan jenis tagihan (bendahara)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{bendahara_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/jenis-tagihan/{{jenisTagihanId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Buat permintaan QRIS demo (wali)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "demo-qris-{{tagihanId}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/tagihan/{{tagihanId}}/qris",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"jumlah\":50000}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Status permintaan QRIS demo (wali)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/qris/{{qrisId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-07] Simulasikan pembayaran QRIS demo (wali)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "demo-qris-paid-{{qrisId}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}/qris/{{qrisId}}/simulasi-bayar"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-14] Ringkasan streak pengurus",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/streak"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-15] Pengaturan sistem — GET",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pengaturan/sistem"
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-15] Pengaturan sistem — PUT",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/pengaturan/sistem",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"bobot_skor\":{\"ibadah\":30,\"kehadiran_harian\":25,\"tahfidz\":20,\"disiplin\":25},\"peringatan_dini\":{\"alpa_berturut_turut\":3,\"poin_pelanggaran\":35,\"penurunan_skor_dua_minggu\":15,\"keterlambatan_tagihan\":7},\"jadwal_rapor\":{\"hari\":5,\"jam\":\"16:00\",\"pesan_pembuka\":\"Semoga rapor ini menjadi bekal untuk tumbuh lebih baik setiap minggu.\",\"siapkan_jam_sebelum\":24},\"keuangan\":{\"termin_cicilan_maksimal\":3,\"pembulatan_infak\":5000}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "[FR-10] Profil anak wali",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{wali_access_token}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/wali/santri/{{santriId}}"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

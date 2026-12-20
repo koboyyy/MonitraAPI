@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/santri"
+method: POST
+headers:
+  Authorization: Bearer {{admin_access_token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: '{"nis":"20260002","nama":"Siti","jenis_kelamin":"P","tempat_lahir":"Bengkalis","tgl_lahir":"2010-02-01","alamat":"Bengkalis","kelas_id":1,"asrama_id":1,"wali_id":1,"tgl_masuk":"2025-07-01"}'
+order: 3000

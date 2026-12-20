@@ -1,0 +1,13 @@
+$kind: http-request
+name: Ajukan atas nama wali (admin/kepala/ustadz)
+url: "{{base_url}}/api/v1/perizinan"
+method: POST
+headers:
+  Authorization: Bearer {{kepala_pengasuhan_access_token}}
+  Idempotency-Key: fr05-admin-create-1
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"santri_id":{{santriId}},"jenis":"pulang","alasan":"Keperluan keluarga","mulai_pada":"2026-12-10 08:00:00","selesai_pada":"2026-12-12 18:00:00"}'
+order: 3000

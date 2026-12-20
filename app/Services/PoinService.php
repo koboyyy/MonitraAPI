@@ -4,17 +4,23 @@ namespace App\Services;
 
 use App\Enums\KategoriPelanggaran;
 use App\Enums\StatusSantri;
+use App\Exceptions\ConflictException;
 use App\Models\AmbangPoin;
 use App\Models\Pelanggaran;
 use App\Models\Pembinaan;
+use App\Models\PenutupanPeringatan;
 use App\Models\Santri;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class PoinService
 {
-    public function __construct(private SantriAccessService $santriAccessService) {}
+    public function __construct(
+        private SantriAccessService $santriAccessService,
+        private AuditService $auditService,
+    ) {}
 
     public function resolveTahunAjaran(?int $tahunAjaran = null): int
     {
@@ -150,7 +156,14 @@ class PoinService
 
     public function perluPembinaan(int $santriId, ?int $tahunAjaran = null): bool
     {
+        $tahun = $this->resolveTahunAjaran($tahunAjaran);
         [$mulai, $selesai] = $this->periodeTahunAjaran($tahunAjaran);
+        $totalPoin = $this->totalPoin($santriId, $tahun);
+        $ambang = $this->ambangTercapai($totalPoin);
+
+        if ($ambang === null || $this->peringatanDitutup($santriId, $tahun, $totalPoin, $ambang)) {
+            return false;
+        }
 
         $terakhir = Pelanggaran::query()
             ->where('santri_id', $santriId)
@@ -160,7 +173,7 @@ class PoinService
             ->orderByDesc('id')
             ->first(['tanggal']);
 
-        if ($terakhir === null || $this->ambangTercapai($this->totalPoin($santriId, $tahunAjaran)) === null) {
+        if ($terakhir === null) {
             return false;
         }
 
@@ -179,6 +192,7 @@ class PoinService
      *     jumlah_pelanggaran: int,
      *     ambang_tercapai: ?AmbangPoin,
      *     tindakan_disarankan: ?string,
+     *     status_peringatan: string,
      *     perlu_pembinaan: bool,
      * }
      */
@@ -198,9 +212,10 @@ class PoinService
         $jumlahPelanggaran = (int) ($aggregate?->jumlah_pelanggaran ?? 0);
         $maxTanggal = $aggregate?->max_tanggal;
         $ambang = $this->ambangTercapai($totalPoin);
+        $statusPeringatan = $this->statusPeringatan($santriId, $tahun, $totalPoin, $ambang);
 
         $perluPembinaan = false;
-        if ($ambang !== null && $maxTanggal !== null) {
+        if ($statusPeringatan === 'aktif' && $maxTanggal !== null) {
             $lastViolationDate = substr((string) $maxTanggal, 0, 10);
             $perluPembinaan = ! Pembinaan::query()
                 ->where('santri_id', $santriId)
@@ -219,8 +234,74 @@ class PoinService
             'jumlah_pelanggaran' => $jumlahPelanggaran,
             'ambang_tercapai' => $ambang,
             'tindakan_disarankan' => $ambang?->tindakan_disarankan,
+            'status_peringatan' => $statusPeringatan,
             'perlu_pembinaan' => $perluPembinaan,
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function tutupPeringatan(
+        int $santriId,
+        ?int $tahunAjaran,
+        User $actor,
+        ?string $ip,
+        ?string $userAgent,
+    ): array {
+        $summary = $this->ringkasanSantri($santriId, $tahunAjaran);
+        $ambang = $summary['ambang_tercapai'];
+
+        if ($ambang === null) {
+            throw new ConflictException('Tidak ada peringatan aktif karena poin belum mencapai ambang.');
+        }
+
+        $tahun = $summary['tahun_ajaran'];
+        $totalPoin = $summary['total_poin'];
+
+        DB::transaction(function () use ($santriId, $tahun, $totalPoin, $ambang, $actor, $ip, $userAgent): void {
+            $record = PenutupanPeringatan::query()
+                ->where('santri_id', $santriId)
+                ->where('tahun_ajaran', $tahun)
+                ->first();
+
+            if ($record !== null
+                && (int) $record->poin_snapshot === $totalPoin
+                && $this->matchesAmbangSnapshot($record, $ambang)) {
+                return;
+            }
+
+            $before = $record === null ? null : $this->penutupanSnapshot($record);
+            $attributes = [
+                'santri_id' => $santriId,
+                'tahun_ajaran' => $tahun,
+                'poin_snapshot' => $totalPoin,
+                'ambang_poin_id' => $ambang->id,
+                'poin_min_snapshot' => $ambang->poin_min,
+                'tindakan_snapshot' => $ambang->tindakan_disarankan,
+                'ditutup_oleh' => $actor->id,
+                'ditutup_pada' => Carbon::now('Asia/Jakarta'),
+            ];
+
+            if ($record === null) {
+                $record = PenutupanPeringatan::query()->create($attributes);
+            } else {
+                $record->update($attributes);
+            }
+
+            $this->auditService->log(
+                $actor->id,
+                'close',
+                'status_peringatan',
+                $record->id,
+                $before,
+                $this->penutupanSnapshot($record),
+                $ip,
+                $userAgent,
+            );
+        });
+
+        return $this->ringkasanSantri($santriId, $tahun);
     }
 
     /**
@@ -279,6 +360,7 @@ class PoinService
      *     ambang_tercapai: AmbangPoin,
      *     tindakan_disarankan: string,
      *     pelanggaran_terakhir: Pelanggaran,
+     *     status_peringatan: string,
      * }>
      */
     public function daftarPerluPembinaan(
@@ -307,7 +389,8 @@ class PoinService
 
         $ids = $santris->pluck('id')->map(fn ($id): int => (int) $id)->all();
         $totals = $this->totalPoinBanyak($ids, $tahunAjaran);
-        [$mulai, $selesai] = $this->periodeTahunAjaran($tahunAjaran);
+        $tahun = $this->resolveTahunAjaran($tahunAjaran);
+        [$mulai, $selesai] = $this->periodeTahunAjaran($tahun);
 
         $pelanggaranDates = Pelanggaran::query()
             ->whereIn('santri_id', $ids)
@@ -325,6 +408,12 @@ class PoinService
             ->get()
             ->keyBy('santri_id');
 
+        $closures = PenutupanPeringatan::query()
+            ->whereIn('santri_id', $ids)
+            ->where('tahun_ajaran', $tahun)
+            ->get()
+            ->keyBy('santri_id');
+
         $flaggedEntries = [];
         $flaggedIds = [];
 
@@ -335,6 +424,16 @@ class PoinService
             $pelAgg = $pelanggaranDates->get($santriId);
 
             if ($ambang === null || $pelAgg === null) {
+                continue;
+            }
+
+            $statusPeringatan = $this->statusPeringatanFromRecord(
+                $closures->get($santriId),
+                $total,
+                $ambang,
+            );
+
+            if ($statusPeringatan !== 'aktif') {
                 continue;
             }
 
@@ -350,6 +449,7 @@ class PoinService
                 'santri' => $santri,
                 'total_poin' => $total,
                 'ambang_tercapai' => $ambang,
+                'status_peringatan' => $statusPeringatan,
             ];
         }
 
@@ -383,9 +483,75 @@ class PoinService
                 'ambang_tercapai' => $entry['ambang_tercapai'],
                 'tindakan_disarankan' => $entry['ambang_tercapai']->tindakan_disarankan,
                 'pelanggaran_terakhir' => $terakhir,
+                'status_peringatan' => $entry['status_peringatan'],
             ];
         }
 
         return $result;
+    }
+
+    private function statusPeringatan(
+        int $santriId,
+        int $tahunAjaran,
+        int $totalPoin,
+        ?AmbangPoin $ambang,
+    ): string {
+        if ($ambang === null) {
+            return 'tidak_aktif';
+        }
+
+        $closure = PenutupanPeringatan::query()
+            ->where('santri_id', $santriId)
+            ->where('tahun_ajaran', $tahunAjaran)
+            ->first();
+
+        return $this->statusPeringatanFromRecord($closure, $totalPoin, $ambang);
+    }
+
+    private function statusPeringatanFromRecord(
+        ?PenutupanPeringatan $closure,
+        int $totalPoin,
+        AmbangPoin $ambang,
+    ): string {
+        return $closure !== null
+            && (int) $closure->poin_snapshot === $totalPoin
+            && $this->matchesAmbangSnapshot($closure, $ambang)
+                ? 'ditutup'
+                : 'aktif';
+    }
+
+    private function matchesAmbangSnapshot(PenutupanPeringatan $closure, AmbangPoin $ambang): bool
+    {
+        return (int) $closure->ambang_poin_id === (int) $ambang->id
+            && (int) $closure->poin_min_snapshot === (int) $ambang->poin_min
+            && $closure->tindakan_snapshot === $ambang->tindakan_disarankan;
+    }
+
+    /**
+     * @return array<string, int|string|null>
+     */
+    private function penutupanSnapshot(PenutupanPeringatan $record): array
+    {
+        return [
+            'id' => $record->id,
+            'santri_id' => $record->santri_id,
+            'tahun_ajaran' => $record->tahun_ajaran,
+            'poin_snapshot' => $record->poin_snapshot,
+            'ambang_poin_id' => $record->ambang_poin_id,
+            'poin_min_snapshot' => $record->poin_min_snapshot,
+            'tindakan_snapshot' => $record->tindakan_snapshot,
+            'ditutup_oleh' => $record->ditutup_oleh,
+            'ditutup_pada' => $record->ditutup_pada?->toIso8601String(),
+            'status' => 'ditutup',
+        ];
+    }
+
+    private function peringatanDitutup(
+        int $santriId,
+        int $tahunAjaran,
+        int $totalPoin,
+        AmbangPoin $ambang,
+    ): bool {
+        return $this->statusPeringatan($santriId, $tahunAjaran, $totalPoin, $ambang) === 'ditutup';
     }
 }

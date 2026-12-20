@@ -1,0 +1,12 @@
+$kind: http-request
+name: Ubah keterangan transaksi (bendahara; nominal tidak dapat diubah)
+url: "{{base_url}}/api/v1/uang-saku/{{transaksiId}}"
+method: PATCH
+headers:
+  Authorization: Bearer {{bendahara_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: '{"keterangan":"Keterangan diperbarui"}'
+order: 4000

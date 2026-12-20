@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/api/v1/kehadiran/bulk"
+method: POST
+headers:
+  Authorization: Bearer {{ustadz_access_token}}
+  Content-Type: application/json
+  Accept: application/json
+body:
+  type: json
+  content: |-
+    {
+      "jenis_kegiatan_id": {{jenisKegiatanId}},
+      "tanggal": "2026-12-02",
+      "items": [
+        {"santri_id": 1, "status": "hadir", "menit_terlambat": 0, "catatan": null},
+        {"santri_id": 2, "status": "terlambat", "menit_terlambat": 8, "catatan": "Tiba setelah kegiatan dimulai"}
+      ]
+    }
+order: 2000

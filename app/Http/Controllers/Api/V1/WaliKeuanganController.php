@@ -4,14 +4,17 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PembayaranIndexRequest;
+use App\Http\Requests\StorePembayaranQrisRequest;
 use App\Http\Requests\TagihanIndexRequest;
 use App\Http\Requests\TunggakanIndexRequest;
+use App\Http\Resources\PembayaranQrisResource;
 use App\Http\Resources\PembayaranResource;
 use App\Http\Resources\TagihanResource;
 use App\Http\Resources\TunggakanResource;
 use App\Models\Pembayaran;
 use App\Models\Santri;
 use App\Services\KuitansiService;
+use App\Services\PembayaranQrisService;
 use App\Services\PembayaranService;
 use App\Services\SantriAccessService;
 use App\Services\TagihanService;
@@ -29,7 +32,47 @@ class WaliKeuanganController extends Controller
         private TagihanService $tagihanService,
         private PembayaranService $pembayaranService,
         private KuitansiService $kuitansiService,
+        private PembayaranQrisService $pembayaranQrisService,
     ) {}
+
+    public function buatQris(
+        StorePembayaranQrisRequest $request,
+        int $santri,
+        int $tagihan,
+    ): JsonResponse {
+        $this->assertOwnedSantri($request, $santri);
+        $qris = $this->pembayaranQrisService->create(
+            $santri,
+            $tagihan,
+            (int) $request->validated('jumlah'),
+            (int) $request->user()->id,
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return PembayaranQrisResource::make($qris)->response()->setStatusCode(201);
+    }
+
+    public function statusQris(Request $request, int $santri, int $qris): PembayaranQrisResource
+    {
+        $this->assertOwnedSantri($request, $santri);
+
+        return new PembayaranQrisResource($this->pembayaranQrisService->find($santri, $qris));
+    }
+
+    public function simulasiBayarQris(Request $request, int $santri, int $qris): PembayaranQrisResource
+    {
+        $this->assertOwnedSantri($request, $santri);
+        $paid = $this->pembayaranQrisService->simulatePaid(
+            $santri,
+            $qris,
+            (int) $request->user()->id,
+            $request->ip(),
+            $request->userAgent(),
+        );
+
+        return new PembayaranQrisResource($paid);
+    }
 
     public function tagihan(TagihanIndexRequest $request, int $santri): JsonResponse
     {

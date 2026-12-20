@@ -1,0 +1,8 @@
+$kind: http-request
+name: Ekspor PDF — Varian Wali LP-08 (Anak Sendiri, Tanpa Catatan Pembinaan & Nama Petugas)
+url: "{{base_url}}/api/v1/wali/santri/{{santriId}}/ringkasan/export?format=pdf&dari=2026-12-01&sampai=2026-12-31"
+method: GET
+headers:
+  Authorization: Bearer {{wali_access_token}}
+  Accept: application/pdf
+order: 9000
