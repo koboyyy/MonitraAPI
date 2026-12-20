@@ -71,7 +71,8 @@ it('AC-14.11 lets a wali read only the streak of their own santri', function () 
 
     $this->withToken(fr14Token($waliUser))
         ->getJson("/api/v1/wali/santri/{$santri->id}/streak")
-        ->assertOk();
+        ->assertOk()
+        ->assertJsonPath('data.santri_id', $santri->id);
 
     Auth::forgetGuards();
     $this->withToken(fr14Token($waliUser))
@@ -86,6 +87,9 @@ it('AC-14.15 reports belum dikonfigurasi and allows only admin to set a unique s
     $this->withToken(fr14Token($admin))
         ->getJson("/api/v1/santri/{$santri->id}/streak")
         ->assertOk()
+        ->assertJsonPath('data.santri_id', $santri->id)
+        ->assertJsonCount(5, 'data.lencana')
+        ->assertJsonPath('data.lencana.0.diraih_pada', null)
         ->assertJsonPath('data.status', 'belum_dikonfigurasi');
 
     Auth::forgetGuards();

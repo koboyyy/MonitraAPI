@@ -121,6 +121,32 @@ it('AC-15.5 accepts 300 chars, rejects 301, strips tags, and forbids admin', fun
     ])->assertForbidden();
 });
 
+it('returns an assigned ustadz report summary and its generated snapshot', function () {
+    $ustadzUser = fr15User(Role::Ustadz);
+    $ustadz = Ustadz::factory()->for($ustadzUser)->create();
+    $kelas = Kelas::factory()->create();
+    $kelas->ustadzs()->attach($ustadz);
+    $santri = Santri::factory()->create(['kelas_id' => $kelas->id]);
+    $rapor = fr15Rapor($santri);
+    $token = fr15Token($ustadzUser);
+
+    $this->withToken($token)
+        ->getJson('/api/v1/rapor-mingguan')
+        ->assertOk()
+        ->assertJsonPath('data.0.id', $rapor->id)
+        ->assertJsonPath('data.0.santri.id', $santri->id)
+        ->assertJsonPath('data.0.status', 'draf');
+
+    $this->withToken($token)
+        ->getJson("/api/v1/rapor-mingguan/{$rapor->id}")
+        ->assertOk()
+        ->assertJsonPath('data.santri.id', $santri->id)
+        ->assertJsonPath('data.santri.kelas', $kelas->nama)
+        ->assertJsonPath('data.periode.mulai', '2026-12-04')
+        ->assertJsonPath('data.periode.selesai', '2026-12-11')
+        ->assertJsonMissingPath('data.id');
+});
+
 it('AC-15.6 snapshots and freezes sent reports; normal resend conflicts', function () {
     $ustadzUser = fr15User(Role::Ustadz);
     $ustadz = Ustadz::factory()->for($ustadzUser)->create();

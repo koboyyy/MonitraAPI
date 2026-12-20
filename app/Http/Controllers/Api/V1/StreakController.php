@@ -29,7 +29,7 @@ class StreakController extends Controller
             $request->validated('bulan'),
         );
 
-        return response()->json(['data' => $data]);
+        return response()->json(['data' => ['santri_id' => $santri] + $data]);
     }
 
     public function index(Request $request): JsonResponse
@@ -50,6 +50,6 @@ class StreakController extends Controller
             $request->validated('bulan'),
         );
 
-        return response()->json(['data' => $data]);
+        return response()->json(['data' => ['santri_id' => $santri] + $data]);
     }
 }

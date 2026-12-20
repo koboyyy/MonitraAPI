@@ -72,6 +72,26 @@ it('returns a wali santri tagihan list with payment totals', function () {
         ->assertJsonPath('data.0.status', 'belum');
 });
 
+it('returns payment history with the staff tagihan list', function () {
+    [, , $tagihan] = fr07Bill([
+        'nominal' => 10000,
+        'periode' => now()->format('Y-m'),
+    ]);
+    $payment = Pembayaran::factory()->for($tagihan)->create([
+        'jumlah' => 3500,
+        'metode' => 'transfer',
+    ]);
+    $bendahara = fr07User();
+
+    $this->withToken(fr07Token($bendahara))
+        ->getJson('/api/v1/tagihan?periode='.now()->format('Y-m').'&page=1&per_page=20')
+        ->assertOk()
+        ->assertJsonPath('data.0.id', $tagihan->id)
+        ->assertJsonPath('data.0.pembayaran.0.id', $payment->id)
+        ->assertJsonPath('data.0.pembayaran.0.jumlah', 3500)
+        ->assertJsonPath('data.0.pembayaran.0.metode', 'transfer');
+});
+
 it('allows an owning wali to create and simulate a demo QRIS payment', function () {
     config(['qris.mode' => 'demo']);
     $waliUser = fr07User(Role::Wali);

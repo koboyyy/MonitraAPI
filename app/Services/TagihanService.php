@@ -38,7 +38,12 @@ class TagihanService
     {
         $query = Tagihan::query()
             ->whereIn('santri_id', $this->santriAccessService->santriScope($user)->select('id'))
-            ->with(['santri:id,nis,nama,kelas_id,wali_id', 'santri.kelas:id,nama', 'jenisTagihan'])
+            ->with([
+                'santri:id,nis,nama,kelas_id,wali_id',
+                'santri.kelas:id,nama',
+                'jenisTagihan',
+                'pembayarans' => fn (HasMany $relation) => $relation->latest('tgl_bayar')->latest('id'),
+            ])
             ->withSum(['pembayarans as pembayaran_non_void_sum' => fn (Builder $builder) => $builder->where('is_void', false)], 'jumlah');
 
         return $this->applyFilters($query, $filters)
